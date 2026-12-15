@@ -1,0 +1,295 @@
+{
+ "parse": {
+  "n": 700,
+  "exact": 676,
+  "intent": 683
+ },
+ "kag": {
+  "n": 409,
+  "match": 393,
+  "rejected": 15,
+  "examples": [
+   [
+    "No. Protor promotes protein synthesis, but not directly. The route: Protor is a component of mTORC2, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which inhibits eIF4E.",
+    "No. Protor indirectly promotes protein synthesis. Protor is a component of mTORC2, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which promotes protein synthesis."
+   ],
+   [
+    "Activation of PTEN increases autophagy and lysosome biogenesis. It decreases cell survival, actin cytoskeleton organization and ribosome biogenesis.",
+    "Activation of PTEN increases autophagy and lysosome biogenesis. It decreases cell survival, actin cytoskeleton organization, lipid synthesis and ribosome biogenesis."
+   ],
+   [
+    "RSK inhibits the TSC complex by phosphorylation.",
+    "RSK inhibits the TSC complex by phosphorylation of TSC2 at Ser1798."
+   ],
+   [
+    "AMPK activates ULK1 by phosphorylation.",
+    "AMPK activates ULK1 by phosphorylation at Ser317/Ser777."
+   ],
+   [
+    "Yes. Leucine indirectly promotes cell growth. Leucine inhibits Sestrin2, which inhibits GATOR2, which inhibits GATOR1, which inhibits the Rag GTPases, which activate mTORC1, which activates ATF4, which promotes nucleotide synthesis, which promotes nucleotide synthesis.",
+    "Yes. Leucine indirectly promotes cell growth. Leucine inhibits Sestrin2, which inhibits GATOR2, which inhibits GATOR1, which inhibits the Rag GTPases, which activate mTORC1, which activates ATF4, which promotes nucleotide synthesis, which promotes cell growth."
+   ],
+   [
+    "Yes. GCN2 inhibits eIF4E, but not directly. The route: GCN2 activates ATF4, which activates Sestrin2, which inhibits GATOR2, which inhibits GATOR1, which inhibits the Rag GTPases, which activate mTORC1, which inhibits eIF4E, which inhibits eIF4E.",
+    "Yes. GCN2 indirectly inhibits eIF4E. GCN2 activates ATF4, which activates Sestrin2, which inhibits GATOR2, which inhibits GATOR1, which inhibits the Rag GTPases, which activate mTORC1, which inhibits 4E-BP1, which inhibits eIF4E."
+   ],
+   [
+    "Inhibition of LYCHOS increases the activity of GATOR1. LYCHOS inhibits GATOR1 by anchoring it at the lysosome.",
+    "Inhibition of LYCHOS increases the activity of GATOR1. LYCHOS inhibits GATOR1 by direct binding."
+   ],
+   [
+    "No. S6K1 promotes lipid synthesis, but not directly. The route: S6K1 promotes lipid synthesis. The route: S6K1, which promotes lipid synthesis.",
+    "No. S6K1 indirectly promotes lipid synthesis. S6K1 activates SREBP, which promotes lipid synthesis."
+   ],
+   [
+    "No. MAF1 suppresses cell growth, but not directly. The route: MAF1 suppresses ribosome biogenesis, which promotes protein synthesis, which promotes protein synthesis.",
+    "No. MAF1 indirectly suppresses cell growth. MAF1 suppresses ribosome biogenesis, which promotes protein synthesis, which promotes cell growth."
+   ],
+   [
+    "The absence of everolimus increases the activity of mTORC1. This relation closes a feedback loop.",
+    "The absence of everolimus increases the activity of mTORC1. Everolimus inhibits mTORC1 allosterically."
+   ],
+   [
+    "Treatment with temsirolimus decreases the activity of mTORC1. This relation closes a feedback loop.",
+    "Treatment with temsirolimus decreases the activity of mTORC1. Temsirolimus inhibits mTORC1 allosterically."
+   ],
+   [
+    "Activators of PI3K: IRS1. Inhibitors of PI3K: growth factors.",
+    "Activators of PI3K: IRS1 and growth factors."
+   ],
+   [
+    "IKK\u03b2 phosphorylates the TSC complex at Ser487/Ser511.",
+    "IKK\u03b2 phosphorylates the TSC complex on TSC1 at Ser487/Ser511."
+   ],
+   [
+    "Activators of autophagy: ULK1. Inhibitors of autophagy: TFEB.",
+    "Activators of autophagy: ULK1 and TFEB."
+   ],
+   [
+    "Drugs that tested in lifespan.",
+    "Drugs that extend lifespan: rapamycin."
+   ]
+  ],
+  "paraphrase": 1
+ },
+ "kagCF": {
+  "n": 366,
+  "match": 324,
+  "rejected": 30,
+  "examples": [
+   [
+    "No. mTORC1 indirectly inhibits Akt. mTORC1 activates S6K1, which inhibits IRS1, which activates PI3K, which raises the level of Akt, which activates Akt. This route runs through a feedback loop.",
+    "No. mTORC1 indirectly inhibits Akt. mTORC1 activates S6K1, which inhibits IRS1, which activates PI3K, which raises the level of amino acids, which activate Akt. This route runs through a feedback loop."
+   ],
+   [
+    "Yes. mTORC1 inhibits ATF4 by phosphorylation.",
+    "Yes. mTORC1 inhibits ATF4 by phosphorylation at Thr389."
+   ],
+   [
+    "No. GATOR2 inhibits MAF1 by phosphorylation of this relation closes a feedback loop.",
+    "No. GATOR2 inhibits MAF1 by phosphorylation at Ser60/Ser68/Ser75."
+   ],
+   [
+    "Yes. Rictor inhibits eIF4B, but not directly. The route: Rictor is a component of mTORC2, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates S6K1, which activates S6K1, which activates eIF4B. One step of this route holds only under specific conditions.",
+    "Yes. Rictor indirectly inhibits eIF4B. Rictor is a component of mTORC2, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates GATOR1, which activates S6K1, which inhibits eIF4B. One step of this route holds only under specific conditions."
+   ],
+   [
+    "Rictor suppresses cell growth, but not directly. The route: Rictor is a component of mTORC2, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates mTORC1, which activates ATF4, which promotes protein synthesis, which promotes cell growth.",
+    "Rictor indirectly suppresses cell growth. Rictor is a component of mTORC2, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates mTORC1, which activates ATF4, which promotes protein synthesis, which suppresses cell growth."
+   ],
+   [
+    "Yes. PRAS40 inhibits Akt, but not directly. The route: PRAS40 inhibits mTORC1, which activates S6K1, which inhibits IRS1, which activates PI3K, which raises the level of this route runs through a feedback loop.",
+    "Yes. PRAS40 indirectly inhibits Akt. PRAS40 inhibits mTORC1, which activates S6K1, which inhibits IRS1, which activates PI3K, which raises the level of leucine, which inhibits Akt. This route runs through a feedback loop."
+   ],
+   [
+    "Yes. Growth factors activate eIF4B, but not directly. The route: growth factors activate TBC1D7, which activates PDK1, which activates PDK1, which activates S6K1, which activates eIF4B.",
+    "Yes. Growth factors indirectly activate eIF4B. Growth factors activate TBC1D7, which raises the level of PIP3, which activates PDK1, which activates S6K1, which activates eIF4B."
+   ],
+   [
+    "No. The insulin receptor indirectly inhibits SREBP. The insulin receptor activates IRS1, which activates DEPTOR, which activates PDK1, which activates PDK1, which activates S6K1, which inhibits SREBP.",
+    "No. The insulin receptor indirectly inhibits SREBP. The insulin receptor activates IRS1, which activates DEPTOR, which raises the level of PIP3, which activates PDK1, which activates S6K1, which inhibits SREBP."
+   ],
+   [
+    "Yes. The insulin receptor indirectly activates FOXO. The insulin receptor inhibits IRS1, which activates SGK1, which activates Akt, which activates Akt, which inhibits FOXO.",
+    "Yes. The insulin receptor indirectly activates FOXO. The insulin receptor inhibits IRS1, which activates SGK1, which raises the level of PIP3, which activates Akt, which inhibits FOXO."
+   ],
+   [
+    "Inhibition of IRS1 increases mitochondrial biogenesis. IRS1 activates PI3K, which raises the level of PIP3, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates mSIN1, which activates mSIN1, which promotes mitochondrial biogenesis.",
+    "Inhibition of IRS1 increases mitochondrial biogenesis. IRS1 activates PI3K, which raises the level of PIP3, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which inhibits mTORC1, which activates mSIN1, which promotes mitochondrial biogenesis."
+   ],
+   [
+    "No. Methionine raises the specific conditions.",
+    "No. Methionine activates mTORC2 by direct binding."
+   ],
+   [
+    "Yes. PDK1 indirectly inhibits eIF4E. PDK1 activates Akt, which activates the TSC complex, which inhibits Rheb, which activates mTORC1, which inhibits the TSC complex, which inhibits eIF4E.",
+    "Yes. PDK1 indirectly inhibits eIF4E. PDK1 activates Akt, which activates the TSC complex, which inhibits Rheb, which activates mTORC1, which inhibits TSC2, which inhibits eIF4E."
+   ],
+   [
+    "Yes. MAF1 activates GATOR2, but not directly. The route: MAF1 inhibits the TSC complex, which inhibits Rheb, which activates mTORC1, which activates ATF4, which inhibits Sestrin2, which inhibits GATOR2.",
+    "Yes. MAF1 indirectly activates GATOR2. MAF1 inhibits the TSC complex, which inhibits Rheb, which activates mTORC1, which inhibits ATF4, which activates Sestrin2, which inhibits GATOR2."
+   ],
+   [
+    "Inhibition of Akt increases the activity of Arf1. Akt inhibits Arf1 by phosphorylation at Thr229.",
+    "Inhibition of Akt increases the activity of Arf1. Akt inhibits Arf1 by phosphorylation at Thr229/Ser777."
+   ],
+   [
+    "The insulin receptor indirectly activates the insulin receptor. The TSC complex inhibits Rheb, which activates mTORC1, which activates Grb10, which inhibits the insulin receptor. This route runs through a feedback loop.",
+    "The TSC complex indirectly activates the insulin receptor. The TSC complex inhibits Rheb, which activates mTORC1, which activates Grb10, which inhibits the insulin receptor. This route runs through a feedback loop."
+   ],
+   [
+    "Ras suppresses cell growth, but not directly. The route: Ras activates ERK, which activates GCN2, which activates mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which promotes protein synthesis, which promotes cell growth.",
+    "Ras indirectly suppresses cell growth. Ras activates ERK, which activates GCN2, which activates mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which promotes protein synthesis, which suppresses cell growth."
+   ],
+   [
+    "RSK activates the TSC complex by phosphorylation. This holds only under specific conditions.",
+    "RSK activates the TSC complex by phosphorylation of TSC2 at Ser1798. This holds only under specific conditions."
+   ],
+   [
+    "GSK3 indirectly promotes cell growth. GSK3 activates the insulin receptor, which inhibits Rheb, which activates mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which promotes protein synthesis, which promotes cell growth.",
+    "GSK3 indirectly promotes cell growth. GSK3 activates the insulin receptor, which inhibits Rheb, which activates mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which suppresses protein synthesis, which promotes cell growth."
+   ],
+   [
+    "No. p53 activates eEF2K, but not directly. The route: p53 activates Sestrin2, which inhibits GATOR2, which inhibits GATOR1, which inhibits CASTOR1, which activates S6K1, which activates S6K1, which inhibits eEF2K.",
+    "No. p53 indirectly activates eEF2K. p53 activates Sestrin2, which inhibits GATOR2, which inhibits GATOR1, which inhibits CASTOR1, which activates mTORC1, which activates S6K1, which inhibits eEF2K."
+   ],
+   [
+    "Yes. Methionine indirectly activates SAMTOR. Methionine raises the level of IGF-1.",
+    "Yes. Methionine indirectly activates SAMTOR. Methionine raises the level of IGF-1, which activates SAMTOR."
+   ],
+   [
+    "Yes. Methionine indirectly promotes autophagy. Methionine raises the level of Wnt, which inhibits SAMTOR, which activates GATOR1, which inhibits the Rag GTPases, which activate mTORC1, which inhibits ULK1, which inhibits ULK1.",
+    "Yes. Methionine indirectly promotes autophagy. Methionine raises the level of Wnt, which inhibits SAMTOR, which activates GATOR1, which inhibits the Rag GTPases, which activate mTORC1, which inhibits ULK1, which suppresses autophagy."
+   ],
+   [
+    "Yes. Ragulator inhibits the Rag GTPases by anchoring it at the lysosomal surface.",
+    "Yes. Ragulator inhibits the Rag GTPases by anchoring it at the lysosome."
+   ],
+   [
+    "Activation of FLCN increases mitochondrial biogenesis. The route: FLCN activates the Rag GTPases, which activate mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which promotes mitochondrial biogenesis.",
+    "Activation of FLCN increases mitochondrial biogenesis. FLCN activates the Rag GTPases, which activate mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which promotes protein synthesis, which promotes mitochondrial biogenesis."
+   ],
+   [
+    "Arf1 suppresses protein synthesis, but not directly. The route: Arf1 activates mTOR, which inhibits 4E-BP1, which inhibits eIF4E, which inhibits eIF4E.",
+    "Arf1 indirectly suppresses protein synthesis. Arf1 activates mTOR, which inhibits 4E-BP1, which inhibits eIF4E, which suppresses protein synthesis."
+   ],
+   [
+    "eIF4E promotes mitochondrial biogenesis, but not directly. The route: eIF4E promotes mitochondrial biogenesis, which promotes mitochondrial biogenesis.",
+    "eIF4E indirectly promotes mitochondrial biogenesis. eIF4E promotes protein synthesis, which promotes mitochondrial biogenesis."
+   ],
+   [
+    "Yes. MAF1 suppresses protein synthesis, but not directly. The route: MAF1 suppresses protein synthesis. The route: MAF1 suppresses protein synthesis.",
+    "Yes. MAF1 indirectly suppresses protein synthesis. MAF1 shortens lifespan, which promotes protein synthesis."
+   ],
+   [
+    "Yes. Lipin1 suppresses cell growth, but not directly. The route: Lipin1 inhibits SREBP, which promotes cell growth. One step of this route holds only under specific conditions.",
+    "Yes. Lipin1 indirectly suppresses cell growth. Lipin1 inhibits SREBP, which extends lifespan, which promotes cell growth. One step of this route holds only under specific conditions."
+   ],
+   [
+    "The absence of rapamycin increases the activity of FKBP12. This holds only under specific conditions.",
+    "The absence of rapamycin increases the activity of FKBP12. Rapamycin inhibits FKBP12 allosterically. This holds only under specific conditions."
+   ],
+   [
+    "The absence of everolimus increases autophagy and lysosome biogenesis. The absence of everolimus decreases protein synthesis, lipid synthesis and ribosome biogenesis.",
+    "The absence of everolimus increases autophagy, protein synthesis and ribosome biogenesis. It decreases lysosome biogenesis and lipid synthesis."
+   ],
+   [
+    "Activators of mTORC1: LKB1, rapamycin, rapamycin, Torin1 and PRAS40.",
+    "Inhibitors of mTORC1: LKB1, the Rag GTPases, rapamycin, Torin1 and PRAS40."
+   ]
+  ],
+  "paraphrase": 12
+ },
+ "rag": {
+  "n": 345,
+  "picked": 333,
+  "model": 173,
+  "r_n": 345,
+  "top1": 204,
+  "top3": 275
+ },
+ "natural_dev": {
+  "n": 40,
+  "parse": 40,
+  "route": 40,
+  "both": 0,
+  "checked": 25
+ },
+ "natural_test": {
+  "n": 40,
+  "parse": 38,
+  "route": 39,
+  "both": 0,
+  "checked": 24,
+  "fails": [
+   "#10 What role does Rheb play in mTORC1 activation?  ->  perturb(Rheb up, read out mTORC1) (99%, KAG)",
+   "#70 Why do cells lacking the TSC complex respond poorly to insulin?  ->  perturb(TSC complex down) (63%, RAG)"
+  ]
+ },
+ "natural2": {
+  "n": 80,
+  "parse": 77,
+  "route": 76,
+  "both": 0,
+  "checked": 52,
+  "fails": [
+   "#6 Could you explain how insulin ends up inhibiting the TSC complex?  ->  perturb(insulin down, read out TSC complex) (93%, KAG)",
+   "#26 Is ULK1 phosphorylated and activated by AMPK?  ->  phosphosite(AMPK on ULK1) (91%, KAG)",
+   "#45 Why do patients on everolimus have smaller SEGA tumors?  ->  look-up-in-text (100%, RAG)",
+   "#73 Which complex contains Rictor?  ->  look-up-in-text (77%, RAG)"
+  ]
+ },
+ "natural4": {
+  "n": 60,
+  "parse": 54,
+  "route": 57,
+  "both": 0,
+  "checked": 45,
+  "fails": [
+   "#46 What usually keeps the PI3K-Akt-mTOR route switched on in cancer?  ->  activators-of(PI3K) (97%, KAG)",
+   "#47 Why must proteins, lipids and nucleotides be made together for a cell to grow?  ->  look-up-in-text (100%, RAG)",
+   "#48 Why does phosphorylated 4E-BP1 let go of eIF4E?  ->  perturb(eIF4E down) (95%, RAG)",
+   "#49 How does Raptor help mTORC1 find its substrates?  ->  effect(Raptor on mTORC1) (40%, RAG)",
+   "#52 Why does Sestrin2 let go of GATOR2 when leucine is around?  ->  perturb(GATOR2 down, read out Sestrin2) (83%, RAG)",
+   "#54 Besides moving amino acids, what does SLC38A9 do?  ->  look-up-in-text (70%, RAG)",
+   "#56 Why can hypoxia not switch mTORC1 off in cells lacking TSC1 and TSC2?  ->  perturb(TSC1 down, read out mTORC1) (55%, RAG)",
+   "#58 Why is the inhibition of GSK3 by Akt historically important?  ->  perturb(Akt down, read out GSK3) (92%, RAG)"
+  ]
+ },
+ "natural5": {
+  "n": 50,
+  "parse": 40,
+  "route": 46,
+  "both": 0,
+  "checked": 39,
+  "fails": [
+   "#1 Why does phosphorylated Lipin1 no longer block SREBP?  ->  perturb(Lipin1 down, read out SREBP) (55%, RAG)",
+   "#2 Why does Rheb remain active once insulin has acted on the TSC complex?  ->  perturb(insulin down, read out Rheb) (93%, RAG)",
+   "#3 Why can GSK3 strengthen the TSC complex only when AMPK has phosphorylated TSC2 first?  ->  perturb(TSC2 down, read out TSC complex) (95%, RAG)",
+   "#6 Why can't cells without LKB1 activate AMPK under energy stress?  ->  perturb(LKB1 down, read out AMPK) (51%, RAG)",
+   "#24 By which kinases is TSC2 inhibited?  ->  kinases-of(TSC2) (100%, KAG)",
+   "#27 By which molecules is GATOR2 inhibited?  ->  look-up-in-text (73%, RAG)",
+   "#28 By what is ULK1 switched on?  ->  look-up-in-text (95%, RAG)",
+   "#44 What happened to the lifespan of old mice given rapamycin?  ->  perturb(lifespan up) (96%, RAG)",
+   "#45 Which RNA polymerase is freed when mTORC1 phosphorylates MAF1?  ->  perturb(mTORC1 down, read out MAF1) (88%, KAG)",
+   "#49 Through which factors does mTORC1 build new mitochondria?  ->  targets-of(mitochondrial biogenesis) (83%, RAG)"
+  ]
+ },
+ "natural6": {
+  "n": 34,
+  "parse": 28,
+  "route": 26,
+  "both": 0,
+  "checked": 29,
+  "fails": [
+   "#1 What happens to S6K1 phosphorylation in cells treated with Torin1?  ->  perturb(Torin1 down, read out S6K1) (98%, KAG)",
+   "#6 How does Akt behave in PDK1-deficient cells?  ->  perturb(PDK1 down) (100%, KAG)",
+   "#17 By whom is the TSC complex switched off?  ->  look-up-in-text (74%, RAG)",
+   "#18 By what is autophagy promoted?  ->  look-up-in-text (99%, RAG)",
+   "#21 By which molecules is GATOR1 regulated?  ->  look-up-in-text (58%, RAG)",
+   "#22 By what mechanism does rapamycin inhibit mTORC1?  ->  look-up-in-text (100%, RAG)",
+   "#24 By which route does insulin switch on mTORC1?  ->  look-up-in-text (100%, RAG)",
+   "#33 What happens to mTORC1 after rapamycin treatment is stopped?  ->  perturb(rapamycin up, read out mTORC1) (100%, KAG)"
+  ]
+ }
+}

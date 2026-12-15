@@ -1,0 +1,205 @@
+# TORmer
+
+A small question-answering system about the mTOR signalling pathway, built from scratch. It has a knowledge base, a
+knowledge graph, a tokenizer and a vector database. It has a decoder-only transformer with its own training code, a
+trained search, answers from the graph (KAG) and from text passages (RAG), and a web page. Everything is plain Python
+with the standard library only. It needs no packages, no outside services and no GPU.
+
+> **A study project, not medical advice.** Answers come from a hand-built graph of 166 relations and 74 short
+> passages. A model of 225 thousand parameters reads each question, and it can misread one. 98 of the 102 source
+> papers were read only as abstracts, and every answer that uses them marks them "(not read in full)". Before you rely
+> on an answer, check the route and the sources shown under it. Do not type personal or health details into the page.
+
+## Where the project stands (15 December 2026)
+
+The project was closed after step 18 of the course, to be refined later (see *Next steps*). The current model was
+trained on data version G with seed 1. The engine is the step-18 version. `python evaluate.py --final` gives:
+
+| measurement | result |
+|---|---|
+| synthetic held-out questions read into the exact logical form | 676 of 700 (intent right in 683) |
+| held-out answer plans worded by the model and passing the check | 394 of 409 |
+| answer plans with altered facts, passing the check | 336 of 366 |
+| answering sentence picked from a passage (word-overlap rule) | 333 of 345 (the model alone: 173) |
+| right passage found for a text question: first hit / in the first three | 204 / 275 of 345 |
+| natural.py, development half: read / route | 40 / 40 of 40 |
+| natural.py, held-back half: read / route | 38 / 39 of 40 |
+| natural2.py: read / route | 77 / 76 of 80 |
+| natural4.py: read / route | 54 / 57 of 60 |
+| natural5.py: read / route | 40 / 46 of 50 |
+| natural6.py, the last fresh test (revealed): read / route | 28 / 26 of 34 (24 / 24 with the step-17 engine) |
+
+*Read* means the question became the right logical form. *Route* means the answer took the right way: the graph with
+the right reading, or the right passage for a text question. A route can be right when the reading is not. For example,
+a "why" question goes to the text even if the model misread it.
+
+The focused checks are also passing. `check_wording.py`: every family is full once the wording rules apply.
+`check_passive.py`: 560 of 560. `check_text.py`: every family of "why" questions is answered from the text, 40 of 40.
+
+## How a question is answered
+
+```
+question
+  -> entity linking: names, synonyms, inflections, typos                      text.py, engine.py
+  -> the transformer reads the question into a logical form, token by token,
+     choosing only what the question grammar allows                           engine.py
+  -> graph question (KAG): the solver runs the logical form on the graph;     solver.py, graph.py
+     the realizer turns the result into a prompt; the transformer words       realizer.py
+     the answer; the wording is checked against the plan, and a sentence
+     that fails is replaced by the planner's own
+  -> text question (RAG): vectors with an HNSW index, BM25 and the trained    vectordb.py, retriever.py
+     search, fused by rank, find a passage; the answering sentence is
+     picked by word overlap
+  -> the answer with its route or passage, the sources, and a note for
+     every rule that changed the reading                                      app.py
+```
+
+These rules sit on top of the model, and each one leaves a note in the answer:
+
+- the model is unsure of the intent (below 50%): the text passages answer instead of the graph;
+- a question that asks "why" or "how come" is answered from the text (step 17);
+- the model is unsure of the sign ("activates" or "inhibits") or the direction: both lists or both directions;
+- a perturbation question takes its direction from the grammar's own phrase next to the entity, for example
+  "X is missing" means down (step 18);
+- a question that starts with "by what", "by which" or "by whom" is read only as a list of regulators, the kinases
+  of something, or a text question (step 18).
+
+## Files
+
+| file | what it holds |
+|---|---|
+| `kb.py` | the knowledge: 110 entities, 166 signed relations, 74 passages, 102 references (no code) |
+| `base.py` | loads and checks the knowledge base; shared helpers |
+| `graph.py` | the graph: signed routes, feedback loops, how a perturbation spreads, PageRank |
+| `text.py` | normalisation, entity linker, tokenizer (one token per entity and site, BPE for the rest) |
+| `vectordb.py` | hybrid embeddings, HNSW index, BM25, rank fusion |
+| `solver.py` | runs a logical form on the graph and returns an answer plan |
+| `realizer.py` | answer plan -> prompt for the model, and reference sentences |
+| `grammar.py`, `grammar_extra.py` | the question grammar that the training questions are built from (no code) |
+| `datagen.py` | tokenizer and training data for four tasks: parse, kag, rag, lm |
+| `model.py` | the transformer: decoder-only, layer norm before each block, shared input and output embeddings |
+| `train.py` | training by hand: forward and backward pass, AdamW, several processes |
+| `retriever.py` | the trained search, a third ranking for text questions |
+| `engine.py` | the whole pipeline; also a command-line interface |
+| `app.py` | the web page, a small local server |
+| `evaluate.py` | the main measurement |
+| `check_*.py` | focused checks: signs, passive, search, text questions, wording |
+| `natural*.py` | questions written by hand, each with the reading it should get |
+| `out/` | generated: tokenizer, data, `model.json`, `retriever.json`, `eval.json` |
+
+## Running it
+
+Python 3.12 or newer (it uses `math.sumprod`). There is nothing to install.
+
+Everyday use, from the project folder:
+
+```
+python app.py                                        then open http://127.0.0.1:8000 (Ctrl+C stops it)
+python engine.py "How does insulin act on mTORC1?"   one question, with everything that led to the answer
+python engine.py                                     ask questions in the terminal
+```
+
+Rebuilding everything from scratch. The times are for a 6-core i5-12400F:
+
+```
+python base.py                 each checks its own part; likewise graph.py, text.py, vectordb.py, solver.py, realizer.py
+python datagen.py              tokenizer and data -> out/ (59,534 sequences, 1,803,303 tokens)
+python train.py --check        gradient check on a tiny model
+python train.py                about 90 minutes; python train.py --resume continues an interrupted run
+python retriever.py            about 3 minutes
+python evaluate.py --final
+```
+
+Keep a copy of `out/`, above all `model.json` and `retriever.json`: a training run takes 90 minutes. With the same
+data and seed, `train.py` repeats a run exactly on the same computer.
+
+## The model
+
+| | |
+|---|---|
+| architecture | decoder-only transformer; 3 layers, width 64, 4 heads, feed-forward 128 |
+| context, vocabulary | 128 tokens, 1,841 tokens |
+| parameters | 225,216 |
+| training | 2,000 steps of 2,048 tokens, AdamW, learning rate 4e-3, seed 1 |
+| current run | loss 0.1149, validation loss 0.1441, validation token accuracy 0.953; 93 minutes |
+
+## How to test changes
+
+The numbers above stay honest only under this discipline:
+
+1. Decide only on development material. That is `natural.py` to `natural6.py` (all revealed by now) and the
+   generator's held-out sets.
+2. Freeze a change first. Only then write a fresh test by hand (the next one is `natural7.py`), so that the test cannot
+   shape the change.
+3. `python evaluate.py --final` reports only how many test questions come out right. For an engine change, measure the
+   old reading too: `--before-step18` is the pattern, and a later change can get a switch like it.
+4. Run `--reveal` once, at the very end. After that the test is development material, and the next change needs a new
+   one.
+
+## Known limitations
+
+- **"By what" questions** can still slip to the text (natural6 #17, #18, #21; natural5 #27, #28). Questions about a
+  mechanism that start with "by what / by which" find the wrong passage (natural6 #22, #24). See *Next steps*.
+- **Direction edge cases.** "after rapamycin treatment is stopped" is read as up, because the phrase "X treatment"
+  decides. "in cells treated with X" matches no phrase of the grammar, so the model decides alone.
+- **Text questions without "why"** whose skeleton looks like a graph question are read as graph questions. Examples
+  are natural5 #44, #45 and #49. The generator adds such context to graph questions on purpose, so the model cannot
+  tell them apart.
+- **Readings still wrong on development material**, for example: "What role does Rheb play in mTORC1 activation?" (read
+  as a perturbation), "Could you explain how insulin ends up inhibiting the TSC complex?" (a perturbation instead of
+  an effect), "Which complex contains Rictor?" (text instead of the graph), "Is ULK1 phosphorylated and activated by
+  AMPK?" (a phosphosite question).
+- **Search.** The right passage comes first for 204 of 345 held-out questions, and is in the first three for 275. The
+  trained search does not learn synonyms.
+- **The model's own sentence** fails the check for 15 of 409 answer plans. The planner's reference sentence is then
+  shown instead.
+- **The knowledge** rests mostly on abstracts (98 of 102 papers), so a fact can be out of date or miss its conditions.
+
+## Next steps
+
+These are planned and change only the engine: no new data and no training. Each comes from a miss on natural6, which
+is development material now:
+
+1. **"By what", passive.** The model tends to read "By whom is the TSC complex switched off?" backwards, as what
+   the TSC complex switches off, often with 80 to 100%. Once that reading is excluded, the regulators and the text each keep below
+   1%, so the choice between them is accidental. The fix: count the backwards reading as the list of regulators, and
+   offer no text for "by what ... is Y ...ed?".
+2. **"By what mechanism / which route does X ... Y?"** should give the effect of X on Y from the graph. The text should
+   answer only when the graph has nothing.
+3. **A direction phrase used as the subject of a clause** ("X treatment is stopped") should not decide the direction;
+   the model should.
+4. **Derived phrases** should also count: the participle without "are" ("in cells treated with X"), and the short
+   parts of whole-question frames ("in X-deficient cells", "in cells lacking X").
+5. **The read-out.** When a perturbation question names exactly one other entity, that entity is the read-out. This
+   holds for all 38 such development questions.
+
+After that: check on development material, write `natural7.py`, measure, and reveal.
+
+## Lessons
+
+- **Training runs differ by chance on rare phrasings.** This run and a compiled copy of the trainer used the same data
+  and seed. They were identical up to step 400 and then drifted apart through rounding. On "when cells are given X",
+  one read 40 of 40 questions right and the other 8. Judge a data change on more than one run. Where the grammar already
+  knows the answer, let it decide during reading (step 18).
+- **Teaching "By what is Y activated?" with more training questions** moved the errors to "What is activated by X?".
+  Data versions F and F2 were rejected for this.
+- **Being in the data is not enough for a rare phrase.** The direction phrases were there about 17 times each, and
+  runs still disagreed on them. The passive became stable only after many more examples (steps 15 and 17).
+- **A wider model (96)** memorised facts, so plans with altered facts collapsed, and it took twice the time.
+  3,000 steps gave small, uneven gains.
+- **A looped transformer** (one block repeated) was not better at equal compute.
+- **Synonyms from the transformer's embeddings** did not help search. The embeddings also group opposites: activate
+  and inhibit have a cosine of 0.73.
+- **A "see also" passage under text answers** helped 1 question of 9.
+
+## Course history
+
+| steps | what was added |
+|---|---|
+| 1-12 | the parts in order (knowledge base, graph, text, vector database, solver, realizer, data, model, training, engine, measurement, page), then fixes A-C after the first measurements: both lists when the model is unsure of the sign (A), plainer verbs in the generated questions (B), both directions when it is unsure of the direction (C) |
+| 13 | more ways to ask (`grammar_extra.py`); test natural2 |
+| 14 | search: a small penalty for entity cards; test natural3 |
+| 15 | effect questions in the passive (data E2); test natural4 |
+| 16 | the trained search (`retriever.py`) |
+| 17 | "why" questions go to the text; passive phrases outside the verb lists (data G); test natural5 |
+| 18 | direction from the grammar's phrases, the "by what" rule (engine only); test natural6 |
