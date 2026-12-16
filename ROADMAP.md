@@ -1,0 +1,295 @@
+# TORmer roadmap
+
+This plan starts from the state after step 18 (see README.md) and works towards four things at once:
+- a model built from scratch;
+- current ML and LLM engineering practice;
+- knowledge-graph engineering;
+- a neurosymbolic system that people can trust.
+
+The items are in the order of work. Each one says, before any work starts, why it is there, what it should show, how
+that is measured and when it counts as done.
+
+## Rules for every item
+
+1. **Write the hypothesis, the measure and the acceptance rule before the work.** An item without a research question,
+   such as tooling or a refactor, has a single rule: the outputs stay the same.
+2. **Same outputs after every refactor.** The reference is `reference/step18/` (item 0.2). A change that should not
+   alter behaviour must reproduce it exactly (`python tools/make_reference.py --compare step18 <new>`).
+3. **Test discipline.** Decide on development material only. Write a fresh test after a change is frozen, report
+   counts only, and reveal once. A revealed test becomes development material.
+4. **Model changes need several runs.** Two runs of the same recipe differed by 32 of 40 questions in one family. Judge
+   any change to the model or the data on at least 5 seeds, and report the median and the range. Accept only an effect
+   larger than the baseline's range.
+5. **Dependencies (ADR-001, to be confirmed).** The part that answers questions stays pure Python with the standard
+   library. Outside code is allowed only for four things: development tools (ruff, mypy, pytest, CI), a second training
+   backend, comparisons with other systems, and data imported offline as versioned snapshots.
+6. **Privacy.** Nothing stores the text of users' questions by default.
+
+Sizes are rough. S is an evening, M a few sessions, L a week or more.
+
+## Phase 0: foundations (no change in behaviour)
+
+### 0.1 Dependency policy (S)
+- **Why:** the project began as "everything by hand", and most items below bring outside code.
+- **Do:** confirm or change rule 5, and write it as `docs/adr/001-dependencies.md`.
+- **Done when:** every later item says which side of that line it is on.
+
+### 0.2 Version control and the reference (S)
+- **Do:** run `python tools/make_reference.py step18`. It writes `reference/step18/`: the outputs of evaluate.py and
+  the five checks, `eval.json`, and a manifest with the checksums of the code and the model. Then create a Git
+  repository (`.gitignore` and `.gitattributes` are provided), make the first commit and tag it `step-18`. The
+  repository keeps `out/model.json`, `out/retriever.json` and `out/tokenizer.json`. `python datagen.py` rebuilds the
+  rest of `out/` exactly.
+- **Done when:** a fresh clone, followed by `python datagen.py` and `python tools/make_reference.py check`, compares
+  equal to `step18`.
+
+### 0.3 Package layout (M)
+- **Do:** move the code into `src/tormer/` and add a `pyproject.toml` with commands such as `tormer-ask`,
+  `tormer-app`, `tormer-eval` and `tormer-train`. During the move, thin wrappers keep the old commands working.
+
+  ```
+  src/tormer/
+    knowledge/   kb.py (data), base.py (loading and checks)
+    graph/       graph.py
+    reasoning/   solver.py, the engine's rules (why, wording, by what)
+    language/    text.py, grammar.py, grammar_extra.py, realizer.py
+    retrieval/   vectordb.py, retriever.py
+    model/       model.py
+    training/    datagen.py, train.py
+    engine.py    the pipeline
+    api/         app.py
+  evaluation/    evaluate.py, check_*.py, natural*.py, bench/ (questions are data, not package code)
+  ```
+- **Done when:** rule 2 holds.
+
+### 0.4 Types and linting (M)
+- **Do:** add type hints to public functions, and replace `Obj` with dataclasses (Entity, Edge, LogicalForm, Plan,
+  Answer). Add ruff for linting and formatting, and mypy, lenient at first and stricter module by module. Pydantic is
+  not used: the dataclasses and the checks in `base.py` already validate the data, and rule 5 keeps the core free of
+  libraries.
+- **Done when:** ruff and mypy pass, and rule 2 holds.
+
+### 0.5 Tests and CI (M)
+- **Do:** write tests with pytest, a development tool.
+  - Unit tests: signs along graph routes, solver plans for fixed logical forms, a tokenizer round trip, HNSW against
+    exact search, the model's forward pass against stored scores, a gradient check on a tiny model, and the rules of
+    steps 17 and 18 on fixed questions.
+  - Regression tests: the answers to a fixed list of 50 questions, and the numbers in `reference/step18`.
+  - CI on GitHub Actions: linting, types, unit tests and the fast regression tests. There is no training in CI,
+    because the model is in the repository.
+- **Done when:** CI is green in under 10 minutes, and a sign deliberately flipped in kb.py makes a test fail.
+
+### 0.6 Licence and decision records (S)
+- **Do:** choose a licence for the code (for example MIT or Apache-2.0). Add a note on the knowledge base: its
+  passages were written for this project, and its references are citations. Write `docs/adr/` records for the
+  decisions already taken:
+  - reading constrained by the grammar;
+  - the plan check with the planner's fallback sentence;
+  - the why rule, the wording rule and the by-what rule;
+  - the card penalty and the trained search;
+  - data versions F and F2, and why they were rejected.
+- **Done when:** every rule in the engine points to its record.
+
+## Phase 1: measure before building
+
+### 1.1 Independent benchmark (L)
+- **Why:** natural.py to natural6.py were written by the same author as the grammar. They measure how a question is
+  read, not whether the answer is true.
+- **Do:** build `bench/` with 150 to 200 questions from outside the project. They can come from people who have not
+  seen the grammar (a biologist, students), or be written in our own words from textbooks, courses or review papers.
+  - Each question gets a gold answer (key facts, each with a reference), the kind of answer (graph, text, or outside
+    the knowledge) and a difficulty.
+  - Split: one third for development, two thirds for the test, frozen and reported as counts only.
+  - A scorer for three things. Correctness: the key facts are present and no false fact is added. Faithfulness: every
+    fact in the answer is supported by its cited source. Abstention: questions outside the knowledge get "not in the
+    knowledge base".
+- **Hypothesis:** none. This is the instrument for everything after it.
+- **Done when:** a second person has checked the gold answers on a sample, and the agreement is reported.
+
+### 1.2 Symbolic parser (M)
+- **Why:** since step 18 the grammar takes part of the reading. How much does the transformer add?
+- **Do:** write a parser that matches a question against the grammar's frames and phrase lists (the same ones that
+  datagen.py uses) and returns the same logical forms. Add an engine switch: reader = model, symbolic or both.
+- **Hypothesis H1:** the transformer reads phrasings outside the grammar that the parser cannot. Earlier evidence:
+  natural5 #13–22, passive phrases that are in no list, 10 of 10.
+- **Measure:** the reading on natural*.py and on the benchmark, split into phrasings inside and outside the grammar.
+- **Accept H1 if:** the transformer wins outside the grammar by more than the seed range. Until item 2.2 provides the
+  range, report one run.
+
+### 1.3 Ablations (M)
+- **Do:** add engine switches that turn off one part at a time: the rules of steps 17 and 18, the trained search, the
+  plan check, the graph (text answers only), and the text (graph answers only).
+- **Measure:** answer correctness on the benchmark and on natural*.py with each part turned off.
+- **Done when:** there is a table of what each part contributes, with the seed range for the parts that depend on the
+  model.
+
+### 1.4 Baselines (M)
+- **Do:**
+  - BM25 over the same passages and entity cards, answering with the best sentence;
+  - optionally, an outside LLM given the same passages in its prompt. The benchmark questions and the passages then
+    leave the computer, but they contain no personal data.
+  - Search with a biomedical encoder belongs to item 4.1.
+- **Hypothesis H2:** the LLM answers more questions, while TORmer gives fewer unsupported facts and abstains correctly
+  more often on questions outside its knowledge.
+- **Measure:** correctness, faithfulness and abstention on the benchmark's test split.
+
+### 1.5 The five engine fixes from natural6 (M)
+- **Do:** the five fixes listed under *Next steps* in README.md, then a fresh test `natural7.py` written after the
+  freeze.
+- **Accept if:** development material improves without losses, and natural7 counts beat the step-18 engine, measured
+  with a switch like `--before-step18`.
+
+## Phase 2: fast, reproducible training
+
+### 2.1 PyTorch training backend (L)
+- **Why:** at 90 minutes a run, experiments with several seeds are out of reach, and rule 4 needs them.
+- **Do:** write `train_torch.py` with the same model, initialisation, data order and AdamW (β 0.9/0.98, weight decay
+  0.01, warm-up and cosine decay) as train.py. It exports to `out/model.json`, so the engine keeps answering in pure
+  Python. Mixed precision is not used: a model of 225 thousand parameters gains nothing from it.
+- **Validation:**
+  - First in float64 on the CPU, against train.py: the scores of one batch, the loss, the gradient of every matrix and
+    the parameters after one AdamW step. They must agree to rounding (about 1e-12), and the printed losses of the
+    first few hundred steps must be identical, as they were with the compiled copy up to step 400.
+  - Then float32 on CUDA: the loss curve and the evaluate numbers must stay within the range of the pure-Python runs.
+- **Done when:** a 2,000-step run takes minutes on the RTX 3060 and both validations pass.
+
+### 2.2 Several seeds and run records (S)
+- **Do:** write a run record `out/runs/<id>.json` for every run: the code commit, the configuration, the data
+  checksums printed by datagen.py, the seed, the final losses and the evaluate numbers. Add a script that trains N seeds
+  and reports the median and the range. This covers the versioning of data, tokenizer, model and configuration.
+  MLflow is not needed at this size; reconsider it if there are hundreds of runs.
+- **Done when:** the current recipe has 10 seeds on record. Their range is the yardstick for every change to the model.
+
+### 2.3 Architecture experiments (M)
+- **Do:** try RoPE instead of learned positions, RMSNorm instead of LayerNorm, and SwiGLU instead of the GELU
+  feed-forward block, at the same parameter count. Test each one alone against the baseline, with 10 seeds each.
+- **Hypothesis H3**, one for each component: a lower validation loss and a better reading of rare phrasings
+  (check_wording's "model alone" column, natural*.py) at equal parameters.
+- **Accept if:** the median improves by more than the baseline's range. An accepted component is then added to
+  model.py (pure Python), so that the engine can use it.
+- **Not planned:** GQA. It saves key and value memory at long contexts; with 4 heads and 128 tokens there is nothing
+  to measure.
+
+## Phase 3: knowledge
+
+### 3.1 Standard identifiers (S)
+- **Do:** give each of the 110 entities its identifiers: UniProt for proteins, ChEBI for molecules and drugs, GO for
+  processes and compartments, and an ontology ID for diseases. Check every one against its database and store it in
+  kb.py.
+- **Done when:** the coverage is reported and every identifier has been checked.
+
+### 3.2 Relation types (M)
+- **Why:** `part` now counts as a positive step from a component to its complex, unless the component has its own
+  signed edge to that complex, as PRAS40 and DEPTOR do. The rule is implicit and leaves gaps: "What happens to mTORC1
+  when Raptor is absent?" finds nothing in the graph.
+- **Do:** use three families of relations:
+  - structural: part of, located at;
+  - functional: activates, inhibits, phosphorylates, binds;
+  - causal: a component required for the complex's activity, with its sources.
+
+  Perturbation routes then use only explicit causal and functional edges.
+- **Hypothesis H4:** answers to perturbation questions (a gene knocked out, a drug) agree with the reported outcome
+  more often.
+- **Measure:** the benchmark questions whose outcome is reported in a paper (item 1.1).
+
+### 3.3 Evidence at the level of sentences (L)
+- **Why:** 98 of the 102 papers were read only as abstracts. An edge says which papers support it, but not where.
+- **Do:** for each edge, record the supporting statement as a short paraphrase rather than a long quotation, its place
+  in the paper (section, figure), the experimental system and how the paper was read. Start with full texts for the
+  edges that answers use most.
+- **Measure:** the share of edges with sentence-level evidence, and a second reader's audit of 30 random edges.
+- **Done when:** every edge behind the benchmark's answers has its evidence.
+
+### 3.4 Biological context (M)
+- **Do:** give each edge the species, the cell type or tissue, and the conditions. The current `cond` notes become
+  these fields. Answers show the context, and a question can ask for one.
+- **Hypothesis H5:** questions that depend on context are answered correctly more often, and there are fewer wrong
+  generalisations.
+- **Needs:** item 3.3, because the context comes from full texts.
+
+### 3.5 Contradictions and uncertainty in reasoning (M)
+- **Do:** keep edges of opposite sign from different contexts side by side. The route search reports competing routes
+  with their weights, and an answer can say that the sources disagree, giving both sides.
+- **Hypothesis H6:** on benchmark questions with a known disagreement, the answer names both sides instead of one.
+- **Needs:** items 1.1 and 3.4.
+
+### 3.6 Decision: importing outside resources (L; the decision itself S)
+- **Options:** SIGNOR, OmniPath, Reactome and UniProt, as versioned snapshots, through a pipeline: download, normalise
+  the identifiers, remove duplicates, validate, and merge with the hand-made graph, with every edge marked by its
+  source.
+- **Consequences:**
+  - The tokenizer has one token per entity, and the grammar and the model size are tuned to 110 entities. Thousands of
+    edges therefore mean new data, a new training run and probably a larger model.
+  - Each resource's licence limits how the merged knowledge can be shared.
+- **Hypothesis H7:** the benchmark's coverage rises with no loss of correctness on the questions answered now.
+- **Also decided here:** RDF, OWL, SPARQL and SHACL. They pay off when the graph is exchanged with standard resources,
+  not at 166 edges.
+
+## Phase 4: search
+
+### 4.1 Comparing search methods (M)
+- **Do:** compare these methods with each other:
+  - exact search against HNSW (recall at 1, 3 and 10; with fewer than 200 records HNSW should match exact search);
+  - BM25 alone;
+  - the hybrid vectors;
+  - the trained search;
+  - their fusion.
+
+  As outside baselines, add a biomedical sentence encoder and a cross-encoder re-ranker.
+- **Measure:** the first hit and the first three on the 345 held-out questions, on natural3.py and on the benchmark's
+  text questions.
+- **Hypothesis H8:** a biomedical encoder fixes the misses caused by synonyms, which the trained search does not learn.
+
+### 4.2 GraphRAG (M)
+- **Do:** re-rank passages by their links to the edges of the answer's route and to the question's entities. For a
+  graph answer, attach the passage and the evidence (item 3.3) of each edge on its route.
+- **Measure:** as in 4.1, and for graph answers, the share of route edges with an attached passage.
+
+## Phase 5: trust and product
+
+### 5.1 Calibration and abstention (M)
+- **Fact:** the model is also wrong at 99% (held-back question #10 of natural.py), so better probabilities alone will
+  not catch systematic misreadings.
+- **Do:**
+  - Build reliability tables for the intent probability on development material.
+  - Abstain when the two readers disagree (the transformer and the symbolic parser of item 1.2), when the evidence
+    contradicts itself (item 3.5), or when both the graph and the text come back empty.
+- **Hypothesis H9:** abstaining when the readers disagree raises the correctness of the questions answered by more
+  than it lowers their coverage.
+- **Measure:** correctness against coverage (a risk-coverage curve) on the benchmark.
+
+### 5.2 Audit of the answer check (S)
+- **Fact:** the check already compares structure: the entities, the phosphorylation sites and the signed verbs, in
+  order. The measured problem is 15 of 409 sentences rejected, for which the planner's sentence is shown instead.
+  Whether the check lets wrong sentences through has never been measured.
+- **Do:** read 100 accepted sentences by hand, half of them for plans with altered facts.
+- **Redesign only if:** more than 1 to 2% of the accepted sentences are wrong.
+
+### 5.3 Route view on the page (S/M)
+- **Do:** show the route of a graph answer as a small diagram, an SVG that the page draws itself. It shows the
+  entities, the signed edges, the conditions, the sources of each edge, and the notes of rules that changed the
+  reading.
+- **Measure (optional):** with and without the view, a few people answer the question "can you tell why the system
+  says this?".
+
+### 5.4 Performance (S)
+- **Do:** write a script for the p50 and p95 time of each stage (linking, reading, solving, wording, search) and the
+  memory used. GPU memory matters only for item 2.1. The time to first token and tokens per second matter little for
+  answers of one or two sentences.
+
+### 5.5 Deployment, only when there are users (M)
+- **Do:** keep the standard-library server as the default. Add an optional API adapter (FastAPI), a Dockerfile and
+  structured logs. Streaming is not planned, because answers are one or two sentences.
+- **Privacy:** people type health details into boxes like this one. The logs therefore keep times, stages and error
+  codes, never the text of questions, for a short time only, and the page says what is stored.
+
+## Milestones
+
+| milestone | items | what it shows |
+|---|---|---|
+| M0 Foundations | 0.1 to 0.6 | engineering practice; identical outputs after the move |
+| M1 Honest numbers | 1.1 to 1.5 | where TORmer stands against baselines; what each part contributes |
+| M2 Fast experiments | 2.1 to 2.3 | a model built from scratch and validated against a standard framework; architecture chosen on evidence |
+| M3 Knowledge | 3.1 to 3.5; 3.6 as a decision | knowledge-graph engineering, evidence, context |
+| M4 Search | 4.1, 4.2 | retrieval engineering |
+| M5 Trust and product | 5.1 to 5.5 | a neurosymbolic system that knows when not to answer |

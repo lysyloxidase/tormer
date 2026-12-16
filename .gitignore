@@ -1,2 +1,19 @@
+# Python
 __pycache__/
 *.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# out/: keep only what is needed to answer questions; python datagen.py rebuilds the rest exactly,
+# and train.py writes its checkpoints and logs here too
+out/*
+!out/model.json
+!out/retriever.json
+!out/tokenizer.json
+
+# backups, downloads, editor settings
+out_*/
+*.zip
+.vscode/

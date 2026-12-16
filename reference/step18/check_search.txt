@@ -1,0 +1,9 @@
+how often the right passage comes first          without the trained search   with it
+  questions from the training data           905 of 1500          1038 of 1500
+  questions the generator held out           189 of 345            204 of 345
+  hand-written, natural.py + natural2.py      15 of 16              15 of 16
+  hand-written, natural3.py                   14 of 20              13 of 20
+  hand-written, natural4.py                   20 of 22              20 of 22
+  new test questions (natural5.py)            19 of 20              20 of 20
+
+new test questions whose right passage did not come first (with the trained search):

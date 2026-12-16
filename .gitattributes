@@ -1,0 +1,4 @@
+# the same line endings (LF) on every system, so files and their checksums match everywhere
+* text=auto eol=lf
+*.bin binary
+*.pickle binary

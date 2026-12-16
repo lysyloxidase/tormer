@@ -175,6 +175,8 @@ is development material now:
 
 After that: check on development material, write `natural7.py`, measure, and reveal.
 
+The longer plan, with a hypothesis, a measure and an acceptance rule for each item, is in `ROADMAP.md`.
+
 ## Lessons
 
 - **Training runs differ by chance on rare phrasings.** This run and a compiled copy of the trainer used the same data

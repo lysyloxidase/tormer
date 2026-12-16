@@ -1,0 +1,12 @@
+"What activates Y?" and "What inhibits Y?", for every Y with both activators and inhibitors: 52 questions
+   sign right 46   backwards 0   no sign, so both lists 6   read as another question 0
+   the sign was a guess (below 70%) in 0 of the 46 right readings
+
+"What does X activate?" and "What does X inhibit?", for every X that both activates and inhibits something: 28 questions
+   sign right 28   backwards 0   no sign, so both lists 0   read as another question 0
+   the sign was a guess (below 70%) in 0 of the 28 right readings
+
+"What happens if X is activated?" and "What happens if X is inhibited?", for every X with effects both ways: 178 questions
+   direction right 178   backwards 0   read as another question 0
+   the direction was a guess (below 70%) in 0 of the 178 right readings
+

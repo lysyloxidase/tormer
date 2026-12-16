@@ -1,0 +1,60 @@
+  ... parse done (9 s)
+  ... kag done (24 s)
+  ... kagCF done (38 s)
+  ... rag done (49 s)
+  ... natural_dev done (51 s)
+  ... natural_test done (52 s)
+  ... natural2 done (54 s)
+  ... natural4 done (56 s)
+  ... natural5 done (57 s)
+  ... natural6 done (58 s)
+
+reading questions (held-out, from the grammar):  676 of 700 logical forms exact, intent right in 683
+wording answer plans (held-out plans):           394 of 409 pass the check (393 word for word, 1 reworded)
+wording plans with altered facts:                336 of 366 pass the check
+picking the answering sentence of a passage:     333 of 345 by word overlap (the rule the engine uses); the model alone 173
+finding the passage of a question:               first hit 204 of 345, in the first three 275
+hand-written questions, development half:  read correctly 40 of 40, right answer route 40
+hand-written questions, held-back   half:  read correctly 38 of 40, right answer route 39
+      #10 What role does Rheb play in mTORC1 activation?  ->  perturb(Rheb up, read out mTORC1) (99%, KAG)
+      #70 Why do cells lacking the TSC complex respond poorly to insulin?  ->  perturb(TSC complex down) (63%, RAG)
+hand-written questions, natural2.py:        read correctly 77 of 80, right answer route 76
+      #6 Could you explain how insulin ends up inhibiting the TSC complex?  ->  perturb(insulin down, read out TSC complex) (93%, KAG)
+      #26 Is ULK1 phosphorylated and activated by AMPK?  ->  phosphosite(AMPK on ULK1) (91%, KAG)
+      #45 Why do patients on everolimus have smaller SEGA tumors?  ->  look-up-in-text (100%, RAG)
+      #73 Which complex contains Rictor?  ->  look-up-in-text (77%, RAG)
+hand-written questions, natural4.py:        read correctly 54 of 60, right answer route 57
+      #46 What usually keeps the PI3K-Akt-mTOR route switched on in cancer?  ->  activators-of(PI3K) (97%, KAG)
+      #47 Why must proteins, lipids and nucleotides be made together for a cell to grow?  ->  look-up-in-text (100%, RAG)
+      #48 Why does phosphorylated 4E-BP1 let go of eIF4E?  ->  perturb(eIF4E down) (95%, RAG)
+      #49 How does Raptor help mTORC1 find its substrates?  ->  effect(Raptor on mTORC1) (40%, RAG)
+      #52 Why does Sestrin2 let go of GATOR2 when leucine is around?  ->  perturb(GATOR2 down, read out Sestrin2) (83%, RAG)
+      #54 Besides moving amino acids, what does SLC38A9 do?  ->  look-up-in-text (70%, RAG)
+      #56 Why can hypoxia not switch mTORC1 off in cells lacking TSC1 and TSC2?  ->  perturb(TSC1 down, read out mTORC1) (55%, RAG)
+      #58 Why is the inhibition of GSK3 by Akt historically important?  ->  perturb(Akt down, read out GSK3) (92%, RAG)
+hand-written questions, natural5.py:        read correctly 40 of 50, right answer route 46
+      #1 Why does phosphorylated Lipin1 no longer block SREBP?  ->  perturb(Lipin1 down, read out SREBP) (55%, RAG)
+      #2 Why does Rheb remain active once insulin has acted on the TSC complex?  ->  perturb(insulin down, read out Rheb) (93%, RAG)
+      #3 Why can GSK3 strengthen the TSC complex only when AMPK has phosphorylated TSC2 first?  ->  perturb(TSC2 down, read out TSC complex) (95%, RAG)
+      #6 Why can't cells without LKB1 activate AMPK under energy stress?  ->  perturb(LKB1 down, read out AMPK) (51%, RAG)
+      #24 By which kinases is TSC2 inhibited?  ->  kinases-of(TSC2) (100%, KAG)
+      #27 By which molecules is GATOR2 inhibited?  ->  look-up-in-text (73%, RAG)
+      #28 By what is ULK1 switched on?  ->  look-up-in-text (95%, RAG)
+      #44 What happened to the lifespan of old mice given rapamycin?  ->  perturb(lifespan up) (96%, RAG)
+      #45 Which RNA polymerase is freed when mTORC1 phosphorylates MAF1?  ->  perturb(mTORC1 down, read out MAF1) (88%, KAG)
+      #49 Through which factors does mTORC1 build new mitochondria?  ->  targets-of(mitochondrial biogenesis) (83%, RAG)
+new test questions (natural6.py):           read correctly 28 of 34, right answer route 26
+      #1 What happens to S6K1 phosphorylation in cells treated with Torin1?  ->  perturb(Torin1 down, read out S6K1) (98%, KAG)
+      #6 How does Akt behave in PDK1-deficient cells?  ->  perturb(PDK1 down) (100%, KAG)
+      #17 By whom is the TSC complex switched off?  ->  look-up-in-text (74%, RAG)
+      #18 By what is autophagy promoted?  ->  look-up-in-text (99%, RAG)
+      #21 By which molecules is GATOR1 regulated?  ->  look-up-in-text (58%, RAG)
+      #22 By what mechanism does rapamycin inhibit mTORC1?  ->  look-up-in-text (100%, RAG)
+      #24 By which route does insulin switch on mTORC1?  ->  look-up-in-text (100%, RAG)
+      #33 What happens to mTORC1 after rapamycin treatment is stopped?  ->  perturb(rapamycin up, read out mTORC1) (100%, KAG)
+a rejected sentence: No. Protor promotes protein synthesis, but not directly. The route: Protor is a component of mTORC2, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which inhibits eIF4E.
+         the plan says: No. Protor indirectly promotes protein synthesis. Protor is a component of mTORC2, which activates Akt, which inhibits the TSC complex, which inhibits Rheb, which activates mTORC1, which inhibits 4E-BP1, which inhibits eIF4E, which promotes protein synthesis.
+a rejected sentence: Activation of PTEN increases autophagy and lysosome biogenesis. It decreases cell survival, actin cytoskeleton organization and ribosome biogenesis.
+         the plan says: Activation of PTEN increases autophagy and lysosome biogenesis. It decreases cell survival, actin cytoskeleton organization, lipid synthesis and ribosome biogenesis.
+
+(58 s; the numbers are saved in out/eval.json)

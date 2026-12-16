@@ -1,0 +1,16 @@
+                                                       model alone  with wording
+
+the direction of a perturbation:
+  What happens to Y when cells are given <drug>?         40/40         40/40     
+  What are the effects of <drug> treatment?               3/5           5/5      
+  What happens to Y when X is missing?                   36/40         40/40     
+  What goes wrong when X is missing?                      0/40         40/40     
+  What happens to Y phosphorylation under <state>?        0/39         39/39     
+  What follows from high X levels?                       34/40         40/40     
+  What happens to Y when X is inhibited?  (control)      40/40         40/40     
+
+"by what" questions:
+  By what is Y activated?                                 0/40         40/40     
+  By what is Y inhibited?                                29/33         33/33     
+  By which proteins is Y regulated?                       4/40         40/40     
+  What is activated by X?  (control)                     40/40         40/40     

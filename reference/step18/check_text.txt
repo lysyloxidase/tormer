@@ -1,0 +1,22 @@
+                                                     reading right   other readings
+
+why-questions (always answered from the text):
+  Why do cells lacking X respond poorly to Y?            34/40     perturb 6   answered from the text 40/40
+  Why can X not switch Y off in cells lacking Z?         19/40     perturb 21   answered from the text 40/40
+  Why does X let go of Y when Z is around?                1/40     perturb 39   answered from the text 40/40
+  Why is the inhibition of Y by X important?              4/40     perturb 36   answered from the text 40/40
+
+the passive with phrases that are in no verb list:
+  How is Y removed by X?                                 40/40     
+  How is Y kept in check by X?                           40/40     
+  How is Y toned down by X?  (in no list either)         40/40     
+
+questions that must keep their reading:
+  What happens to Y in cells lacking X?                  40/40     
+  What is Y activated by?                                25/25     
+  What is activated by X?                                33/33     
+  How does X activate Y?                                 38/40     look-up-in-text 2
+
+not fixed:
+  What happened to mice lacking X on a fatty diet?        0/30     perturb 30
+  Which functions of Y does X fail to block?              0/40     inhibited-by 40

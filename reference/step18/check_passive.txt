@@ -1,0 +1,22 @@
+"How is Y <verb> by X?" for 40 pairs X -> Y of the graph; right = effect of X on Y
+  verb          right   other readings
+  controlled    40/40   
+  regulated     40/40   
+  affected      40/40   
+  shaped        40/40   
+  driven        40/40   
+  activated     40/40   
+  promoted      40/40   
+  triggered     40/40   
+  inhibited     40/40   
+  blocked       40/40   
+  suppressed    40/40   
+  dampened      40/40   
+  stabilized    40/40   
+  sustained     40/40   
+  all          560/560
+
+controls:
+  "Why is Y inhibited by X?"                    text 40
+  "How is Y affected by loss of X?"             right 40
+  "How is Y affected by overexpression of X?"   right 40

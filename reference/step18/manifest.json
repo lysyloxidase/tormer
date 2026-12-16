@@ -1,0 +1,37 @@
+{
+ "made": "2026-12-16 09:26",
+ "python": "3.13.17",
+ "code": {
+  "app.py": "50ed138dbc7ea211",
+  "base.py": "c1fe7db9f806da7c",
+  "check_passive.py": "1783d584fffe4c27",
+  "check_search.py": "c213b9f18a0e001d",
+  "check_signs.py": "3dad59a40f494bc2",
+  "check_text.py": "32c9b4bfc3311aea",
+  "check_wording.py": "250ade24c555f262",
+  "datagen.py": "6555cda2899b7358",
+  "engine.py": "7626a4dc698c450a",
+  "evaluate.py": "8969f9ab2cdaafbc",
+  "grammar.py": "96a250b00455cba4",
+  "graph.py": "f5a0ef28dd68f2bb",
+  "kb.py": "db9b5d624502d1cd",
+  "model.py": "753049b83e82a8e5",
+  "natural.py": "0f7e834a716f7b88",
+  "natural2.py": "d0a5fd89007db6e3",
+  "natural3.py": "660d37f5ed8ad4c7",
+  "natural4.py": "90542d67626b4a3d",
+  "natural5.py": "d198bf539c27aa57",
+  "natural6.py": "70b8e05d7a1e4bcb",
+  "realizer.py": "0d2a4638dc5daf2b",
+  "retriever.py": "b4ee2c095a7165e5",
+  "solver.py": "706e2d5cec67649f",
+  "text.py": "2d491b47b204d218",
+  "train.py": "5e1c75c764163e31",
+  "vectordb.py": "cd8dafa61761c9bb"
+ },
+ "model": {
+  "model.json": "1da5674b42aad2a1",
+  "retriever.json": "c1c32d75ef466dd0",
+  "tokenizer.json": "4215bfe40f09d14a"
+ }
+}
