@@ -12,8 +12,8 @@ with the standard library only. It needs no packages, no outside services and no
 
 ## Where the project stands (15 December 2026)
 
-The project was closed after step 18 of the course, to be refined later (see *Next steps*). The current model was
-trained on data version G with seed 1. The engine is the step-18 version. `python evaluate.py --final` gives:
+The course ended with step 18; the work now follows ROADMAP.md (see also *Next steps*). The current model was
+trained on data version G with seed 1. The engine is the step-18 version. `python evaluation/evaluate.py --final` gives:
 
 | measurement | result |
 |---|---|
@@ -66,52 +66,70 @@ These rules sit on top of the model, and each one leaves a note in the answer:
 
 ## Files
 
-| file | what it holds |
-|---|---|
-| `kb.py` | the knowledge: 110 entities, 166 signed relations, 74 passages, 102 references (no code) |
-| `base.py` | loads and checks the knowledge base; shared helpers |
-| `graph.py` | the graph: signed routes, feedback loops, how a perturbation spreads, PageRank |
-| `text.py` | normalisation, entity linker, tokenizer (one token per entity and site, BPE for the rest) |
-| `vectordb.py` | hybrid embeddings, HNSW index, BM25, rank fusion |
-| `solver.py` | runs a logical form on the graph and returns an answer plan |
-| `realizer.py` | answer plan -> prompt for the model, and reference sentences |
-| `grammar.py`, `grammar_extra.py` | the question grammar that the training questions are built from (no code) |
-| `datagen.py` | tokenizer and training data for four tasks: parse, kag, rag, lm |
-| `model.py` | the transformer: decoder-only, layer norm before each block, shared input and output embeddings |
-| `train.py` | training by hand: forward and backward pass, AdamW, several processes |
-| `retriever.py` | the trained search, a third ranking for text questions |
-| `engine.py` | the whole pipeline; also a command-line interface |
-| `app.py` | the web page, a small local server |
-| `evaluate.py` | the main measurement |
-| `check_*.py` | focused checks: signs, passive, search, text questions, wording |
-| `natural*.py` | questions written by hand, each with the reading it should get |
-| `out/` | generated: tokenizer, data, `model.json`, `retriever.json`, `eval.json` |
+```
+pyproject.toml              the package and its one command, tormer (no dependencies)
+src/tormer/
+  knowledge/kb.py           the knowledge: 110 entities, 166 signed relations, 74 passages, 102 references (no code)
+  knowledge/base.py         loads and checks the knowledge base; shared helpers
+  graph/graph.py            the graph: signed routes, feedback loops, how a perturbation spreads, PageRank
+  reasoning/solver.py       runs a logical form on the graph and returns an answer plan
+  language/text.py          normalisation, entity linker, tokenizer (one token per entity and site, BPE for the rest)
+  language/grammar.py       the question grammar that the training questions are built from (no code)
+  language/realizer.py      answer plan -> prompt for the model, and reference sentences
+  retrieval/vectordb.py     hybrid embeddings, HNSW index, BM25, rank fusion
+  retrieval/retriever.py    the trained search, a third ranking for text questions
+  model/model.py            the transformer: decoder-only, layer norm before each block, shared embeddings
+  training/datagen.py       tokenizer and training data for four tasks: parse, kag, rag, lm
+  training/train.py         training by hand: forward and backward pass, AdamW, several processes
+  engine.py                 the whole pipeline
+  api/app.py                the web page, a small local server
+  paths.py                  where the generated files live (out/)
+  __main__.py               the commands: python -m tormer ...
+evaluation/
+  evaluate.py               the main measurement
+  check_*.py                focused checks: signs, passive, search, text questions, wording
+  natural*.py               questions written by hand, each with the reading it should get
+tools/make_reference.py     saves every measurement as a reference, and compares two references
+reference/step18/           the measurements of the state after step 18, with the training log and data counts
+docs/adr/                   decision records
+out/                        generated: tokenizer, data, model.json, retriever.json, eval.json
+```
 
 ## Running it
 
-Python 3.12 or newer (it uses `math.sumprod`). There is nothing to install.
+Python 3.12 or newer (it uses `math.sumprod`). Once, from the project folder, install the package in editable mode.
+It has no dependencies; the command only makes `tormer` importable and points it at this folder:
+
+```
+python -m pip install -e .
+```
 
 Everyday use, from the project folder:
 
 ```
-python app.py                                        then open http://127.0.0.1:8000 (Ctrl+C stops it)
-python engine.py "How does insulin act on mTORC1?"   one question, with everything that led to the answer
-python engine.py                                     ask questions in the terminal
+python -m tormer app                                       then open http://127.0.0.1:8000 (Ctrl+C stops it)
+python -m tormer ask "How does insulin act on mTORC1?"     one question, with everything that led to the answer
+python -m tormer ask                                       ask questions in the terminal
 ```
+
+`python -m tormer` lists all commands. If the folder with Python's scripts is on your PATH, `tormer app` works too.
 
 Rebuilding everything from scratch. The times are for a 6-core i5-12400F:
 
 ```
-python base.py                 each checks its own part; likewise graph.py, text.py, vectordb.py, solver.py, realizer.py
-python datagen.py              tokenizer and data -> out/ (59,534 sequences, 1,803,303 tokens)
-python train.py --check        gradient check on a tiny model
-python train.py                about 90 minutes; python train.py --resume continues an interrupted run
-python retriever.py            about 3 minutes
-python evaluate.py --final
+python -m tormer.knowledge.base     each part checks itself; likewise tormer.graph.graph, tormer.language.text, ...
+python -m tormer datagen            tokenizer and data -> out/ (59,534 sequences, 1,803,303 tokens)
+python -m tormer train --check      gradient check on a tiny model
+python -m tormer train              about 90 minutes; python -m tormer train --resume continues an interrupted run
+python -m tormer retriever          about 3 minutes
+python evaluation/evaluate.py --final
 ```
 
 Keep a copy of `out/`, above all `model.json` and `retriever.json`: a training run takes 90 minutes. With the same
-data and seed, `train.py` repeats a run exactly on the same computer.
+data and seed, training repeats a run exactly on the same computer.
+
+To check that a change kept every result: `python tools/make_reference.py <name>`, then
+`python tools/make_reference.py --compare step18 <name>`.
 
 ## The model
 
@@ -129,9 +147,9 @@ The numbers above stay honest only under this discipline:
 
 1. Decide only on development material. That is `natural.py` to `natural6.py` (all revealed by now) and the
    generator's held-out sets.
-2. Freeze a change first. Only then write a fresh test by hand (the next one is `natural7.py`), so that the test cannot
+2. Freeze a change first. Only then write a fresh test by hand (the next one is `evaluation/natural7.py`), so that the test cannot
    shape the change.
-3. `python evaluate.py --final` reports only how many test questions come out right. For an engine change, measure the
+3. `python evaluation/evaluate.py --final` reports only how many test questions come out right. For an engine change, measure the
    old reading too: `--before-step18` is the pattern, and a later change can get a switch like it.
 4. Run `--reveal` once, at the very end. After that the test is development material, and the next change needs a new
    one.
@@ -199,9 +217,10 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | steps | what was added |
 |---|---|
 | 1-12 | the parts in order (knowledge base, graph, text, vector database, solver, realizer, data, model, training, engine, measurement, page), then fixes A-C after the first measurements: both lists when the model is unsure of the sign (A), plainer verbs in the generated questions (B), both directions when it is unsure of the direction (C) |
-| 13 | more ways to ask (`grammar_extra.py`); test natural2 |
+| 13 | test natural2; an experiment with more ways to ask (data version D) was not adopted |
 | 14 | search: a small penalty for entity cards; test natural3 |
 | 15 | effect questions in the passive (data E2); test natural4 |
 | 16 | the trained search (`retriever.py`) |
 | 17 | "why" questions go to the text; passive phrases outside the verb lists (data G); test natural5 |
 | 18 | direction from the grammar's phrases, the "by what" rule (engine only); test natural6 |
+| roadmap 0.1-0.3 | the decision on dependencies, a reference of every measurement, the package layout |

@@ -18,12 +18,12 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.path.join(ROOT, 'reference')
-RUNS = [('evaluate', ['evaluate.py', '--final', '--reveal']),
-        ('check_wording', ['check_wording.py']),
-        ('check_text', ['check_text.py']),
-        ('check_passive', ['check_passive.py']),
-        ('check_signs', ['check_signs.py']),
-        ('check_search', ['check_search.py', '--reveal'])]
+RUNS = [('evaluate', ['evaluation/evaluate.py', '--final', '--reveal']),
+        ('check_wording', ['evaluation/check_wording.py']),
+        ('check_text', ['evaluation/check_text.py']),
+        ('check_passive', ['evaluation/check_passive.py']),
+        ('check_signs', ['evaluation/check_signs.py']),
+        ('check_search', ['evaluation/check_search.py', '--reveal'])]
 MODEL_FILES = ('model.json', 'retriever.json', 'tokenizer.json')
 DURATION = re.compile(r'\b\d+(?:\.\d+)?\s?(?:s|ms|min)\b')
 
@@ -56,12 +56,14 @@ def make(name):
                                        time.time() - t), flush=True)
         if label == 'evaluate' and os.path.exists(os.path.join(ROOT, 'out', 'eval.json')):
             shutil.copyfile(os.path.join(ROOT, 'out', 'eval.json'), os.path.join(out, 'eval.json'))
-    code = sorted(f for f in os.listdir(ROOT) if f.endswith('.py'))
+    code = sorted(os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/')
+                  for top in ('src', 'evaluation', 'tools') for d, _, files in os.walk(os.path.join(ROOT, top))
+                  for f in files if f.endswith('.py'))
     manifest = {'made': time.strftime('%Y-%m-%d %H:%M'), 'python': platform.python_version(),
                 'code': {f: digest(os.path.join(ROOT, f)) for f in code},
                 'model': {f: digest(os.path.join(ROOT, 'out', f)) for f in MODEL_FILES
                           if os.path.exists(os.path.join(ROOT, 'out', f))}}
-    with open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(manifest, f, indent=1)
     print('reference/%s written (%.0f s)' % (name, time.time() - t0))
 

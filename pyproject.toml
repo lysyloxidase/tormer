@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tormer"
+version = "0.18.0"
+description = "A small question-answering system about the mTOR signalling pathway, built from scratch in pure Python"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+tormer = "tormer.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

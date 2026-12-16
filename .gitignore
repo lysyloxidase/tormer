@@ -5,9 +5,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+*.egg-info/
+build/
 
-# out/: keep only what is needed to answer questions; python datagen.py rebuilds the rest exactly,
-# and train.py writes its checkpoints and logs here too
+# out/: keep only what is needed to answer questions; python -m tormer datagen rebuilds the rest exactly,
+# and training writes its checkpoints and logs here too
 out/*
 !out/model.json
 !out/retriever.json

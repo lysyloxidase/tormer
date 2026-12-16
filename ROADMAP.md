@@ -33,38 +33,46 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
 - **Why:** the project began as "everything by hand", and most items below bring outside code.
 - **Do:** confirm or change rule 5, and write it as `docs/adr/001-dependencies.md`.
 - **Done when:** every later item says which side of that line it is on.
+- **Status:** done on 16 December 2026: rule 5 accepted as proposed (`docs/adr/001-dependencies.md`).
 
 ### 0.2 Version control and the reference (S)
 - **Do:** run `python tools/make_reference.py step18`. It writes `reference/step18/`: the outputs of evaluate.py and
   the five checks, `eval.json`, and a manifest with the checksums of the code and the model. Then create a Git
   repository (`.gitignore` and `.gitattributes` are provided), make the first commit and tag it `step-18`. The
-  repository keeps `out/model.json`, `out/retriever.json` and `out/tokenizer.json`. `python datagen.py` rebuilds the
-  rest of `out/` exactly.
-- **Done when:** a fresh clone, followed by `python datagen.py` and `python tools/make_reference.py check`, compares
-  equal to `step18`.
+  repository keeps `out/model.json`, `out/retriever.json` and `out/tokenizer.json`. `python -m tormer datagen`
+  rebuilds the rest of `out/` exactly.
+- **Done when:** a fresh clone, followed by `python -m pip install -e .`, `python -m tormer datagen` and
+  `python tools/make_reference.py check`, compares equal to `step18`.
+- **Status:** done on 16 December 2026 (commit 4c6ebb1, tag `step-18`). The generated files and the old backup folders
+  (`out_C/`, `out_E2/`) left the repository but stay in the history of the first commit.
 
 ### 0.3 Package layout (M)
-- **Do:** move the code into `src/tormer/` and add a `pyproject.toml` with commands such as `tormer-ask`,
-  `tormer-app`, `tormer-eval` and `tormer-train`. During the move, thin wrappers keep the old commands working.
+- **Do:** move the code into `src/tormer/` and add a `pyproject.toml`. The package has no dependencies and one
+  command, `python -m tormer` (or `tormer`), with the subcommands ask, app, datagen, train and retriever. The
+  measurements run as scripts: `python evaluation/evaluate.py`. The old commands (`python engine.py` and so on) are
+  gone; README.md lists the new ones.
 
   ```
   src/tormer/
     knowledge/   kb.py (data), base.py (loading and checks)
     graph/       graph.py
-    reasoning/   solver.py, the engine's rules (why, wording, by what)
-    language/    text.py, grammar.py, grammar_extra.py, realizer.py
+    reasoning/   solver.py
+    language/    text.py, grammar.py, realizer.py
     retrieval/   vectordb.py, retriever.py
     model/       model.py
     training/    datagen.py, train.py
     engine.py    the pipeline
     api/         app.py
+    paths.py     where out/ is;  __main__.py  the commands
   evaluation/    evaluate.py, check_*.py, natural*.py, bench/ (questions are data, not package code)
   ```
 - **Done when:** rule 2 holds.
+- **Status:** done on 16 December 2026. Besides the six measurements, the data that `datagen` writes, the weights of
+  the trained search and a short training run came out identical, also with Windows' way of starting processes.
 
 ### 0.4 Types and linting (M)
 - **Do:** add type hints to public functions, and replace `Obj` with dataclasses (Entity, Edge, LogicalForm, Plan,
-  Answer). Add ruff for linting and formatting, and mypy, lenient at first and stricter module by module. Pydantic is
+  Answer). Move the engine's rules (why, wording, by what) into `reasoning/rules.py`. Add ruff for linting and formatting, and mypy, lenient at first and stricter module by module. Pydantic is
   not used: the dataclasses and the checks in `base.py` already validate the data, and rule 5 keeps the core free of
   libraries.
 - **Done when:** ruff and mypy pass, and rule 2 holds.
