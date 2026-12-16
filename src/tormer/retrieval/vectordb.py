@@ -4,10 +4,16 @@ exhaustive search as the reference, BM25 keyword search and rank fusion.
 Run:  python -m tormer.retrieval.vectordb
 """
 import heapq
+from collections.abc import Sequence
 from math import log, sqrt, sumprod
+from typing import TYPE_CHECKING
 
 from tormer.knowledge.base import KB, Obj, Rng
-from tormer.language.text import norm
+from tormer.language.text import Lexicon, Tokenizer, norm
+from tormer.model.model import Model
+
+if TYPE_CHECKING:
+    from tormer.retrieval.retriever import Retriever
 
 STOP = set(('a an the and or but of to in on at by for with from as is are was were be been being it its this that these those there here '
             'what which who whom whose when where why how do does did done can could would should will shall may might must have has had '
@@ -15,14 +21,14 @@ STOP = set(('a an the and or but of to in on at by for with from as is are was w
             'please tell explain describe say know me any some all both each more most such only own same up down out off again').split(' '))
 
 
-def fnv(s):
+def fnv(s: str) -> int:
     h = 0x811C9DC5
     for ch in s:
         h = ((h ^ ord(ch)) * 0x01000193) & 0xFFFFFFFF
     return h
 
 
-def stem(w):
+def stem(w: str) -> str:
     return w[:6]
 
 
@@ -32,16 +38,19 @@ class HNSW:
     a candidate is linked only if it is closer to the new point than to any neighbour already chosen, which keeps the
     links spread over directions instead of piled up in one cluster."""
 
-    def __init__(self, M=12, ef_construction=80, heuristic=True, seed=12345):
+    def __init__(self, M: int = 12, ef_construction: int = 80, heuristic: bool = True, seed: int = 12345) -> None:
         self.M, self.M0, self.efc, self.mL, self.heuristic = M, 2 * M, ef_construction, 1 / log(M), heuristic
-        self.vecs, self.levels, self.links, self.entry, self.top = [], [], [], -1, -1
+        self.vecs: list[list[float]] = []
+        self.levels: list[int] = []
+        self.links: list[list[list[int]]] = []
+        self.entry, self.top = -1, -1
         self.rng, self.dist_calls = Rng(seed), 0
 
-    def dist(self, q, i):
+    def dist(self, q: Sequence[float], i: int) -> float:
         self.dist_calls += 1
         return 1 - sumprod(q, self.vecs[i])
 
-    def search_layer(self, q, entry, ef, lc):
+    def search_layer(self, q: Sequence[float], entry: Sequence[tuple[float, int]], ef: int, lc: int) -> list[tuple[float, int]]:
         """Best-first search in one layer, starting from the points in entry [(distance, id), ...]."""
         visited = {i for _, i in entry}
         cand = list(entry)                               # nearest first
@@ -64,18 +73,19 @@ class HNSW:
                         heapq.heappop(best)
         return sorted((-d, i) for d, i in best)
 
-    def select(self, cands, M):
+    def select(self, cands: list[tuple[float, int]], M: int) -> list[tuple[float, int]]:
         """Chooses at most M neighbours from candidates sorted by distance to the base point."""
         if len(cands) <= M or not self.heuristic:
             return cands[:M]
-        res, rest = [], []
+        res: list[tuple[float, int]] = []
+        rest: list[tuple[float, int]] = []
         for d, c in cands:
             if len(res) >= M:
                 break
             (res if all(self.dist(self.vecs[c], r) >= d for _, r in res) else rest).append((d, c))
         return (res + rest)[:M]                          # fill up with the pruned ones
 
-    def add(self, vec):
+    def add(self, vec: list[float]) -> int:
         i = len(self.vecs)
         level = int(-log(1 - self.rng.rnd()) * self.mL)  # most points live only in layer 0
         self.vecs.append(vec)
@@ -101,7 +111,7 @@ class HNSW:
             self.top, self.entry = level, i
         return i
 
-    def search(self, q, k, ef=48):
+    def search(self, q: Sequence[float], k: int, ef: int = 48) -> list[tuple[int, float]]:
         if self.entry < 0:
             return []
         ep = [(self.dist(q, self.entry), self.entry)]
@@ -109,7 +119,7 @@ class HNSW:
             ep = self.search_layer(q, ep, 1, lc)[:1]
         return [(i, 1 - d) for d, i in self.search_layer(q, ep, max(ef, k), 0)[:k]]
 
-    def exact(self, q, k):
+    def exact(self, q: Sequence[float], k: int) -> list[tuple[int, float]]:
         """Exhaustive search: compares the query with every vector. The reference for the index."""
         return sorted(((i, sumprod(q, v)) for i, v in enumerate(self.vecs)), key=lambda t: -t[1])[:k]
 
@@ -120,13 +130,17 @@ class Embedder:
     block 2: the entities recognised in the text,
     block 3: weighted mean of token embeddings from the project's own transformer (when a tokenizer and a model are given)."""
 
-    def __init__(self, lex, tok=None, model=None, lex_dim=320, ent_dim=64, weights=(1.0, 0.9, 0.5)):
+    def __init__(self, lex: Lexicon, tok: Tokenizer | None = None, model: Model | None = None, lex_dim: int = 320,
+                 ent_dim: int = 64, weights: tuple[float, float, float] = (1.0, 0.9, 0.5)) -> None:
         self.lex, self.tok, self.model, self.dl, self.de = lex, tok, model, lex_dim, ent_dim
         self.ds = model.D if model else 0
-        self.w, self.dim, self.idf, self.idf_default = weights, lex_dim + ent_dim + self.ds, {}, 1.0
+        self.w, self.dim = weights, lex_dim + ent_dim + self.ds
+        self.idf: dict[str, float] = {}
+        self.idf_default = 1.0
 
-    def terms(self, text, query=False):
-        words, ents = [], []
+    def terms(self, text: str, query: bool = False) -> tuple[list[str], list[str]]:
+        words: list[str] = []
+        ents: list[str] = []
         for kind, v, _, _ in self.lex.segment(text, query):
             if kind == 'ent':
                 ents.append(v)
@@ -134,20 +148,20 @@ class Embedder:
                 words.append(norm(v))
         return words, ents
 
-    def keys(self, text, query=False):
+    def keys(self, text: str, query: bool = False) -> list[str]:
         words, ents = self.terms(text, query)
         return [stem(w) for w in words] + ['E:' + e for e in ents]
 
-    def fit(self, texts):
+    def fit(self, texts: Sequence[str]) -> None:
         """IDF statistics of the collection: rare words and entities weigh more."""
-        df = {}
+        df: dict[str, int] = {}
         for t in texts:
             for k in dict.fromkeys(self.keys(t)):
                 df[k] = df.get(k, 0) + 1
         self.idf = {k: log(1 + (len(texts) - c + 0.5) / (c + 0.5)) for k, c in df.items()}
         self.idf_default = log(1 + (len(texts) + 0.5) / 0.5)
 
-    def embed(self, text, query=False):
+    def embed(self, text: str, query: bool = False) -> list[float]:
         words, ents = self.terms(text, query)
         v, dl, de = [0.0] * self.dim, self.dl, self.de
         for w in words:
@@ -162,6 +176,7 @@ class Embedder:
             v[dl + fnv('E:' + e) % de] += wt
             v[dl + fnv('e2:' + e) % de] += 0.5 * wt
         if self.ds:
+            assert self.tok is not None and self.model is not None      # ds > 0: both were given
             for i in self.tok.encode(text, query):
                 if i >= self.tok.n_special:
                     wt = 2 if self.tok.is_ent(i) else 1
@@ -177,19 +192,23 @@ class Embedder:
 
 # ---------- BM25: classic keyword ranking ----------
 class BM25:
-    def __init__(self, emb, k1=1.4, b=0.6):
-        self.emb, self.k1, self.b, self.lengths, self.inv = emb, k1, b, [], {}
+    def __init__(self, emb: Embedder, k1: float = 1.4, b: float = 0.6) -> None:
+        self.emb, self.k1, self.b = emb, k1, b
+        self.lengths: list[int] = []
+        self.inv: dict[str, list[tuple[int, int]]] = {}
 
-    def add(self, text):
-        ts, tf = self.emb.keys(text), {}
+    def add(self, text: str) -> None:
+        ts = self.emb.keys(text)
+        tf: dict[str, int] = {}
         for t in ts:
             tf[t] = tf.get(t, 0) + 1
         for t, c in tf.items():
             self.inv.setdefault(t, []).append((len(self.lengths), c))
         self.lengths.append(len(ts))
 
-    def search(self, q, k):
-        sc, N, avg = {}, len(self.lengths), sum(self.lengths) / len(self.lengths)
+    def search(self, q: str, k: int) -> list[tuple[int, float]]:
+        sc: dict[int, float] = {}
+        N, avg = len(self.lengths), sum(self.lengths) / len(self.lengths)
         for t in dict.fromkeys(self.emb.keys(q, True)):
             posting = self.inv.get(t)
             if posting:
@@ -201,18 +220,19 @@ class BM25:
 
 # ---------- the database: records with metadata + vector index + BM25 ----------
 class VectorDB:
-    def __init__(self, emb, M=12, ef_construction=80):
-        self.emb, self.hnsw, self.bm, self.recs = emb, HNSW(M, ef_construction), BM25(emb), []
-        self.learned = None                              # the trained search of retriever.py (step 16), when there is one
+    def __init__(self, emb: Embedder, M: int = 12, ef_construction: int = 80) -> None:
+        self.emb, self.hnsw, self.bm = emb, HNSW(M, ef_construction), BM25(emb)
+        self.recs: list[Obj] = []
+        self.learned: 'Retriever | None' = None                              # the trained search of retriever.py (step 16), when there is one
 
-    def add(self, rec):
+    def add(self, rec: Obj) -> None:
         """rec.text is shown and given to the model; rec.itext (optional) is what gets indexed."""
         t = rec.itext or rec.text
         self.hnsw.add(self.emb.embed(t))
         self.bm.add(t)
         self.recs.append(rec)
 
-    def search(self, query, k=5, exact=False, ef=64, vector_only=False):
+    def search(self, query: str, k: int = 5, exact: bool = False, ef: int = 64, vector_only: bool = False) -> list[Obj]:
         """Hybrid search: vectors (HNSW or exhaustive) + BM25 (+ the trained search, when there is one), merged by
         reciprocal rank fusion. With three rankings the sum is scaled by 2/3, so that it stays as large as it was with
         two and the engine's small bonuses keep their weight."""
@@ -221,7 +241,8 @@ class VectorDB:
                  ('bm25', [] if vector_only else self.bm.search(query, pool))]
         if self.learned and not vector_only:
             lists.append(('learned', self.learned.search(query, pool)))
-        scale, fused = 2 / len(lists), {}
+        scale = 2 / len(lists)
+        fused: dict[int, Obj] = {}
         for key, hits in lists:
             for rank, (i, score) in enumerate(hits):
                 o = fused.setdefault(i, Obj(i=i, rec=self.recs[i], rrf=0.0, vec=0.0, bm25=0.0, learned=0.0))
@@ -230,11 +251,11 @@ class VectorDB:
         return sorted(fused.values(), key=lambda o: -o.rrf)[:k]
 
 
-def card_text(e):
+def card_text(e: Obj) -> str:
     return (e.l[0].upper() + e.l[1:] if e.c else e.l) + ': ' + e.d
 
 
-def records(kb=KB):
+def records(kb: type[KB] = KB) -> list[Obj]:
     """The retrieval units: the passages and one card per entity."""
     recs = [Obj(kind='chunk', id=c.id, text=c.t, sec=c.sec, refs=c.refs) for c in kb.chunks]
     recs += [Obj(kind='card', id='card:' + e.id, ent=e.id, text=card_text(e), itext=card_text(e) + ' ' + e.k[0].upper() + e.k[1:] + '.',

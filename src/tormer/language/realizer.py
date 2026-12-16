@@ -6,6 +6,7 @@ Strings carry markers: ⟦E:id⟧ is an entity token, ⟦<cap>⟧ capitalises th
 Run:  python -m tormer.language.realizer
 """
 import re
+from collections.abc import Sequence
 
 from tormer.graph.graph import arrow
 from tormer.knowledge.base import KB, Obj
@@ -24,29 +25,30 @@ NEUTRAL = {'phos': ['phosphorylates', 'phosphorylate'], 'bind': ['binds', 'bind'
 SIGN_TOK = {1: '⟦<+>⟧', -1: '⟦<->⟧', 0: '⟦<0>⟧'}
 NO = 'The knowledge graph '
 ARROWS = (' → ', ' ⊣ ', ' — ')
+Lines = list[str]                 # (the class below has a method named list, so its signatures use this name)
 
 
 class Realizer:
-    def __init__(self, kb=KB):
+    def __init__(self, kb: type[KB] = KB) -> None:
         self.kb, self.by_id = kb, kb.by_id
 
-    def E(self, i):
+    def E(self, i: str) -> str:
         return '⟦E:%s⟧' % i
 
-    def pl(self, i):
+    def pl(self, i: str) -> bool:
         return bool(self.by_id[i].pl)
 
-    def np(self, i, start=False):
+    def np(self, i: str, start: bool = False) -> str:
         """Noun phrase: the article where the entity takes one, a capital letter at the start of a sentence."""
         e = self.by_id[i]
         if e.the:
             return ('The ' if start else 'the ') + self.E(i)
         return ('⟦<cap>⟧' if start and e.c else '') + self.E(i)
 
-    def cls(self, i):
+    def cls(self, i: str) -> str:
         return {'molecule': 'M', 'process': 'PR', 'state': 'S', 'disease': 'S'}.get(self.by_id[i].t, 'P')
 
-    def verb(self, sign, obj, pl):
+    def verb(self, sign: int, obj: str, pl: bool) -> str:
         o = self.by_id[obj]
         if sign > 0 and o.vp:
             return o.vp[int(pl)]
@@ -54,7 +56,7 @@ class Realizer:
             return o.vm[int(pl)]
         return VERBS[self.cls(obj)][(0 if sign > 0 else 2) + int(pl)]
 
-    def pert_verb(self, sign, obj):
+    def pert_verb(self, sign: int, obj: str) -> str:
         o = self.by_id[obj]
         if sign > 0 and o.vp:
             return o.vp[0]
@@ -62,24 +64,26 @@ class Realizer:
             return o.vm[0]
         return PVERBS[self.cls(obj)][0 if sign > 0 else 1]
 
-    def neutral(self, e, pl):
+    def neutral(self, e: Obj, pl: bool) -> str:
         return NEUTRAL.get(e.mech, ['acts on', 'act on'])[int(pl)]
 
-    def list(self, items):
+    def list(self, items: Sequence[str]) -> str:
         return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1] if items else ''
 
-    def lp(self, i):
+    def lp(self, i: str) -> str:
         return self.by_id[i].lp or 'at ' + self.np(i)
 
-    def site_phrase(self, site, paren=False):
+    def site_phrase(self, site: str, paren: bool = False) -> str:
         """"at Thr308" or "on TSC2 at Ser939/Thr1462"; an entity name in a site string becomes an entity token again."""
         m = re.match(r'(\S+) (.+)$', site)
-        name = m and next((e for e in self.kb.entities if e.l == m.group(1)), None)
+        name = next((e for e in self.kb.entities if e.l == m.group(1)), None) if m else None
+        if not (m and name):
+            return site if paren else 'at ' + site
         if paren:
-            return self.E(name.id) + ' ' + m.group(2) if name else site
-        return 'on %s at %s' % (self.E(name.id), m.group(2)) if name else 'at ' + site
+            return self.E(name.id) + ' ' + m.group(2)
+        return 'on %s at %s' % (self.E(name.id), m.group(2))
 
-    def clause(self, e, start=False, subj=True, plural=None, mech=False):
+    def clause(self, e: Obj, start: bool = False, subj: bool = True, plural: bool | None = None, mech: bool = False) -> str:
         """One fact as a clause. start: sentence-initial subject; subj=False: no subject (after "which"); mech: add the mechanism."""
         pl = self.pl(e.s) if plural is None else plural
         sub = self.np(e.s, start) + ' ' if subj else ''
@@ -100,17 +104,17 @@ class Realizer:
                 s += ' ' + re.sub('^on ', 'of ', self.site_phrase(e.site)) if e.mech == 'phos' else ' (' + self.site_phrase(e.site, True) + ')'
         return s
 
-    def chain(self, edges, start):
+    def chain(self, edges: Sequence[Obj], start: bool) -> str:
         """A route as one sentence: "X inhibits A, which activates B, which ..."."""
         s = self.clause(edges[0], start=start)
         for prev, e in zip(edges, edges[1:]):
             s += ', which ' + self.clause(e, subj=False, plural=self.pl(prev.o))
         return s
 
-    def arrow(self, edges):
+    def arrow(self, edges: Sequence[Obj]) -> str:
         return arrow(edges, self.by_id, ARROWS)
 
-    def pert_np(self, x, direction, start=False):
+    def pert_np(self, x: str, direction: int, start: bool = False) -> str:
         """The perturbation as a noun phrase: "inhibition of mTORC1", "a lack of amino acids", "treatment with rapamycin"."""
         t, up = self.by_id[x].t, direction > 0
         cap = lambda s: s[0].upper() + s[1:] if start else s
@@ -125,13 +129,13 @@ class Realizer:
         return cap('activation of ' if up else 'inhibition of ') + self.np(x)
 
     # ---------- the prompt: what the transformer reads ----------
-    def fact(self, e):
+    def fact(self, e: Obj) -> str:
         if e.kind != 'reg':
             return self.E(e.s) + '⟦<%s>⟧' % ('loc@' if e.kind == 'loc' else e.kind) + self.E(e.o)
         return (self.E(e.s) + SIGN_TOK[e.sign] + ('⟦m:%s⟧' % e.mech if e.mech else '') + self.E(e.o)
                 + (' ' + self.site_phrase(e.site, True) if e.site else '') + ('⟦<cond>⟧' if e.cond else ''))
 
-    def lf(self, p):
+    def lf(self, p: Obj) -> str:
         it, E = p.intent, self.E
         s = '⟦I:%s⟧' % it
         if it in ('EFFECT', 'SITE'):
@@ -150,7 +154,7 @@ class Realizer:
             s += E(p.x)
         return s
 
-    def prompt(self, p):
+    def prompt(self, p: Obj) -> str:
         s = '⟦<kag>⟧' + self.lf(p) + '⟦<f>⟧'
         if p.effects is not None:
             s += '⟦<;>⟧'.join(('⟦<up>⟧' if t.sign > 0 else '⟦<down>⟧') + self.E(t.id) for t in p.effects)
@@ -163,7 +167,7 @@ class Realizer:
         return s + '⟦<a>⟧'
 
     # ---------- reference answers (v = 0 or 1: two wordings of the same plan) ----------
-    def effect_body(self, p, v, sign, headline=None):
+    def effect_body(self, p: Obj, v: int, sign: int, headline: str | None = None) -> str:
         x, y, e0 = p.x, p.y, p.facts[0]
         if p.res.kind == 'direct':
             flags = (' This holds only under specific conditions.' if p.cond else '') + (' This relation closes a feedback loop.' if p.fb else '')
@@ -178,9 +182,11 @@ class Realizer:
             return '%s %s %s, but not directly. The route: %s.' % (self.np(x, True), vb, self.np(y), self.chain(p.facts, False)) + flags
         return '%s indirectly %s %s. %s.' % (self.np(x, True), vb, self.np(y), self.chain(p.facts, True)) + flags
 
-    def grouped(self, x, facts, v):
+    def grouped(self, x: str, facts: Sequence[Obj], v: int) -> str:
         """Groups list facts by the verb phrase they share: "X activates A and B. It inhibits C."."""
-        pl, groups, out = self.pl(x), {}, []
+        pl = self.pl(x)
+        groups: dict[str, list[str]] = {}
+        out: list[str | tuple[str, list[str]]] = []
         for e in facts:
             if e.kind == 'cause':
                 out.append(self.clause(e, start=True) + '.')
@@ -192,7 +198,8 @@ class Realizer:
                 groups[head] = []
                 out.append((head, groups[head]))
             groups[head].append(obj)
-        res, first = [], True
+        res: list[str] = []
+        first = True
         for q in out:
             if isinstance(q, str):
                 res.append(q)
@@ -201,7 +208,7 @@ class Realizer:
             first = False
         return ' '.join(res)
 
-    def answer(self, p, v=0):
+    def answer(self, p: Obj, v: int = 0) -> str:
         it, np, pl, L = p.intent, self.np, self.pl, self.list
         with_site = lambda i, e: np(i) + (' (%s)' % self.site_phrase(e.site, True) if e.site else '')
         if it in ('EFFECT', 'YESNO'):
@@ -215,7 +222,7 @@ class Realizer:
             if p.effects is not None:
                 if not p.effects:
                     return NO + 'lists no unambiguous downstream effects of %s.' % self.pert_np(p.x, p.dir)
-                groups = {}
+                groups: dict[str, list[str]] = {}
                 for t in p.effects:
                     groups.setdefault(self.pert_verb(t.sign, t.id), []).append(np(t.id))
                 return ' '.join(('It' if i and not v else self.pert_np(p.x, p.dir, True)) + ' ' + vb + ' ' + L(objs) + '.'
@@ -236,7 +243,7 @@ class Realizer:
                 if drug:
                     return NO + 'lists no drugs that %s %s.' % (self.verb(p.filter, p.y, True) if p.filter else 'act on', np(p.y))
                 return NO + 'lists no %s of %s.' % ('activators' if p.filter > 0 else 'inhibitors' if p.filter < 0 else 'regulators', np(p.y))
-            parts = []
+            parts: list[str] = []
             for sg in (1, -1):
                 names = L([np(e.s) for e in p.facts if e.sign == sg])
                 if names:
@@ -271,19 +278,21 @@ class Realizer:
             return ' '.join(parts + [self.clause(e, start=True) + '.' for e in p.facts if e.kind == 'reg'])
         raise ValueError('no template for ' + str(it))
 
-    def variants(self, p):
+    def variants(self, p: Obj) -> Lines:
         a, b = self.answer(p, 0), self.answer(p, 1)
         return [a] if a == b else [a, b]
 
-    def plain(self, s):
+    def plain(self, s: str) -> str:
         """Marked string -> plain text, without the tokenizer."""
         label = lambda m: self.by_id[m.group(1)].l
         s = re.sub(r'⟦<cap>⟧⟦E:([^⟧]+)⟧', lambda m: label(m)[0].upper() + label(m)[1:], s)
         return re.sub(r'⟦[^⟧]*⟧', '', re.sub(r'⟦E:([^⟧]+)⟧', label, s))
 
-    def notes(self, p):
+    def notes(self, p: Obj) -> tuple[Lines, Lines]:
         """Sentences the pipeline adds before and after the model's answer. They are composed here, not generated."""
-        pre, post, P = [], [], self.plain
+        pre: list[str] = []
+        post: list[str] = []
+        P = self.plain
         if p.swapped:
             pre.append(P('The graph has no route from %s to %s; the reverse direction exists.' % (self.np(p.y), self.np(p.x))))
         if p.extra:

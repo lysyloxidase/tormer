@@ -78,8 +78,9 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
   holds, and so do the data that datagen writes and a short training run.
 - **0.4b, type hints.** Add type hints to every function, module by module, and make mypy strict for each module
   that is done (`disallow_untyped_defs` in `[[tool.mypy.overrides]]` of pyproject.toml).
-  **Status:** part 1 done on 16 December 2026: knowledge, graph, reasoning, language/text and the commands. Still to
-  do: language/realizer, retrieval, model, training, engine, api.
+  **Status:** part 1 done on 16 December 2026: knowledge, graph, reasoning, language/text and the commands. Part 2
+  done the same day: language/realizer, retrieval and model; the search, retrained with the typed code on another
+  system, came out with the same weights as the one in the repository. Still to do: training, engine, api.
 - **0.4c, dataclasses.** Replace `Obj` with dataclasses: Entity, Edge, LogicalForm, Plan, Answer. Pydantic is not
   used: the dataclasses and the checks in `base.py` already validate the data, and rule 5 keeps the core free of
   libraries.
