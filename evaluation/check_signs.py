@@ -12,8 +12,7 @@ Run:  python evaluation/check_signs.py
 from math import exp
 
 from tormer.engine import Engine
-from tormer.knowledge.base import Obj
-from tormer.reasoning.solver import is_empty
+from tormer.reasoning.solver import LogicalForm, is_empty
 
 NAMES = {'<+>': 'activators', '<->': 'inhibitors', '<up>': 'up', '<down>': 'down'}
 GUESS = 0.7                      # a choice made with a lower probability than this counts as a guess
@@ -53,7 +52,7 @@ def main():
         choices = ('<up>', '<down>') if intent == 'PERTURB' else ('<+>', '<->')
         token = dict(zip(values, choices))               # the token that each value is written as
         nodes = [n for n in eng.G.nodes.values()
-                 if all(not is_empty(eng.solver.solve(Obj(intent=intent, **{role: n.id, field: v}))) for v in values)]
+                 if all(not is_empty(eng.solver.solve(LogicalForm(intent=intent, **{role: n.id, field: v}))) for v in values)]
         n = {'right': 0, 'backwards': 0, 'none': 0, 'other': 0, 'right_guess': 0, 'backwards_guess': 0}
         backwards = []
         for node in nodes:

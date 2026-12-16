@@ -25,7 +25,7 @@ from natural4 import NATURAL4
 from natural5 import NATURAL5
 from natural6 import NATURAL6
 from tormer.engine import OUT, Engine, Mention, split_sents
-from tormer.knowledge.base import Obj
+from tormer.reasoning.solver import LogicalForm
 
 FIELDS = (('intent', ''), ('x', ''), ('y', ''), ('claim', 0), ('dir', 0), ('filter', 0), ('type', ''))
 ENGINE = None
@@ -89,7 +89,7 @@ def one(task):
             route_ok = parse_ok and r.mode in ('KAG', 'DEFINE') and any(same(g, r.lf) for g in gold)
         # unsure of the sign or the direction, the engine gave both lists or both directions: not the exact answer,
         # but one that contains it
-        both = bool(r.broadened) and r.mode == 'KAG' and any(same(g, Obj(r.lf, filter=g.get('filter'), dir=g.get('dir'))) for g in gold)
+        both = bool(r.broadened) and r.mode == 'KAG' and any(same(g, LogicalForm(r.lf, filter=g.get('filter'), dir=g.get('dir'))) for g in gold)
         route_ok = route_ok and not r.broadened
         fail = None if parse_ok and route_ok else '#%d %s  ->  %s (%d%%, %s%s)' % (
             it['n'], it['q'], eng.lf_text(lf), round(100 * r.parse.p_intent), r.mode,

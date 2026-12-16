@@ -239,3 +239,4 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 0.4b, part 3 | type hints in the training code, the engine and the page; mypy strict for the whole package |
 | roadmap 0.4c, part 1 | entities, passages, references and graph edges as dataclasses (`docs/adr/002-records.md`) |
 | roadmap 0.4c, part 2 | search states, routes, effects, mentions, search records and hits as dataclasses |
+| roadmap 0.4c, part 3 | typed logical forms, plans and answers; mypy rejects fields that a class does not declare |

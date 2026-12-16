@@ -24,9 +24,9 @@ from tormer.language.text import INTENTS, Tokenizer, norm
 from tormer.model import model as tm
 from tormer.paths import OUT
 from tormer.reasoning.rules import BY_WHAT, WHY, flat, wording_patterns
-from tormer.reasoning.solver import Solver, is_empty
+from tormer.reasoning.solver import LogicalForm, Plan, Solver, is_empty
 from tormer.retrieval.retriever import Retriever
-from tormer.retrieval.vectordb import STOP, Embedder, Hit, VectorDB, records, stem
+from tormer.retrieval.vectordb import STOP, Embedder, Hit, Record, VectorDB, records, stem
 
 
 @dataclass(slots=True)
@@ -39,6 +39,60 @@ class Mention:
     surface: str
     fuzzy: bool
     via: str | None = None
+
+
+@dataclass(slots=True)
+class Reading:
+    """The parser's reading of a question: the logical form, the lowest probability among the tokens it chose (conf),
+    the probability of the intent (p_intent), the likeliest intents (alts), the chosen tokens (out), how sure the model
+    was of each sign or direction (signs; IN, OUT and PERTURB) and, when a "by what" question was read differently
+    from what the model alone preferred, that intent (by_what)."""
+    lf: LogicalForm
+    conf: float
+    p_intent: float
+    alts: list[tuple[str, float]]
+    out: list[int]
+    signs: dict[str, float] | None = None
+    by_what: str | None = None
+
+
+@dataclass(slots=True)
+class Check:
+    """How the sentence of an answer was checked or chosen: whether it is shown as the model wrote it (ok), the verdict
+    (status: match, paraphrase, rejected, template, overlap), why (detail), the planner's sentence (ref; graph answers)
+    and, for a passage, the sentence the model alone picked (model_pick)."""
+    ok: bool
+    status: str
+    detail: str
+    ref: str | None = None
+    model_pick: str | None = None
+
+
+class Answer(Obj):
+    """Everything Engine.answer found out about a question, for the report and the page. Which fields are set depends
+    on the mode (KAG, RAG, DEFINE, OOD); the others read as None."""
+    q: str
+    ments: list[Mention]
+    parse: Reading
+    lf: LogicalForm                                      # the logical form that was answered
+    broadened: bool                                      # both lists or both directions were given
+    mode: str
+    text: str
+    notes: list[str]
+    pre: list[str]                                       # KAG: notes before the model's sentence
+    body: str                                            # KAG: the sentence shown (the model's or the planner's)
+    post: list[str]                                      # KAG: notes after it
+    plan: Plan
+    raw: str                                             # KAG: the sentence the model wrote
+    verify: Check
+    support: list[Record]                                # KAG: the passages that state most of the facts
+    hits: list[Hit]
+    passage: Record                                      # RAG and DEFINE
+    sentence: str                                        # RAG: the sentence that answers
+    sources: list[Ref]
+    t_parse: float
+    t_generate: float
+    t_total: float
 
 
 # how many entities an intent needs
@@ -191,7 +245,7 @@ class Engine:
                     found.setdefault(d, phrase)
         return found
 
-    def parse(self, q_ids: list[int], ments: list[Mention], q: str | None = None) -> Obj:
+    def parse(self, q_ids: list[int], ments: list[Mention], q: str | None = None) -> Reading:
         """At every step only tokens that the grammar allows can be chosen: an intent first, then its arguments. Entity
         arguments must be entities that the question mentions. The probability the unconstrained model gave to each chosen
         token is kept; a low value means the model wanted to say something the grammar forbids, or was unsure."""
@@ -242,7 +296,7 @@ class Engine:
         alts = [(tok.vocab[i][2:], p / total) for p, i in ranked[:4]]
         intent = tok.vocab[take([i for _, i in ranked[:1]])][2:]
         # with "by what" the wording has ruled out the other readings, so the certainty is counted among those left
-        lf, p_intent = Obj(intent=intent), (alts[0][1] if by_what else probs[0])
+        lf, p_intent = LogicalForm(intent=intent), (alts[0][1] if by_what else probs[0])
         ent = lambda pool: tok.ent_id(take([tok.id['E:' + e] for e in pool]))
         sign = {S['<+>']: 1, S['<->']: -1, S['<0>']: 0}
         if NEED[intent] >= 1:
@@ -285,17 +339,17 @@ class Engine:
                 lf.y = a
             else:
                 lf.x = a
-        return Obj(lf=lf, conf=min(probs), p_intent=p_intent, alts=alts, out=out, signs=signs,
-                   by_what=by_what if by_what != intent else None)
+        return Reading(lf=lf, conf=min(probs), p_intent=p_intent, alts=alts, out=out, signs=signs,
+                       by_what=by_what if by_what != intent else None)
 
-    def sign_text(self, lf: Obj, signs: dict[str, float]) -> str:
+    def sign_text(self, lf: LogicalForm, signs: dict[str, float]) -> str:
         """The two readings the model weighed: two lists (IN, OUT) or two directions (PERTURB), with their probabilities."""
         if lf.intent == 'PERTURB':
             return 'up %d%%, down %d%%' % (round(100 * signs['<up>']), round(100 * signs['<down>']))
         a, b = round(100 * signs.get('<+>', 0)), round(100 * signs.get('<->', 0))
         return ('activators %d%%, inhibitors %d%%' if lf.intent == 'IN' else 'what it activates %d%%, what it inhibits %d%%') % (a, b)
 
-    def lf_text(self, lf: Obj) -> str:
+    def lf_text(self, lf: LogicalForm) -> str:
         L = lambda i: self.G.nodes[i].l if i else ''
         it, x, y = lf.intent, L(lf.x), L(lf.y)
         return {'EFFECT': 'effect(%s on %s)' % (x, y),
@@ -323,15 +377,15 @@ class Engine:
         """What an answer claims, stripped of wording: the entities and sites in order, and the sequence of signed verbs."""
         return ','.join(str(i) for i in ids if self.tok.is_ent(i) or self.tok.is_site(i)) + '|' + sign_seq(self.tok.decode(ids))
 
-    def verify_kag(self, gen: list[int], plan: Obj) -> Obj:
+    def verify_kag(self, gen: list[int], plan: Plan) -> Check:
         variants = [self.tok.encode_marked(v) for v in self.real.variants(plan)]
         ref = self.tok.decode(variants[0])
         if gen in variants:
-            return Obj(ok=True, status='match', detail="the model's sentence equals the planner's", ref=ref)
+            return Check(ok=True, status='match', detail="the model's sentence equals the planner's", ref=ref)
         if self.signature(gen) in [self.signature(v) for v in variants]:
-            return Obj(ok=True, status='paraphrase', detail='different wording, same entities, sites and signs in the same order', ref=ref)
-        return Obj(ok=False, status='rejected', ref=ref,
-                   detail="the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead")
+            return Check(ok=True, status='paraphrase', detail='different wording, same entities, sites and signs in the same order', ref=ref)
+        return Check(ok=False, status='rejected', ref=ref,
+                     detail="the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead")
 
     # ---------- 4. reading a passage: which sentence answers the question? ----------
     def choose_sentence(self, prompt_ids: list[int], sents: list[str]) -> tuple[int, float]:
@@ -367,13 +421,13 @@ class Engine:
         qw, qe = {stem(w) for w in words}, set(ents)
         return [sum(stem(w) in qw for w in self.emb.terms(s)[0]) + 2 * sum(e in qe for e in self.emb.terms(s)[1]) for s in sents]
 
-    def pick_sentence(self, sents: list[str], q: str, prompt: list[int]) -> tuple[int, Obj]:
+    def pick_sentence(self, sents: list[str], q: str, prompt: list[int]) -> tuple[int, Check]:
         """The answering sentence of a passage: the one that shares most with the question (the first one on a tie).
         This simple rule was measured to read better than the small transformer, so the rule decides; the model's own
         choice is computed too and reported next to it. Returns (index, how it was chosen)."""
         score = self.overlap(sents, q)
         i = score.index(max(score))
-        how = Obj(ok=True, status='overlap', detail='this sentence of the passage shares most words and entities with the question')
+        how = Check(ok=True, status='overlap', detail='this sentence of the passage shares most words and entities with the question')
         if self.model and len(sents) > 1 and len(prompt) < self.max_len - 2:
             j, conf = self.choose_sentence(prompt, sents)
             how.detail += '; the model on its own picked %s (probability %d%%)' % ('the same sentence' if j == i else 'another one', round(conf * 100))
@@ -398,42 +452,44 @@ class Engine:
         return [self.refs[k] for k in dict.fromkeys(keys) if k in self.refs]
 
     # ---------- 6. the whole pipeline ----------
-    def answer(self, question: str) -> Obj:
+    def answer(self, question: str) -> Answer:
         t0, tok, S = time.time(), self.tok, self.S
         q = re.sub(r'\s+', ' ', re.sub('[⟦⟧]', ' ', str(question))).strip()[:400]
         ments = self.link(q)
         q_ids = self.encode_question(q, ments)
-        r = Obj(q=q, ments=ments, notes=[], pre=[], post=[], sources=[], hits=[])
+        r = Answer(q=q, ments=ments, notes=[], pre=[], post=[], sources=[], hits=[])
         if self.model:
             r.parse = self.parse(q_ids, ments, q)
         else:                                            # without a model only two readings are possible
-            r.parse = Obj(lf=Obj(intent='DEFINE', x=ments[0].id) if ments else Obj(intent='TEXT'), conf=0, p_intent=0, alts=[], out=[])
+            r.parse = Reading(lf=LogicalForm(intent='DEFINE', x=ments[0].id) if ments else LogicalForm(intent='TEXT'),
+                              conf=0, p_intent=0, alts=[], out=[])
         lf = r.parse.lf
         r.t_parse = time.time() - t0
         if self.model and lf.intent not in ('TEXT', 'OOD') and r.parse.p_intent < self.min_conf:
             r.notes.append('The reading of the question was uncertain (%d%% for "%s"), so the answer is taken from the text passages '
                            'instead of the graph.' % (round(r.parse.p_intent * 100), self.lf_text(lf)))
-            lf = Obj(intent='TEXT')
+            lf = LogicalForm(intent='TEXT')
         if self.why_text and lf.intent not in ('TEXT', 'OOD') and WHY.search(q):
             # Step 17: in the training data every question that asks "why" is a question for the text, but on a long one
             # with a perturbation in it the model does not always see that. The graph says what happens; why it happens
             # is in the passages.
             r.notes.append('A question that asks why is answered from the text passages (the model read it as "%s").'
                            % self.lf_text(lf))
-            lf = Obj(intent='TEXT')
-        if lf.intent in ('IN', 'OUT') and lf.filter and r.parse.signs['<+>' if lf.filter > 0 else '<->'] < self.sign_sure:
+            lf = LogicalForm(intent='TEXT')
+        signs = r.parse.signs or {}                      # how sure the model was of the sign or the direction
+        if lf.intent in ('IN', 'OUT') and lf.filter and signs['<+>' if lf.filter > 0 else '<->'] < self.sign_sure:
             # "What activates Y?" and "What inhibits Y?" differ in one word; when the model was not sure which one it read,
             # both lists are given: a wider answer is better than the opposite one
-            lf, r.broadened = Obj(lf, filter=0), True
+            lf, r.broadened = LogicalForm(lf, filter=0), True
         if r.parse.by_what:
             r.notes.append('A question that starts with "by what", "by which" or "by whom" asks for the regulators of '
                            'something (or for the text); the model alone preferred "%s".' % r.parse.by_what.lower())
         if lf.intent == 'PERTURB' and lf.wording:
-            model_dir = 1 if r.parse.signs['<up>'] >= r.parse.signs['<down>'] else -1
+            model_dir = 1 if signs['<up>'] >= signs['<down>'] else -1
             if model_dir != lf.dir:
                 r.notes.append('The direction comes from the wording ("%s"): the model alone read the opposite (%s).'
-                               % (lf.wording, self.sign_text(lf, r.parse.signs)))
-        elif lf.intent == 'PERTURB' and r.parse.signs['<up>' if lf.dir > 0 else '<down>'] < self.sign_sure:
+                               % (lf.wording, self.sign_text(lf, signs)))
+        elif lf.intent == 'PERTURB' and signs['<up>' if lf.dir > 0 else '<down>'] < self.sign_sure:
             r.broadened = True                           # the same for "X is activated" and "X is inhibited": both directions
         if lf.intent in GRAPH_INTENTS:
             plan = self.solver.solve(lf)
@@ -471,11 +527,11 @@ class Engine:
         r.t_total = time.time() - t0
         return r
 
-    def both_lists(self, r: Obj, lf: Obj, plan: Obj) -> Obj:
+    def both_lists(self, r: Answer, lf: LogicalForm, plan: Plan) -> Plan:
         """A list question whose sign the model was not sure of: both lists, each as long as it is on its own (the plan
         for all regulators together keeps only the six strongest of both kinds), and a note that says so."""
         key = 'y' if lf.intent == 'IN' else 'x'
-        halves = [self.solver.solve(Obj(lf, filter=f)) for f in (1, -1)]
+        halves = [self.solver.solve(LogicalForm(lf, filter=f)) for f in (1, -1)]
         if all(h[key] == plan[key] for h in halves):
             plan.facts = [e for h in halves for e in h.facts or []]
             plan.used = list(dict.fromkeys(e.i for e in plan.facts + (plan.extra or [])))
@@ -483,18 +539,18 @@ class Engine:
         found = [k for k, h in zip(kinds, halves) if h.facts]
         asks = ('for the activators or the inhibitors of %s' if lf.intent == 'IN' else 'what %s activates or what it inhibits') % self.G.nodes[lf[key]].l
         r.notes.append('The model was not sure whether the question asks %s (%s), so both were looked up%s.'
-                       % (asks, self.sign_text(lf, r.parse.signs), '; the graph holds only ' + ('the ' if lf.intent == 'IN' else '') + found[0]
+                       % (asks, self.sign_text(lf, r.parse.signs or {}), '; the graph holds only ' + ('the ' if lf.intent == 'IN' else '') + found[0]
                           if len(found) == 1 else ''))
         return plan
 
-    def both_ways(self, r: Obj, lf: Obj, plan: Obj) -> Obj:
+    def both_ways(self, r: Answer, lf: LogicalForm, plan: Plan) -> Plan:
         """A perturbation whose direction the model was not sure of: what raising X does, and what lowering it does."""
-        plan.twin = self.solver.solve(Obj(lf, dir=-lf.dir))
+        plan.twin = self.solver.solve(LogicalForm(lf, dir=-lf.dir))
         r.notes.append('The model was not sure whether the question is about raising or lowering %s (%s), so both are described.'
-                       % (self.G.nodes[lf.x].l, self.sign_text(lf, r.parse.signs)))
+                       % (self.G.nodes[lf.x].l, self.sign_text(lf, r.parse.signs or {})))
         return plan
 
-    def answer_kag(self, r: Obj, lf: Obj, plan: Obj, t0: float) -> Obj:
+    def answer_kag(self, r: Answer, lf: LogicalForm, plan: Plan, t0: float) -> Answer:
         tok = self.tok
         r.mode, r.lf, r.plan = 'KAG', lf, plan
         r.pre, r.post = self.real.notes(plan)
@@ -508,12 +564,13 @@ class Engine:
             gen = self.model.generate(prompt, self.S['<eos>'], max_new=max(8, min(110, self.max_len - len(prompt))), mask=self.mask_for(prompt))
             r.raw = tok.decode(gen)
             r.verify = self.verify_kag(gen, plan)
+            assert r.verify.ref is not None                  # a graph answer's check holds the planner's sentence
             r.body = r.raw if r.verify.ok else r.verify.ref
         else:
             why = ('no model: the planner wrote the sentence' if not self.model else
                    'the engine gave both %s, so the planner wrote the sentence' % ('directions' if lf.intent == 'PERTURB' else 'lists')
                    if r.broadened else 'the facts did not fit into the context window, so the planner wrote the sentence')
-            r.verify, r.body = Obj(ok=False, status='template', detail=why, ref=reference), reference
+            r.verify, r.body = Check(ok=False, status='template', detail=why, ref=reference), reference
         r.t_generate = time.time() - t1
         r.text = ' '.join(r.pre + [r.body] + r.post)
         used = list(dict.fromkeys(plan.used + [e.i for e in (plan.opp.edges if plan.opp else [])] + (plan.twin.used if plan.twin else [])))
@@ -538,12 +595,12 @@ class Engine:
                 scores[v] = NEG_INF
         return self.tok.decode(ids[1:] + self.model.generate(ids, self.S['<eos>'], max_new, mask, temperature, Rng(seed)))
 
-    def source_line(self, s: Obj) -> str:
+    def source_line(self, s: Ref) -> str:
         """One source as text. Papers of which only the abstract or the title was read are marked."""
         mark = '' if s.read.startswith('full text') else ' (not read in full)'
         return '%s %d, %s%s. %s. https://doi.org/%s' % (s.first, s.year, s.journal, mark, s.title, s.doi)
 
-    def report(self, r: Obj) -> str:
+    def report(self, r: Answer) -> str:
         """The answer with everything that led to it, as plain text."""
         lines = ['Q: ' + r.q, 'A: ' + r.text, '']
         if r.ments:

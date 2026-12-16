@@ -16,12 +16,12 @@ from dataclasses import dataclass
 from typing import Any, TypeVar
 
 from tormer.graph.graph import Graph
-from tormer.knowledge.base import KB, Obj, Rng, write_bin
+from tormer.knowledge.base import KB, Rng, write_bin
 from tormer.language import grammar as QG
 from tormer.language.realizer import Realizer
 from tormer.language.text import MARK, Lexicon, Tokenizer, is_capitalized, train_bpe
 from tormer.paths import OUT
-from tormer.reasoning.solver import Solver, is_empty
+from tormer.reasoning.solver import LogicalForm, Plan, Solver, is_empty
 
 T = TypeVar('T')
 
@@ -344,7 +344,7 @@ def with_rng(r: Rng, plain: Rng, f: Callable[..., T], *args: Any) -> T:
 
 
 # ---------- counterfactual answer plans: same shape, different facts, so the model has to read the facts ----------
-def counterfactual(p0: Obj) -> Obj:
+def counterfactual(p0: Plan) -> Plan:
     p = copy.deepcopy(p0)
     p.pop('opp', None)
     p.pop('paths', None)
@@ -419,7 +419,7 @@ def main(seed: int = 7) -> tuple[dict[str, Any], int]:
     for it, n in PARSE_N.items():
         for _ in range(n):
             q, lf = parse_example(it)
-            add('parse', [('⟦<parse>⟧', False), (q, True), ('⟦<lf>⟧', False)], R.lf(Obj(lf)))
+            add('parse', [('⟦<parse>⟧', False), (q, True), ('⟦<lf>⟧', False)], R.lf(LogicalForm(lf)))
     for _ in range(700):
         q, lf = parse_example(pick(list(PARSE_N)))
         test['parse'].append({'q': q, 'lf': lf})
@@ -580,7 +580,7 @@ def main(seed: int = 7) -> tuple[dict[str, Any], int]:
     for qs, r_ins in ((passive, p_rng), (extra, e_rng)):  # the added questions, at random places of the training part
         for q, lf in qs:
             ids = [S['<parse>']] + tok.encode_marked(q, True) + [S['<lf>']]
-            ids, astart = ids + tok.encode_marked(R.lf(Obj(lf)), False) + [S['<eos>']], len(ids)
+            ids, astart = ids + tok.encode_marked(R.lf(LogicalForm(lf)), False) + [S['<eos>']], len(ids)
             if len(ids) > CTX:
                 stats['dropped'] += 1
                 continue

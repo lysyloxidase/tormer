@@ -9,7 +9,8 @@ import re
 from collections.abc import Sequence
 
 from tormer.graph.graph import Edge, arrow
-from tormer.knowledge.base import KB, Obj
+from tormer.knowledge.base import KB
+from tormer.reasoning.solver import LogicalForm, Plan
 
 VERBS = {'P': ['activates', 'activate', 'inhibits', 'inhibit'],            # proteins and complexes
          'PR': ['promotes', 'promote', 'suppresses', 'suppress'],          # processes
@@ -135,7 +136,7 @@ class Realizer:
         return (self.E(e.s) + SIGN_TOK[e.sign] + ('⟦m:%s⟧' % e.mech if e.mech else '') + self.E(e.o)
                 + (' ' + self.site_phrase(e.site, True) if e.site else '') + ('⟦<cond>⟧' if e.cond else ''))
 
-    def lf(self, p: Obj) -> str:
+    def lf(self, p: LogicalForm) -> str:
         it, E = p.intent, self.E
         s = '⟦I:%s⟧' % it
         if it in ('EFFECT', 'SITE'):
@@ -154,7 +155,7 @@ class Realizer:
             s += E(p.x)
         return s
 
-    def prompt(self, p: Obj) -> str:
+    def prompt(self, p: Plan) -> str:
         s = '⟦<kag>⟧' + self.lf(p) + '⟦<f>⟧'
         if p.effects is not None:
             s += '⟦<;>⟧'.join(('⟦<up>⟧' if t.sign > 0 else '⟦<down>⟧') + self.E(t.id) for t in p.effects)
@@ -167,7 +168,7 @@ class Realizer:
         return s + '⟦<a>⟧'
 
     # ---------- reference answers (v = 0 or 1: two wordings of the same plan) ----------
-    def effect_body(self, p: Obj, v: int, sign: int, headline: str | None = None) -> str:
+    def effect_body(self, p: Plan, v: int, sign: int, headline: str | None = None) -> str:
         x, y, e0 = p.x, p.y, p.facts[0]
         if p.res.kind == 'direct':
             flags = (' This holds only under specific conditions.' if p.cond else '') + (' This relation closes a feedback loop.' if p.fb else '')
@@ -208,7 +209,7 @@ class Realizer:
             first = False
         return ' '.join(res)
 
-    def answer(self, p: Obj, v: int = 0) -> str:
+    def answer(self, p: Plan, v: int = 0) -> str:
         it, np, pl, L = p.intent, self.np, self.pl, self.list
         with_site = lambda i, e: np(i) + (' (%s)' % self.site_phrase(e.site, True) if e.site else '')
         if it in ('EFFECT', 'YESNO'):
@@ -270,15 +271,15 @@ class Realizer:
         if it == 'DIS':
             if not p.facts:
                 return NO + 'lists no genes or drugs for %s.' % np(p.x)
-            parts, c, t = [], [e for e in p.facts if e.kind == 'cause'], [e for e in p.facts if e.kind == 'treat']
+            parts, c, tr = [], [e for e in p.facts if e.kind == 'cause'], [e for e in p.facts if e.kind == 'treat']
             if c:
                 parts.append('Genes whose mutations are linked to %s: %s.' % (np(p.x), L([np(e.s) for e in c])))
-            if t:
-                parts.append('Drugs with shown clinical benefit: %s.' % L([np(e.s) for e in t]))
+            if tr:
+                parts.append('Drugs with shown clinical benefit: %s.' % L([np(e.s) for e in tr]))
             return ' '.join(parts + [self.clause(e, start=True) + '.' for e in p.facts if e.kind == 'reg'])
         raise ValueError('no template for ' + str(it))
 
-    def variants(self, p: Obj) -> Lines:
+    def variants(self, p: Plan) -> Lines:
         a, b = self.answer(p, 0), self.answer(p, 1)
         return [a] if a == b else [a, b]
 
@@ -288,7 +289,7 @@ class Realizer:
         s = re.sub(r'⟦<cap>⟧⟦E:([^⟧]+)⟧', lambda m: label(m)[0].upper() + label(m)[1:], s)
         return re.sub(r'⟦[^⟧]*⟧', '', re.sub(r'⟦E:([^⟧]+)⟧', label, s))
 
-    def notes(self, p: Obj) -> tuple[Lines, Lines]:
+    def notes(self, p: Plan) -> tuple[Lines, Lines]:
         """Sentences the pipeline adds before and after the model's answer. They are composed here, not generated."""
         pre: list[str] = []
         post: list[str] = []
@@ -314,9 +315,13 @@ if __name__ == '__main__':
     from tormer.graph.graph import Graph
     from tormer.reasoning.solver import Solver
     S, R = Solver(Graph()), Realizer()
-    for lf in (Obj(intent='EFFECT', x='insulin', y='S6K1'), Obj(intent='YESNO', x='AMPK', y='mTORC1', claim=1),
-               Obj(intent='PERTURB', x='amino_acids', dir=-1), Obj(intent='PERTURB', x='rapamycin', dir=1, y='autophagy'),
-               Obj(intent='IN', y='mTORC1', filter=-1), Obj(intent='SUBSTR', x='mTORC1'), Obj(intent='PARTS', x='mTORC2')):
+    for lf in (LogicalForm(intent='EFFECT', x='insulin', y='S6K1'),
+               LogicalForm(intent='YESNO', x='AMPK', y='mTORC1', claim=1),
+               LogicalForm(intent='PERTURB', x='amino_acids', dir=-1),
+               LogicalForm(intent='PERTURB', x='rapamycin', dir=1, y='autophagy'),
+               LogicalForm(intent='IN', y='mTORC1', filter=-1),
+               LogicalForm(intent='SUBSTR', x='mTORC1'),
+               LogicalForm(intent='PARTS', x='mTORC2')):
         p = S.solve(lf)
         pre, post = R.notes(p)
         print('\nprompt:  ' + R.prompt(p))

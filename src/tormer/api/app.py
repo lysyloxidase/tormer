@@ -10,8 +10,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-from tormer.engine import OUT, Engine
-from tormer.knowledge.base import Obj
+from tormer.engine import OUT, Answer, Engine
 
 ENGINE: Engine | None = None
 EXAMPLES = ['How does insulin act on mTORC1?', 'What happens to autophagy when amino acids run out?', 'Does AMPK activate mTORC1?',
@@ -19,7 +18,7 @@ EXAMPLES = ['How does insulin act on mTORC1?', 'What happens to autophagy when a
 MODES = {'KAG': 'answered from the knowledge graph', 'RAG': 'answered from a text passage', 'DEFINE': 'entity card', 'OOD': 'outside the pathway'}
 
 
-def view(eng: Engine, r: Obj) -> dict[str, Any]:
+def view(eng: Engine, r: Answer) -> dict[str, Any]:
     """The result of Engine.answer as plain data for the page."""
     label = lambda i: eng.G.nodes[i].l
     v = {'q': r.q, 'text': r.text, 'mode': r.mode, 'mode_name': MODES[r.mode], 'notes': r.notes, 'ms': round(1000 * r.t_total),

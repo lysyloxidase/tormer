@@ -9,7 +9,7 @@ import sys
 from array import array
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 if sys.version_info < (3, 12):
     sys.exit('TORmer needs Python 3.12 or newer (it uses math.sumprod). This is Python %d.%d.' % sys.version_info[:2])
@@ -23,13 +23,16 @@ T = TypeVar('T')
 
 
 class Obj(dict):
-    """A dict whose entries can be read as attributes (e.label). A missing entry reads as None."""
+    """A dict whose entries can be read and written as attributes (lf.x). A missing entry reads as None.
+    The subclasses (LogicalForm, Plan, Answer) declare their fields for mypy, each with the type it has when it is set.
+    mypy does not see the attribute access below, so a field that is not declared is an error for mypy."""
 
-    def __getattr__(self, name: str) -> Any:
-        return self.get(name)
+    if not TYPE_CHECKING:                                # at run time any name can be read and written
+        def __getattr__(self, name: str) -> Any:
+            return self.get(name)
 
-    def __setattr__(self, name: str, value: Any) -> None:
-        self[name] = value
+        def __setattr__(self, name: str, value: Any) -> None:
+            self[name] = value
 
 
 @dataclass(slots=True)

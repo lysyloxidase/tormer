@@ -87,10 +87,13 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
   Logical forms, plans and answers stay dicts, because they are written to JSON and copied with changes, and get typed
   subclasses of `Obj` instead. Pydantic is not used: the dataclasses and the checks in `base.py` already validate the
   data, and rule 5 keeps the core free of libraries.
-  **Status:** parts 1 and 2 done on 16 December 2026: `Entity`, `Chunk`, `Ref` and `Edge`, then the graph's search
+  **Status:** done on 16 December 2026, in three parts: `Entity`, `Chunk`, `Ref` and `Edge`; then the graph's search
   states, routes and effects, the mentions in a question, the search records and hits, and the data generator's
-  sentences. Still to do: `LogicalForm`, `Plan` and `Answer` (part 3).
+  sentences; then the parser's reading, the check of a sentence and the parts of a plan (`NetEffect`, `Outcome`) as
+  dataclasses, and `LogicalForm`, `Plan` (a subclass of `LogicalForm`) and `Answer` as typed subclasses of `Obj`.
+  mypy no longer sees `Obj`'s attribute access, so a field that a class does not declare is now a mypy error.
 - **Done when:** ruff and mypy pass in their strict settings for every module, and rule 2 holds.
+- **Status of 0.4:** done on 16 December 2026.
 - **Note:** the tools are installed into the same Python as the project. A separate environment (`.venv`) comes with
   PyTorch in item 2.1, where keeping a large library apart matters.
 

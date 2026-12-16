@@ -32,6 +32,15 @@ None. mypy cannot check its fields, so a misspelt field name passes every check 
 - Part 2 also made the data generator's sentences a dataclass; they were read both with a dot and as a dict
   (`S['items']`). The fields that the engine adds later, to a search record (`ents`) and to a search hit (`overlap`,
   `graph`, `final`), are declared with defaults.
+- Part 3 made the parser's reading (`Reading`), the check of a sentence (`Check`) and the parts of a plan
+  (`NetEffect`, `Outcome`) dataclasses, since their shape is fixed too. `LogicalForm`, `Plan` and `Answer` declare
+  their fields. `Plan` is a subclass of `LogicalForm`, because a plan carries the fields of its logical form and the
+  realizer writes both the same way.
+- A declared field has the type of its value when it is set; a field that is not set still reads as None, as with
+  the optional keys of a TypedDict. So mypy checks the names and the types of the fields, but not whether a field is
+  set for a given intent.
+- `Obj` defines its attribute access only when mypy is not running (`if not TYPE_CHECKING`). At run time nothing
+  changes; for mypy, a field that a class does not declare is an error. Before, every name was accepted.
 
 ## Alternatives considered
 
