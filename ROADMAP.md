@@ -144,6 +144,19 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
     knowledge base".
 - **Hypothesis:** none. This is the instrument for everything after it.
 - **Done when:** a second person has checked the gold answers on a sample, and the agreement is reported.
+- **Status:** started on 16 December 2026. `bench/` holds 160 questions written from two reviews (Saxton and Sabatini
+  2017; Liu and Sabatini 2020), frozen before TORmer answered any of them. A rule over the knowledge base calls 99 of
+  them graph questions, 37 text questions and 24 outside the knowledge base; 54 are for development and 106 for the
+  test. First run, with the step-18 engine:
+  - development: 24 of 46 graph and text questions right; none of the 8 outside questions abstained;
+  - test, counts only: 41 of 66 graph and 5 of 24 text questions right; none of the 16 outside questions abstained;
+  - claims supported by the knowledge base: 46 of 49 (development) and 102 of 112 (test).
+
+  All 54 development answers were read. 4 that the scorer calls right do not answer the question (b003, b047, b080,
+  b138); every answer it calls not right is not right. The counts of right answers therefore lean high. TORmer never
+  abstains: it answers every question outside its knowledge with something (item 5.1). One development answer shows
+  the plan check passing a wrong mechanism: "Rheb activates mTORC1 by phosphorylation", where the plan says
+  allosterically (item 5.2). Still to do: the second reader (`bench/second_reader.md`) and the agreement.
 
 ### 1.2 Symbolic parser (M)
 - **Why:** since step 18 the grammar takes part of the reading. How much does the transformer add?

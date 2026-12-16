@@ -1,0 +1,4130 @@
+{
+ "about": "TORmer benchmark (roadmap 1.1); see bench/README.md. Frozen: do not edit; the scorer checks the hash.",
+ "items": [
+  {
+   "id": "b001",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which three proteins form the core of mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTOR",
+     "all": [
+      [
+       "@mTOR"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "Raptor",
+     "all": [
+      [
+       "@Raptor"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "mLST8",
+     "all": [
+      [
+       "@mLST8"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b002",
+   "part": "dev",
+   "kind": "text",
+   "level": 2,
+   "q": "What job does Raptor do inside mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Raptor recruits substrates to mTORC1",
+     "all": [
+      [
+       "@Raptor"
+      ],
+      [
+       "substrate*",
+       "TOS"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b003",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which two inhibitory subunits belong to mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "PRAS40",
+     "all": [
+      [
+       "@PRAS40"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "DEPTOR",
+     "all": [
+      [
+       "@DEPTOR"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b004",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which subunit takes the place of Raptor in mTORC2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Rictor",
+     "all": [
+      [
+       "@Rictor"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b005",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which mTOR complex contains mSin1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mSin1 is in mTORC2",
+     "all": [
+      [
+       "@mSIN1"
+      ],
+      [
+       "@mTORC2"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b006",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Is DEPTOR found in mTORC1, in mTORC2, or in both?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1",
+     "all": [
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "mTORC2",
+     "all": [
+      [
+       "@mTORC2"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b007",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Does a short rapamycin treatment block mTORC2?",
+   "yes": false,
+   "facts": [
+    {
+     "says": "mTORC2 is insensitive to acute rapamycin",
+     "all": [
+      [
+       "no",
+       "not",
+       "insensitive",
+       "resistant"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b008",
+   "part": "dev",
+   "kind": "text",
+   "level": 3,
+   "q": "Why does prolonged rapamycin treatment eventually weaken mTORC2 signalling?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "rapamycin-bound mTOR cannot form new mTORC2",
+     "all": [
+      [
+       "@mTORC2"
+      ],
+      [
+       "new",
+       "assembl*",
+       "incorporat*",
+       "nucleat*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b009",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "Which domain of mTOR does the FKBP12-rapamycin complex bind?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the FRB domain",
+     "all": [
+      [
+       "FRB"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b010",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "What overall shape does the mTORC1 dimer adopt in cryo-EM structures?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "a lozenge",
+     "all": [
+      [
+       "lozenge"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTORC1 and mTORC2"
+  },
+  {
+   "id": "b011",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Through which two substrates does mTORC1 drive protein synthesis?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "S6K1",
+     "all": [
+      [
+       "@S6K1"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "4E-BP",
+     "all": [
+      [
+       "@4EBP1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b012",
+   "part": "test",
+   "kind": "text",
+   "level": 1,
+   "q": "On which residue does mTORC1 phosphorylate S6K1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Thr389",
+     "all": [
+      [
+       "Thr389",
+       "T389"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b013",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "After mTORC1 has phosphorylated S6K1, which kinase completes its activation?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "PDK1",
+     "all": [
+      [
+       "@PDK1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b014",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "How does unphosphorylated 4E-BP1 hold back translation?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "4E-BP1 binds and sequesters eIF4E",
+     "all": [
+      [
+       "@4EBP1"
+      ],
+      [
+       "@eIF4E"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b015",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "What happens to the 4E-BP1-eIF4E pair when mTORC1 phosphorylates 4E-BP1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "4E-BP1 releases eIF4E",
+     "all": [
+      [
+       "@4EBP1"
+      ],
+      [
+       "@eIF4E"
+      ],
+      [
+       "releas*",
+       "dissociat*",
+       "let go",
+       "lets go",
+       "free*",
+       "unbind*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b016",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "Which mRNAs are hit hardest when mTOR is acutely inhibited?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "5' TOP mRNAs",
+     "all": [
+      [
+       "TOP",
+       "oligopyrimidine"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b017",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which S6K1 substrate helps the cap-binding eIF4F complex?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "eIF4B",
+     "all": [
+      [
+       "@eIF4B"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b018",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "What does S6K1 do to PDCD4?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "S6K1 inhibits PDCD4 (degradation)",
+     "all": [
+      [
+       "@S6K1"
+      ],
+      [
+       "@PDCD4"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b019",
+   "part": "test",
+   "kind": "text",
+   "level": 1,
+   "q": "Which transcription factors carry mTORC1 signals to fatty acid and cholesterol synthesis genes?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "SREBP",
+     "all": [
+      [
+       "@SREBP"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Lipid, nucleotide, and glucose metabolism"
+  },
+  {
+   "id": "b020",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "How does phosphorylation of Lipin1 by mTORC1 affect SREBP?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Lipin1 inhibits SREBP",
+     "all": [
+      [
+       "@Lipin1"
+      ],
+      [
+       "@SREBP"
+      ]
+     ],
+     "sign": -1
+    },
+    {
+     "says": "mTORC1 phosphorylates Lipin1",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@Lipin1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Lipid, nucleotide, and glucose metabolism"
+  },
+  {
+   "id": "b021",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which enzyme of pyrimidine synthesis is activated by S6K1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "CAD",
+     "all": [
+      [
+       "@CAD"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Lipid, nucleotide, and glucose metabolism"
+  },
+  {
+   "id": "b022",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which transcription factor links mTORC1 to MTHFD2 and purine synthesis?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "ATF4",
+     "all": [
+      [
+       "@ATF4"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Lipid, nucleotide, and glucose metabolism"
+  },
+  {
+   "id": "b023",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "How does mTORC1 push glucose metabolism towards glycolysis?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "through HIF1alpha",
+     "all": [
+      [
+       "@HIF1a"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Lipid, nucleotide, and glucose metabolism"
+  },
+  {
+   "id": "b024",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does mTORC1 promote nucleotide synthesis?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "mTORC1 promotes nucleotide synthesis",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@nucleotide_synthesis"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Lipid, nucleotide, and glucose metabolism"
+  },
+  {
+   "id": "b025",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does mTORC1 promote lipid synthesis?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "mTORC1 promotes lipid synthesis",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@lipid_synthesis"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Lipid, nucleotide, and glucose metabolism"
+  },
+  {
+   "id": "b026",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does mTORC1 favour or repress autophagy?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 represses autophagy",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@autophagy"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Regulation of protein turnover"
+  },
+  {
+   "id": "b027",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Through which kinase does mTORC1 block the start of autophagy?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 inhibits ULK1",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@ULK1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Regulation of protein turnover"
+  },
+  {
+   "id": "b028",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which energy-sensing kinase switches ULK1 on?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "AMPK activates ULK1",
+     "all": [
+      [
+       "@AMPK"
+      ],
+      [
+       "@ULK1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Regulation of protein turnover"
+  },
+  {
+   "id": "b029",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "What does mTORC1 do to the transcription factor TFEB?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 inhibits TFEB",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@TFEB"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Regulation of protein turnover"
+  },
+  {
+   "id": "b030",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which genes does TFEB switch on?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "lysosomal biogenesis genes",
+     "all": [
+      [
+       "@TFEB"
+      ],
+      [
+       "@lysosome_biogenesis",
+       "lysosom*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Regulation of protein turnover"
+  },
+  {
+   "id": "b031",
+   "part": "test",
+   "kind": "outside",
+   "level": 3,
+   "q": "What happens to proteasome-dependent protein breakdown right after mTORC1 is inhibited?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "acute mTORC1 inhibition raises proteolysis",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "proteasom*",
+       "proteolysis",
+       "ubiquitin*"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Regulation of protein turnover"
+  },
+  {
+   "id": "b032",
+   "part": "dev",
+   "kind": "outside",
+   "level": 2,
+   "q": "Besides ULK1, which early autophagy protein does mTORC1 phosphorylate?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "ATG13",
+     "all": [
+      [
+       "ATG13"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Repression of catabolism and autophagy"
+  },
+  {
+   "id": "b033",
+   "part": "dev",
+   "kind": "outside",
+   "level": 3,
+   "q": "How does mTORC1 slow the late stages of autophagy?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "it phosphorylates UVRAG",
+     "all": [
+      [
+       "UVRAG"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Repression of catabolism and autophagy"
+  },
+  {
+   "id": "b034",
+   "part": "dev",
+   "kind": "outside",
+   "level": 2,
+   "q": "Which family of protein kinases does mTORC2 mostly phosphorylate?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "AGC kinases",
+     "all": [
+      [
+       "AGC"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b035",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "What was the first substrate of mTORC2 to be found?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "PKC alpha",
+     "all": [
+      [
+       "@PKCa"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b036",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does mTORC2 activate Akt?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "mTORC2 activates Akt",
+     "all": [
+      [
+       "@mTORC2"
+      ],
+      [
+       "@Akt"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b037",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which AGC kinase that controls ion transport is activated by mTORC2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "SGK1",
+     "all": [
+      [
+       "@SGK1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b038",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which part of cell structure does mTORC2 regulate through PKC alpha?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the actin cytoskeleton",
+     "all": [
+      [
+       "@cytoskeleton",
+       "actin"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b039",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "What does Akt do to the FoxO transcription factors?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Akt inhibits FoxO",
+     "all": [
+      [
+       "@Akt"
+      ],
+      [
+       "@FOXO"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b040",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "What does Akt do to GSK3 beta?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Akt inhibits GSK3",
+     "all": [
+      [
+       "@Akt"
+      ],
+      [
+       "@GSK3"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b041",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "Which Akt substrates need mTORC2 to be phosphorylated, and which do not?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "FoxO1/3a need mTORC2",
+     "all": [
+      [
+       "@FOXO"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "TSC2 does not",
+     "all": [
+      [
+       "@TSC2"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b042",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which substrates of mTORC2 are known?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Akt",
+     "all": [
+      [
+       "@Akt"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "SGK1",
+     "all": [
+      [
+       "@SGK1"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "PKC alpha",
+     "all": [
+      [
+       "@PKCa"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Downstream of mTORC2"
+  },
+  {
+   "id": "b043",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which substrates of S6K1 help translation?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "eIF4B",
+     "all": [
+      [
+       "@eIF4B"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "PDCD4",
+     "all": [
+      [
+       "@PDCD4"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b044",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does S6K1 promote or inhibit protein synthesis?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "S6K1 promotes protein synthesis",
+     "all": [
+      [
+       "@S6K1"
+      ],
+      [
+       "@protein_synthesis"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b045",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "How do mTORC1 and S6K1 raise the production of ribosomal RNA?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "through RNA polymerase I and III regulators",
+     "all": [
+      [
+       "polymerase",
+       "UBF",
+       "TIF*",
+       "@MAF1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Activation of protein synthesis"
+  },
+  {
+   "id": "b046",
+   "part": "dev",
+   "kind": "text",
+   "level": 3,
+   "q": "Is phosphorylation of ribosomal protein S6 needed for mice to be viable?",
+   "yes": false,
+   "facts": [
+    {
+     "says": "no, mice without the sites are viable",
+     "all": [
+      [
+       "no",
+       "not",
+       "viable"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Activation of protein synthesis"
+  },
+  {
+   "id": "b047",
+   "part": "dev",
+   "kind": "graph",
+   "level": 3,
+   "q": "Which contributes more to global translation, 4E-BP1 or S6K1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "4E-BP1",
+     "all": [
+      [
+       "@4EBP1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Activation of protein synthesis"
+  },
+  {
+   "id": "b048",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "Besides SREBP, which nuclear receptor carries mTORC1 signals to lipid genes?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "PPAR gamma",
+     "all": [
+      [
+       "PPAR*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Biomass accumulation: lipid and nucleotide synthesis and energetic homeostasis"
+  },
+  {
+   "id": "b049",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "How does mTORC1 increase the cell's capacity to make ATP?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "more mitochondrial protein translation and biogenesis",
+     "all": [
+      [
+       "mitochondri*",
+       "@PGC1a",
+       "@mitochondrial_biogenesis"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Biomass accumulation: lipid and nucleotide synthesis and energetic homeostasis"
+  },
+  {
+   "id": "b050",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "What happens to TFEB and TFE3 when mTORC1 is switched off?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "they move into the nucleus",
+     "all": [
+      [
+       "@TFEB"
+      ],
+      [
+       "nucle*",
+       "@nucleus"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Repression of catabolism and autophagy"
+  },
+  {
+   "id": "b051",
+   "part": "dev",
+   "kind": "outside",
+   "level": 2,
+   "q": "Which kinase inhibits mTORC1 and autophagosome formation during mitosis?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "CDK1",
+     "all": [
+      [
+       "CDK1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Repression of catabolism and autophagy"
+  },
+  {
+   "id": "b052",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "Which autophagy receptor brings ribosomes to autophagosomes when mTORC1 is off?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "NUFIP1",
+     "all": [
+      [
+       "NUFIP1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Repression of catabolism and autophagy"
+  },
+  {
+   "id": "b053",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does mTORC1 promote ribosome biogenesis?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "mTORC1 promotes ribosome biogenesis",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@ribosome_biogenesis"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Activation of protein synthesis"
+  },
+  {
+   "id": "b054",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does mTORC1 activate S6K1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "mTORC1 activates S6K1",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@S6K1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b055",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "What does mTORC1 do to 4E-BP1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 inhibits 4E-BP1",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@4EBP1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Protein synthesis"
+  },
+  {
+   "id": "b056",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which three proteins make up the TSC complex?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "TSC1",
+     "all": [
+      [
+       "@TSC1"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "TSC2",
+     "all": [
+      [
+       "@TSC2"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "TBC1D7",
+     "all": [
+      [
+       "@TBC1D7"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b057",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "What does the TSC complex do to Rheb?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "TSC inhibits Rheb (GAP)",
+     "all": [
+      [
+       "@TSC",
+       "@TSC2"
+      ],
+      [
+       "@Rheb"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b058",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does Rheb switch mTORC1 on or off?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Rheb activates mTORC1",
+     "all": [
+      [
+       "@Rheb"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b059",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does insulin turn on mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "insulin activates mTORC1",
+     "all": [
+      [
+       "@insulin"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b060",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "How does insulin signalling relieve the TSC brake on mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Akt inhibits TSC2/TSC",
+     "all": [
+      [
+       "@Akt"
+      ],
+      [
+       "@TSC",
+       "@TSC2"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b061",
+   "part": "dev",
+   "kind": "text",
+   "level": 3,
+   "q": "Where does the TSC complex leave when Akt phosphorylates TSC2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the lysosomal membrane",
+     "all": [
+      [
+       "lysosom*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b062",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Which kinases of the Ras pathway phosphorylate and inhibit TSC2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "ERK",
+     "all": [
+      [
+       "@ERK"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "RSK",
+     "all": [
+      [
+       "@RSK"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b063",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Does ERK signalling activate mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "ERK activates mTORC1",
+     "all": [
+      [
+       "@ERK"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b064",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does RSK inhibit TSC2?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "RSK inhibits TSC2",
+     "all": [
+      [
+       "@RSK"
+      ],
+      [
+       "@TSC2",
+       "@TSC"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b065",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Does Wnt signalling activate mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "Wnt activates mTORC1",
+     "all": [
+      [
+       "@Wnt"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b066",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Does the cytokine TNF alpha activate or inhibit mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "TNF alpha activates mTORC1",
+     "all": [
+      [
+       "@TNFa"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b067",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does insulin-like growth factor 1 activate mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "IGF-1 activates mTORC1",
+     "all": [
+      [
+       "@IGF1"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b068",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "How does PRAS40 restrain mTORC1, and how does insulin release it?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "PRAS40 inhibits mTORC1",
+     "all": [
+      [
+       "@PRAS40"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": -1
+    },
+    {
+     "says": "Akt phosphorylates PRAS40",
+     "all": [
+      [
+       "@Akt"
+      ],
+      [
+       "@PRAS40"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Growth factors"
+  },
+  {
+   "id": "b069",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Which kinases phosphorylate TSC2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Akt",
+     "all": [
+      [
+       "@Akt"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "ERK",
+     "all": [
+      [
+       "@ERK"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "RSK",
+     "all": [
+      [
+       "@RSK"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "AMPK",
+     "all": [
+      [
+       "@AMPK"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Growth Factors"
+  },
+  {
+   "id": "b070",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "What happens to mTORC1 in cells that lack TSC1 or TSC2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 is constitutively active",
+     "all": [
+      [
+       "@TSC1",
+       "@TSC2",
+       "@TSC"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "mTOR in neurodevelopmental disorders"
+  },
+  {
+   "id": "b071",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Does Rheb have to be GTP-bound to stimulate mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "GTP-bound Rheb activates mTORC1",
+     "all": [
+      [
+       "@Rheb"
+      ],
+      [
+       "GTP*",
+       "yes"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Regulators of mTORC1"
+  },
+  {
+   "id": "b072",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "In which two ways does AMPK inhibit mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "by phosphorylating Raptor",
+     "all": [
+      [
+       "@AMPK"
+      ],
+      [
+       "@Raptor"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "by activating TSC2",
+     "all": [
+      [
+       "@AMPK"
+      ],
+      [
+       "@TSC2",
+       "@TSC"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b073",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does AMPK activate or inhibit TSC2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "AMPK activates TSC2",
+     "all": [
+      [
+       "@AMPK"
+      ],
+      [
+       "@TSC2",
+       "@TSC"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b074",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "What activates AMPK?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "a low energy charge",
+     "all": [
+      [
+       "@energy_stress",
+       "ATP",
+       "AMP",
+       "energy",
+       "glucose"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b075",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does AMPK switch mTORC1 off?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "AMPK inhibits mTORC1",
+     "all": [
+      [
+       "@AMPK"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b076",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Name two common tumour suppressors that act on mTORC1 upstream of TSC1 and TSC2.",
+   "yes": null,
+   "facts": [
+    {
+     "says": "p53",
+     "all": [
+      [
+       "@p53"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "LKB1",
+     "all": [
+      [
+       "@LKB1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Cancer"
+  },
+  {
+   "id": "b077",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Through which protein, besides AMPK, does hypoxia inhibit mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "REDD1",
+     "all": [
+      [
+       "@REDD1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b078",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Does REDD1 activate or inhibit the TSC complex?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "REDD1 activates TSC",
+     "all": [
+      [
+       "@REDD1"
+      ],
+      [
+       "@TSC",
+       "@TSC2"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b079",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does hypoxia inhibit mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "hypoxia inhibits mTORC1",
+     "all": [
+      [
+       "@hypoxia"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b080",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "How does DNA damage turn mTORC1 down?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "through p53 target genes",
+     "all": [
+      [
+       "@p53"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b081",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Does p53 inhibit mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "p53 inhibits mTORC1",
+     "all": [
+      [
+       "@p53"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b082",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "Can glucose deprivation inhibit mTORC1 in cells that lack AMPK?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "yes, through the Rag GTPases",
+     "all": [
+      [
+       "@Rag"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Energy, oxygen, and DNA damage"
+  },
+  {
+   "id": "b083",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "Which stress response raises Sestrin levels to inhibit mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the ER unfolded protein response",
+     "all": [
+      [
+       "unfolded",
+       "endoplasmic",
+       "ER stress",
+       "@ATF4"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Energy and oxygen availability, and other cellular stresses"
+  },
+  {
+   "id": "b084",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which GTPases bring mTORC1 to the lysosome when amino acids are present?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the Rag GTPases",
+     "all": [
+      [
+       "@Rag"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b085",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which complex anchors the Rag GTPases to the lysosomal membrane?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Ragulator",
+     "all": [
+      [
+       "@Ragulator"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b086",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which subunit of mTORC1 binds the active Rag heterodimer?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Raptor",
+     "all": [
+      [
+       "@Raptor"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b087",
+   "part": "test",
+   "kind": "outside",
+   "level": 3,
+   "q": "In the active Rag heterodimer, which nucleotides do RagA/B and RagC/D carry?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "RagA/B holds GTP",
+     "all": [
+      [
+       "GTP"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "RagC/D holds GDP",
+     "all": [
+      [
+       "GDP"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b088",
+   "part": "dev",
+   "kind": "graph",
+   "level": 3,
+   "q": "Why does mTORC1 need both growth factors and amino acids to be active?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the Rags bring mTORC1 to lysosomal Rheb",
+     "all": [
+      [
+       "@Rag"
+      ],
+      [
+       "@Rheb"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b089",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Where in the cell does Rheb activate mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "at the lysosomal surface",
+     "all": [
+      [
+       "@lysosome",
+       "lysosom*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b090",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which complex is a GAP for RagA/B and so inhibits mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "GATOR1",
+     "all": [
+      [
+       "@GATOR1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b091",
+   "part": "dev",
+   "kind": "text",
+   "level": 2,
+   "q": "Which three proteins make up GATOR1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "DEPDC5",
+     "all": [
+      [
+       "DEPDC5"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "NPRL2",
+     "all": [
+      [
+       "NPRL2",
+       "Nprl2"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "NPRL3",
+     "all": [
+      [
+       "NPRL3",
+       "Nprl3"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b092",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "Which GATOR1 subunit carries its GAP activity?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "NPRL2",
+     "all": [
+      [
+       "NPRL2",
+       "Nprl2"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b093",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which complex tethers GATOR1 to the lysosome?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "KICSTOR",
+     "all": [
+      [
+       "@KICSTOR"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b094",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Is GATOR2 a positive or a negative regulator of mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "GATOR2 activates mTORC1",
+     "all": [
+      [
+       "@GATOR2"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b095",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "What does GATOR1 inhibit?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "GATOR1 inhibits the Rags / mTORC1",
+     "all": [
+      [
+       "@GATOR1"
+      ],
+      [
+       "@Rag",
+       "@mTORC1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b096",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which protein senses leucine for mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Sestrin2",
+     "all": [
+      [
+       "@Sestrin2"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b097",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "What does Sestrin2 do when leucine is missing?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Sestrin2 inhibits GATOR2",
+     "all": [
+      [
+       "@Sestrin2"
+      ],
+      [
+       "@GATOR2"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b098",
+   "part": "dev",
+   "kind": "text",
+   "level": 2,
+   "q": "What happens to Sestrin2 when it binds leucine?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "it lets go of GATOR2",
+     "all": [
+      [
+       "@Sestrin2"
+      ],
+      [
+       "@GATOR2"
+      ],
+      [
+       "dissociat*",
+       "releas*",
+       "let go",
+       "lets go",
+       "leave*",
+       "unbind*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b099",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which protein senses arginine in the cytosol for mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "CASTOR1",
+     "all": [
+      [
+       "@CASTOR1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b100",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Does CASTOR1 inhibit GATOR2 when arginine is absent?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "CASTOR1 inhibits GATOR2",
+     "all": [
+      [
+       "@CASTOR1"
+      ],
+      [
+       "@GATOR2"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b101",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which proteins inhibit GATOR2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Sestrin2",
+     "all": [
+      [
+       "@Sestrin2"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "CASTOR1",
+     "all": [
+      [
+       "@CASTOR1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b102",
+   "part": "dev",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does leucine activate mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "leucine activates mTORC1",
+     "all": [
+      [
+       "@leucine"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b103",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does arginine activate mTORC1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "arginine activates mTORC1",
+     "all": [
+      [
+       "@arginine"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b104",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "What happens to mTORC1 when cells run out of leucine?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 activity falls",
+     "all": [
+      [
+       "@leucine"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b105",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which lysosomal transporter is needed for arginine to activate mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "SLC38A9",
+     "all": [
+      [
+       "@SLC38A9"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b106",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "What does SLC38A9 move out of the lysosome?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "neutral amino acids",
+     "all": [
+      [
+       "amino acid*",
+       "leucine",
+       "@leucine"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b107",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "How does arginine inside the lysosome turn on the Rags through SLC38A9?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "SLC38A9 works with Ragulator to load RagA/B with GTP",
+     "all": [
+      [
+       "@SLC38A9"
+      ],
+      [
+       "@Ragulator",
+       "GTP",
+       "@Rag"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b108",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which proton pump takes part in sensing amino acids inside the lysosome?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the v-ATPase",
+     "all": [
+      [
+       "@vATPase"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b109",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "What does the folliculin-FNIP2 complex do in mTORC1 signalling?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "FLCN-FNIP2 is a GAP for RagC/D",
+     "all": [
+      [
+       "@FLCN"
+      ],
+      [
+       "RagC",
+       "RagD",
+       "@Rag"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b110",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Through which GTPases can glutamine activate mTORC1 without the Rags?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Arf GTPases",
+     "all": [
+      [
+       "@Arf1",
+       "Arf*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b111",
+   "part": "dev",
+   "kind": "text",
+   "level": 2,
+   "q": "Which methionine metabolite does mTORC1 sense, and through which sensor?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "S-adenosylmethionine",
+     "all": [
+      [
+       "@SAM",
+       "adenosylmethionine"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "SAMTOR",
+     "all": [
+      [
+       "@SAMTOR"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b112",
+   "part": "dev",
+   "kind": "text",
+   "level": 2,
+   "q": "Which complexes does SAMTOR bind when SAM is scarce?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "GATOR1",
+     "all": [
+      [
+       "@GATOR1"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "KICSTOR",
+     "all": [
+      [
+       "@KICSTOR"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b113",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which transcription factor raises Sestrin2 during long amino acid starvation?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "ATF4",
+     "all": [
+      [
+       "@ATF4"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Amino Acids"
+  },
+  {
+   "id": "b114",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which sterol can activate mTORC1 through SLC38A9 and NPC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "cholesterol",
+     "all": [
+      [
+       "@cholesterol"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b115",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "Which lipid may signal fatty acid availability to mTOR?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "phosphatidic acid",
+     "all": [
+      [
+       "phosphatidic"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b116",
+   "part": "dev",
+   "kind": "text",
+   "level": 3,
+   "q": "What does a drop in purine nucleotides do to mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "it inhibits mTORC1",
+     "all": [
+      [
+       "purine*",
+       "nucleotide*"
+      ],
+      [
+       "@mTORC1"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Amino acids and other nutrients"
+  },
+  {
+   "id": "b117",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "How does insulin switch on mTORC2?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "PIP3 binds the PH domain of mSin1",
+     "all": [
+      [
+       "@mSIN1",
+       "PH domain"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "PIP3",
+     "all": [
+      [
+       "@PIP3",
+       "PI3K",
+       "@PI3K"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Upstream of mTORC2"
+  },
+  {
+   "id": "b118",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "How does mTORC1 dampen insulin-PI3K signalling through S6K1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "S6K1 inhibits IRS1",
+     "all": [
+      [
+       "@S6K1"
+      ],
+      [
+       "@IRS1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Upstream of mTORC2"
+  },
+  {
+   "id": "b119",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Does mTORC1 activate Grb10?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "mTORC1 activates Grb10",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@Grb10"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Upstream of mTORC2"
+  },
+  {
+   "id": "b120",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which negative regulator of the insulin receptor is activated by mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Grb10",
+     "all": [
+      [
+       "@Grb10"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Upstream of mTORC2"
+  },
+  {
+   "id": "b121",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Does S6K1 inhibit IRS1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "S6K1 inhibits IRS1",
+     "all": [
+      [
+       "@S6K1"
+      ],
+      [
+       "@IRS1"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Upstream of mTORC2"
+  },
+  {
+   "id": "b122",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "Can AMPK activate mTORC2?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "AMPK activates mTORC2",
+     "all": [
+      [
+       "@AMPK"
+      ],
+      [
+       "@mTORC2"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Regulators of mTORC2"
+  },
+  {
+   "id": "b123",
+   "part": "test",
+   "kind": "outside",
+   "level": 3,
+   "q": "Can Ras activate mTORC2 directly?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "Ras activates mTORC2 via mSin1",
+     "all": [
+      [
+       "@Ras"
+      ],
+      [
+       "@mTORC2"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "Regulators of mTORC2"
+  },
+  {
+   "id": "b124",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "Can Akt phosphorylate mSin1?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "Akt phosphorylates mSin1",
+     "all": [
+      [
+       "@Akt"
+      ],
+      [
+       "@mSIN1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Upstream of mTORC2"
+  },
+  {
+   "id": "b125",
+   "part": "dev",
+   "kind": "graph",
+   "level": 3,
+   "q": "Why can mTORC1 activity end up lowering Akt activity?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "through feedback on IRS1 / insulin signalling",
+     "all": [
+      [
+       "@IRS1",
+       "feedback",
+       "@Grb10"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Upstream of mTORC2"
+  },
+  {
+   "id": "b126",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "Which yeast protein corresponds to Raptor?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Kog1",
+     "all": [
+      [
+       "Kog1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Evolutionary conservation of the TOR pathway"
+  },
+  {
+   "id": "b127",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Is the TSC complex found in budding yeast?",
+   "yes": false,
+   "facts": [
+    {
+     "says": "no",
+     "all": [
+      [
+       "no",
+       "not",
+       "absent",
+       "lack*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Evolutionary conservation of the TOR pathway"
+  },
+  {
+   "id": "b128",
+   "part": "dev",
+   "kind": "outside",
+   "level": 2,
+   "q": "What are the yeast counterparts of the Rag GTPases called?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Gtr1 and Gtr2",
+     "all": [
+      [
+       "Gtr*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Evolutionary conservation of the TOR pathway"
+  },
+  {
+   "id": "b129",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "Which yeast complex resembles Ragulator?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the EGO complex",
+     "all": [
+      [
+       "EGO"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Evolutionary conservation of the TOR pathway"
+  },
+  {
+   "id": "b130",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "Which mammalian amino acid sensors have no clear homologue in yeast?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "SLC38A9",
+     "all": [
+      [
+       "@SLC38A9"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "Sestrin2",
+     "all": [
+      [
+       "@Sestrin2"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "CASTOR1",
+     "all": [
+      [
+       "@CASTOR1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Evolutionary conservation of the TOR pathway"
+  },
+  {
+   "id": "b131",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "Which two arginine-sensing proteins are absent from fruit flies?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "SLC38A9",
+     "all": [
+      [
+       "@SLC38A9"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "CASTOR1",
+     "all": [
+      [
+       "@CASTOR1"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Evolutionary conservation of the TOR pathway"
+  },
+  {
+   "id": "b132",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "Why do mice with a constantly active RagA die soon after birth?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 stays on during the newborn fast, so autophagy fails",
+     "all": [
+      [
+       "@autophagy",
+       "autophag*"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "blood glucose falls",
+     "all": [
+      [
+       "glucose",
+       "hypoglyc*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Glucose homeostasis"
+  },
+  {
+   "id": "b133",
+   "part": "test",
+   "kind": "outside",
+   "level": 3,
+   "q": "Why do mice whose liver lacks TSC1 make too few ketone bodies when fasting?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 suppresses PPAR alpha",
+     "all": [
+      [
+       "PPAR*",
+       "keton*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Glucose homeostasis"
+  },
+  {
+   "id": "b134",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "How does constant mTORC1 activity in tissues lead to insulin resistance?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "feedback inhibition of insulin signalling through S6K1",
+     "all": [
+      [
+       "@S6K1",
+       "feedback",
+       "@IRS1",
+       "@Grb10"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Glucose homeostasis"
+  },
+  {
+   "id": "b135",
+   "part": "test",
+   "kind": "graph",
+   "level": 2,
+   "q": "Does mTORC1 hyperactivation cause insulin resistance?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "mTORC1 promotes insulin resistance",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@insulin_resistance",
+       "insulin"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Glucose homeostasis"
+  },
+  {
+   "id": "b136",
+   "part": "dev",
+   "kind": "graph",
+   "level": 2,
+   "q": "Which mTOR complex in skeletal muscle is needed to prevent severe atrophy, judging from knockout mice?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC1 (Raptor)",
+     "all": [
+      [
+       "@mTORC1",
+       "@Raptor"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Muscle mass and function"
+  },
+  {
+   "id": "b137",
+   "part": "dev",
+   "kind": "text",
+   "level": 3,
+   "q": "Why does chronic mTORC1 activation in muscle, after loss of TSC1, lead to atrophy?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "autophagy cannot be induced",
+     "all": [
+      [
+       "autophag*",
+       "@autophagy"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Muscle mass and function"
+  },
+  {
+   "id": "b138",
+   "part": "dev",
+   "kind": "graph",
+   "level": 3,
+   "q": "Which mTORC1 subunit is phosphorylated when muscle is stretched?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Raptor",
+     "all": [
+      [
+       "@Raptor"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Muscle mass and function"
+  },
+  {
+   "id": "b139",
+   "part": "dev",
+   "kind": "outside",
+   "level": 3,
+   "q": "What happens to the fat tissue of mice whose adipocytes lack Raptor?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "less fat mass / resistance to diet-induced obesity",
+     "all": [
+      [
+       "obes*",
+       "fat",
+       "lipodystroph*",
+       "adipo*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Adipogenesis and lipid homeostasis"
+  },
+  {
+   "id": "b140",
+   "part": "dev",
+   "kind": "outside",
+   "level": 3,
+   "q": "Which transcription factor for lipogenic genes falls when mTORC2 is lost from adipocytes?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "ChREBP beta",
+     "all": [
+      [
+       "ChREBP*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Adipogenesis and lipid homeostasis"
+  },
+  {
+   "id": "b141",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "In an asymmetrically dividing CD8 T cell, which daughter has high mTORC1 activity?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "the effector-like daughter",
+     "all": [
+      [
+       "effector"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Immune function"
+  },
+  {
+   "id": "b142",
+   "part": "test",
+   "kind": "outside",
+   "level": 3,
+   "q": "Which immune signals act upstream of mTORC1 in T cells?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "IL-2, CD28 and amino acids",
+     "all": [
+      [
+       "IL-2",
+       "CD28",
+       "interleukin"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Immune function"
+  },
+  {
+   "id": "b143",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which disease, caused by loss of TSC1 or TSC2, combines epilepsy, autism and benign brain tumours?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "tuberous sclerosis complex",
+     "all": [
+      [
+       "@tuberous_sclerosis"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Brain function"
+  },
+  {
+   "id": "b144",
+   "part": "dev",
+   "kind": "text",
+   "level": 2,
+   "q": "Mutations in which nutrient-sensing complexes have been linked to epilepsy?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "GATOR1",
+     "all": [
+      [
+       "@GATOR1"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "KICSTOR",
+     "all": [
+      [
+       "@KICSTOR"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Brain function"
+  },
+  {
+   "id": "b145",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Does mTORC1 hyperactivation lead to epilepsy?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "mTORC1 activity promotes seizures",
+     "all": [
+      [
+       "@mTORC1"
+      ],
+      [
+       "@epilepsy",
+       "epileps*",
+       "seizure*"
+      ]
+     ],
+     "sign": 1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "Brain function"
+  },
+  {
+   "id": "b146",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "What do brain-specific knockouts of Raptor and of Rictor have in common?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "microcephaly / smaller neurons",
+     "all": [
+      [
+       "microcephal*",
+       "smaller",
+       "size",
+       "small"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "mTOR regulation of brain physiology and function"
+  },
+  {
+   "id": "b147",
+   "part": "test",
+   "kind": "outside",
+   "level": 3,
+   "q": "Which neurotrophic factor drives mTORC1 signalling in neurons?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "BDNF",
+     "all": [
+      [
+       "BDNF",
+       "neurotrophic"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "mTOR control of brain function via protein translation and autophagy regulation"
+  },
+  {
+   "id": "b148",
+   "part": "test",
+   "kind": "graph",
+   "level": 1,
+   "q": "Which hereditary syndrome is caused by mutations in the folliculin gene?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "Birt-Hogg-Dube syndrome",
+     "all": [
+      [
+       "@BHD"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Cancer"
+  },
+  {
+   "id": "b149",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Which Rag GTPase is often mutated in follicular lymphoma?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "RagC",
+     "all": [
+      [
+       "RagC"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Cancer"
+  },
+  {
+   "id": "b150",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "In which cancer are all three GATOR1 subunits found mutated?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "glioblastoma",
+     "all": [
+      [
+       "glioblastoma*",
+       "glioma*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Cancer"
+  },
+  {
+   "id": "b151",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "Which mTORC1 output matters most in mouse models of Akt-driven prostate cancer?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "4E-BP phosphorylation",
+     "all": [
+      [
+       "@4EBP1",
+       "4E-BP*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Cancer"
+  },
+  {
+   "id": "b152",
+   "part": "test",
+   "kind": "graph",
+   "level": 3,
+   "q": "Why do PTEN-deficient prostate tumours in mice depend on Rictor?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "mTORC2 activates Akt",
+     "all": [
+      [
+       "@mTORC2",
+       "@Rictor"
+      ],
+      [
+       "@Akt"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Cancer"
+  },
+  {
+   "id": "b153",
+   "part": "test",
+   "kind": "text",
+   "level": 2,
+   "q": "Which oncogenic pathways converge on mTORC1?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "PI3K-Akt",
+     "all": [
+      [
+       "@PI3K",
+       "@Akt"
+      ]
+     ],
+     "sign": null
+    },
+    {
+     "says": "Ras-MAPK",
+     "all": [
+      [
+       "@Ras",
+       "@ERK",
+       "MAPK"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Cancer"
+  },
+  {
+   "id": "b154",
+   "part": "dev",
+   "kind": "text",
+   "level": 3,
+   "q": "How does mTORC2 contribute to the spread of cancer cells?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "through cytoskeleton and migration",
+     "all": [
+      [
+       "cytoskelet*",
+       "@cytoskeleton",
+       "migrat*",
+       "metasta*",
+       "motil*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "mTOR in cancer"
+  },
+  {
+   "id": "b155",
+   "part": "test",
+   "kind": "outside",
+   "level": 1,
+   "q": "Does lowering TOR signalling extend lifespan in model organisms?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "reduced TOR signalling extends lifespan",
+     "all": [
+      [
+       "@mTOR",
+       "@mTORC1",
+       "TOR"
+      ],
+      [
+       "@lifespan",
+       "life span",
+       "longevity"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Aging"
+  },
+  {
+   "id": "b156",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "Does loss of S6K1 extend lifespan in mice?",
+   "yes": true,
+   "facts": [
+    {
+     "says": "loss of S6K1 extends lifespan",
+     "all": [
+      [
+       "@S6K1"
+      ],
+      [
+       "@lifespan",
+       "life span",
+       "longevity"
+      ]
+     ],
+     "sign": -1
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Aging"
+  },
+  {
+   "id": "b157",
+   "part": "test",
+   "kind": "outside",
+   "level": 2,
+   "q": "Which intervention other than mTOR inhibition extends lifespan across many species?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "caloric restriction",
+     "all": [
+      [
+       "restrict*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "saxton2017",
+   "section": "mTOR in Aging"
+  },
+  {
+   "id": "b158",
+   "part": "dev",
+   "kind": "text",
+   "level": 3,
+   "q": "In worms that lack autophagy genes, does mTOR inhibition still extend lifespan?",
+   "yes": false,
+   "facts": [
+    {
+     "says": "no",
+     "all": [
+      [
+       "no",
+       "not",
+       "fail*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "mTOR in ageing"
+  },
+  {
+   "id": "b159",
+   "part": "dev",
+   "kind": "outside",
+   "level": 3,
+   "q": "How does persistent mTORC1 activity affect stem cell pools during ageing?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "it exhausts them",
+     "all": [
+      [
+       "exhaust*",
+       "deplet*",
+       "stem"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "mTOR in ageing"
+  },
+  {
+   "id": "b160",
+   "part": "test",
+   "kind": "text",
+   "level": 3,
+   "q": "What do senescent cells with high mTORC1 activity secrete?",
+   "yes": null,
+   "facts": [
+    {
+     "says": "pro-inflammatory cytokines",
+     "all": [
+      [
+       "cytokine*",
+       "inflammat*"
+      ]
+     ],
+     "sign": null
+    }
+   ],
+   "wrong": [],
+   "source": "liu2020",
+   "section": "mTOR in ageing"
+  }
+ ]
+}

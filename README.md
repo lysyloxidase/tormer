@@ -100,6 +100,7 @@ tools/make_reference.py     saves every measurement as a reference, and compares
 reference/step18/           the measurements of the state after step 18, with the training log and data counts
 docs/adr/                   decision records (ADR-001 to ADR-007)
 tests/                      the tests (pytest) and the stored results they compare with (tests/data/)
+bench/                      the benchmark: 160 questions from two review papers, frozen, and their scorer
 .github/workflows/ci.yml    CI: ruff, mypy, pytest and the reference measurements, on every push
 out/                        generated: tokenizer, data, model.json, retriever.json, eval.json
 LICENSE                     MIT

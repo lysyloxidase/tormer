@@ -24,7 +24,7 @@ dev = ["ruff==0.17.7", "mypy==2.4.1", "pytest==9.2.0"]
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-src = ["src", "evaluation", "tools", "tests"]
+src = ["src", "evaluation", "tools", "tests", "bench"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B"]
@@ -37,8 +37,8 @@ ignore = [
 
 [tool.mypy]
 python_version = "3.12"
-mypy_path = "src,evaluation,tests"
-files = ["src", "evaluation", "tools", "tests"]
+mypy_path = "src,evaluation,tests,bench"
+files = ["src", "evaluation", "tools", "tests", "bench"]
 explicit_package_bases = true
 warn_unused_ignores = true
 warn_redundant_casts = true
