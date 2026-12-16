@@ -5,6 +5,13 @@ and the detokenizer.
 Run:  python -m tormer.language.text
 """
 import re
+from collections.abc import Iterable
+from typing import Any
+
+from tormer.knowledge.base import KB as KnowledgeBase
+from tormer.knowledge.base import Obj
+
+Segment = tuple[str, str, int, int]                    # (kind, value, position, length)
 
 # Character-for-character folding (the string keeps its length, so positions in folded and original text agree).
 FOLD = {'α': 'a', 'β': 'b', 'é': 'e', '–': '-', '—': '-', '‑': '-', '’': "'", '‘': "'"}
@@ -19,24 +26,25 @@ SITE_RE = re.compile(r'(Ser|Thr|Tyr)\d+$')
 MARK = re.compile(r'(⟦[^⟧]*⟧)')      # ⟦E:mTORC1⟧, ⟦<kag>⟧, ⟦I:EFFECT⟧ ... mark single tokens inside a string
 
 
-def strip(s):
+def strip(s: str) -> str:
     return ''.join(FOLD.get(c, c) for c in s)
 
 
-def norm(s):
+def norm(s: str) -> str:
     return strip(s).lower()
 
 
-def is_capitalized(w):
+def is_capitalized(w: str) -> bool:
     return len(w) > 0 and w[0] != w[0].lower() and w[1:] == w[1:].lower()
 
 
 # ---------- lexicon: every surface form of an entity (label, synonyms, question-only synonyms) -> its id ----------
 class Lexicon:
-    def __init__(self, KB):
-        self.ents, self.by_id, self.map = KB.entities, KB.by_id, {}
+    def __init__(self, KB: type[KnowledgeBase]) -> None:
+        self.ents, self.by_id = KB.entities, KB.by_id
+        self.map: dict[str, list[dict[str, Any]]] = {}
 
-        def add(surface, e, question_only):
+        def add(surface: str, e: Obj, question_only: bool) -> None:
             forms, low = self.map.setdefault(norm(surface), []), surface.lower()
             if not any(m['id'] == e.id and m['low'] == low for m in forms):
                 forms.append({'id': e.id, 'q': question_only, 'cs': surface if e.cs else None, 'low': low})
@@ -48,13 +56,13 @@ class Lexicon:
                 add(a, e, False)
             for a in e.qal or []:
                 add(a, e, True)
-        self.by_first = {}                                   # first two characters -> forms, longest first
+        self.by_first: dict[str, list[str]] = {}             # first two characters -> forms, longest first
         for k in self.map:
             self.by_first.setdefault(k[:2], []).append(k)
         for forms in self.by_first.values():
             forms.sort(key=len, reverse=True)
 
-    def match_at(self, text, nt, i, query):
+    def match_at(self, text: str, nt: str, i: int, query: bool) -> tuple[str, int] | None:
         """Longest entity name that starts at position i and ends on a word boundary: (id, length) or None."""
         for k in self.by_first.get(nt[i:i + 2], ()):
             j = i + len(k)
@@ -66,9 +74,10 @@ class Lexicon:
                 return next((m for m in ok if m['low'] == raw.lower()), ok[0])['id'], len(k)
         return None
 
-    def segment(self, text, query=False):
+    def segment(self, text: str, query: bool = False) -> list[Segment]:
         """Splits text into segments (kind, value, position, length); kind is ent, site, word or punct."""
-        nt, out, i, n = norm(text), [], 0, len(text)
+        nt, i, n = norm(text), 0, len(text)
+        out: list[Segment] = []
         al = lambda j: 0 <= j < n and text[j].isalnum()
         while i < n:
             ch = text[i]
@@ -100,16 +109,17 @@ class Lexicon:
 
 
 # ---------- byte-pair encoding, learned from a word-frequency table ----------
-def train_bpe(word_freq, n_merges):
+def train_bpe(word_freq: Iterable[tuple[str, int]], n_merges: int) -> list[tuple[str, str]]:
     """Returns the list of merges [(a, b), ...]. The first symbol of a word carries the marker "▁"."""
     words = [(['▁' + w[0]] + list(w[1:]), f) for w, f in word_freq]
-    merges = []
+    merges: list[tuple[str, str]] = []
     for _ in range(n_merges):
-        count = {}
+        count: dict[str, int] = {}
         for s, f in words:
             for a, b in zip(s, s[1:]):
                 count[a + '\x01' + b] = count.get(a + '\x01' + b, 0) + f
-        best, bc = None, 1
+        best: str | None = None
+        bc = 1
         for k, c in count.items():                  # the most frequent pair; ties go to the smaller key
             if c > bc or (c == bc and best is not None and k < best):
                 best, bc = k, c
@@ -131,10 +141,12 @@ class Tokenizer:
     """definition = {'merges': [[a, b], ...], 'sites': [...], 'chars': [...]} is the training result.
     Vocabulary layout: specials | one token per entity | one per phosphorylation site | punctuation | characters | merges."""
 
-    def __init__(self, KB, definition):
-        self.lex, self.definition, self.vocab, self.id = Lexicon(KB), definition, [], {}
+    def __init__(self, KB: type[KnowledgeBase], definition: dict[str, Any]) -> None:
+        self.lex, self.definition = Lexicon(KB), definition
+        self.vocab: list[str] = []
+        self.id: dict[str, int] = {}
 
-        def add(t):
+        def add(t: str) -> None:
             if t not in self.id:
                 self.id[t] = len(self.vocab)
                 self.vocab.append(t)
@@ -156,10 +168,10 @@ class Tokenizer:
         for a, b in definition['merges']:
             add(a + b)
         self.rank = {a + '\x01' + b: i for i, (a, b) in enumerate(definition['merges'])}
-        self.cache = {}
+        self.cache: dict[str, list[int]] = {}
         self.S = {s: self.id[s] for s in SPECIALS}
 
-    def bpe(self, w):
+    def bpe(self, w: str) -> list[int]:
         if w in self.cache:
             return self.cache[w]
         s = ['▁' + w[0]] + list(w[1:])
@@ -175,7 +187,7 @@ class Tokenizer:
         ids = self.cache[w] = [self.id.get(x, self.S['<unk>']) for x in s]
         return ids
 
-    def encode_segs(self, segs, text, out):
+    def encode_segs(self, segs: Iterable[Segment], text: str, out: list[int]) -> list[int]:
         S = self.S
         for kind, v, pos, _ in segs:
             if kind == 'ent':
@@ -193,13 +205,13 @@ class Tokenizer:
                 out.append(self.id.get('P:' + v, S['<unk>']))
         return out
 
-    def encode(self, text, query=False):
+    def encode(self, text: str, query: bool = False) -> list[int]:
         """query=True also accepts question-only synonyms ("lysosomal", "RagA", "TOR")."""
         return self.encode_segs(self.lex.segment(text, query), text, [])
 
-    def encode_marked(self, s, query=False):
+    def encode_marked(self, s: str, query: bool = False) -> list[int]:
         """Text with markers: ⟦E:id⟧, ⟦<kag>⟧, ⟦I:EFFECT⟧, ⟦m:phos⟧ become single tokens, the rest is ordinary text."""
-        out = []
+        out: list[int] = []
         for part in MARK.split(s):
             if part[:1] == '⟦':
                 out.append(self.id[part[1:-1]])
@@ -207,20 +219,20 @@ class Tokenizer:
                 self.encode_segs(self.lex.segment(part, query), part, out)
         return out
 
-    def is_ent(self, i):
+    def is_ent(self, i: int) -> bool:
         return self.ent_lo <= i < self.ent_hi
 
-    def is_site(self, i):
+    def is_site(self, i: int) -> bool:
         return self.site_lo <= i < self.site_hi
 
-    def ent_id(self, i):
+    def ent_id(self, i: int) -> str:
         return self.vocab[i][2:]
 
-    def decode(self, ids, special=False):
+    def decode(self, ids: Iterable[int], special: bool = False) -> str:
         """Tokens -> text: entity labels, capital letters, spacing around punctuation."""
         out, cap, glue = '', False, True
 
-        def put(s):                                  # a piece that starts a word
+        def put(s: str) -> None:                     # a piece that starts a word
             nonlocal out, cap, glue
             if cap:
                 s, cap = s[0].upper() + s[1:], False

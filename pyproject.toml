@@ -40,3 +40,11 @@ files = ["src", "evaluation", "tools"]
 explicit_package_bases = true
 warn_unused_ignores = true
 warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+# modules whose functions are all typed (roadmap 0.4b); the list grows module by module
+module = ["tormer", "tormer.__main__", "tormer.paths", "tormer.knowledge.*", "tormer.graph.*", "tormer.reasoning.*",
+          "tormer.language.text"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true

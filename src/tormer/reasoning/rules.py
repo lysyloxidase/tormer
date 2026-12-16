@@ -14,17 +14,17 @@ BY_WHAT = re.compile(r'^(?:%s)?by (?:what|which|whom)\b' % '|'.join(
     re.escape(p.strip(' ,:').lower()) + r'\W+' for p in QG.PRE if p.strip()))
 
 
-def flat(text):
+def flat(text: str) -> str:
     """Lower case, every character that is not a letter, a digit or § becomes a space (for matching phrases)."""
     return ' '.join(re.sub(r'[^\w§]+', ' ', text.lower()).split())
 
 
-def wording_patterns():
+def wording_patterns() -> list[tuple[re.Pattern[str], int, bool, str]]:
     """Step 18: the perturbation phrases of the grammar, each with the direction it means ("loss of {X}": down,
     "{X} treatment": up). In a question every mention becomes §k§ (k = its place among the mentions); {X} matches one."""
-    out = []
+    out: list[tuple[re.Pattern[str], int, bool, str]] = []
 
-    def add(phrase, d, states_only=False):
+    def add(phrase: str, d: int, states_only: bool = False) -> None:
         p = phrase.lower()
         if p.strip() == '{x}' or re.search(r'\{(?!x\}|y\}|is:x\}|is:y\}|does:x\}|does:y\})[^}]*\}', p):
             return                                     # a bare {X}, or a slot that is not an entity ({NP} ...)

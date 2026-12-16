@@ -4,7 +4,12 @@ and personalized PageRank.
 
 Run:  python -m tormer.graph.graph
 """
+from collections.abc import Callable, Sequence
+from typing import Any
+
 from tormer.knowledge.base import KB, Obj
+
+State = tuple[str, int, int, int]                   # (node, net sign, passed mTORC1?, class)
 
 STRUCT = ('part', 'loc', 'treat', 'cause')
 PEN = {3: 0, 2: 0.15, 1: 2.5}          # a weaker edge makes the route longer
@@ -12,14 +17,17 @@ COND_PEN, LIFT_COST, MAX_HOPS, FB_MAX_HOPS, OPP_MARGIN = 2.5, 1.3, 8, 6, 4
 CORE = 'mTORC1'
 
 
-def signed(e):
+def signed(e: Obj) -> bool:
     return e.kind == 'reg' and e.sign != 0
 
 
 class Graph:
-    def __init__(self, kb=KB):
-        self.nodes = {e.id: e for e in kb.entities}
-        self.edges, self.out, self.inn, self.cache = [], {i: [] for i in self.nodes}, {i: [] for i in self.nodes}, {}
+    def __init__(self, kb: type[KB] = KB) -> None:
+        self.nodes: dict[str, Obj] = {e.id: e for e in kb.entities}
+        self.edges: list[Obj] = []
+        self.out: dict[str, list[Obj]] = {i: [] for i in self.nodes}
+        self.inn: dict[str, list[Obj]] = {i: [] for i in self.nodes}
+        self.cache: dict[str, dict[str, dict[int, Obj | None]]] = {}
         for i, (s, rel, o, op) in enumerate(kb.edges):
             if s not in self.nodes or o not in self.nodes:
                 raise ValueError('unknown entity in relation: %s -> %s' % (s, o))
@@ -33,21 +41,21 @@ class Graph:
             self.out[s].append(e)
             self.inn[o].append(e)
 
-    def out_e(self, node, f=None):
+    def out_e(self, node: str, f: Callable[[Obj], Any] | None = None) -> list[Obj]:
         return [e for e in self.out.get(node, []) if f is None or f(e)]
 
-    def in_e(self, node, f=None):
+    def in_e(self, node: str, f: Callable[[Obj], Any] | None = None) -> list[Obj]:
         return [e for e in self.inn.get(node, []) if f is None or f(e)]
 
-    def complexes_of(self, node):
+    def complexes_of(self, node: str) -> list[str]:
         return [e.o for e in self.out_e(node, lambda e: e.kind == 'part')]
 
-    def parts_of(self, node):
+    def parts_of(self, node: str) -> list[str]:
         return [e.s for e in self.in_e(node, lambda e: e.kind == 'part')]
 
-    def steps(self, node):
+    def steps(self, node: str) -> list[tuple[Obj, int, float]]:
         """Edges along which regulation travels: signed relations, plus the step from a component to its complex."""
-        res = []
+        res: list[tuple[Obj, int, float]] = []
         for e in self.out[node]:
             if signed(e):
                 res.append((e, e.sign, 1 + PEN[e.w] + (COND_PEN if e.cond else 0)))
@@ -55,7 +63,7 @@ class Graph:
                 res.append((e, 1, LIFT_COST))
         return res
 
-    def search(self, src):
+    def search(self, src: str) -> dict[str, dict[int, Obj | None]]:
         """Route search from one source. A search state is (node, net sign, passed mTORC1?, class); the class of a route is
              0 feed-forward, 1 feed-forward but through a conditional edge, 2 through one feedback edge.
         An edge marked fb=1 always closes a feedback loop; fb=2 does so only when the route already passed mTORC1.
@@ -64,9 +72,10 @@ class Graph:
         if src in self.cache:
             return self.cache[src]
         start = Obj(node=src, sign=1, core=int(src == CORE), cls=0, cost=0, hops=0, prev=None, via=None)
-        dist, done = {(src, 1, start.core, 0): start}, set()
+        dist: dict[State, Obj] = {(src, 1, start.core, 0): start}
+        done: set[State] = set()
 
-        def on_path(st, node):
+        def on_path(st: Obj | None, node: str) -> bool:
             while st:
                 if st.node == node:
                     return True
@@ -74,7 +83,8 @@ class Graph:
             return False
 
         while True:
-            uk, best = None, float('inf')
+            uk: State | None = None
+            best = float('inf')
             for k, v in dist.items():
                 if k not in done and v.cost < best:
                     best, uk = v.cost, k
@@ -100,7 +110,7 @@ class Graph:
                 if k not in dist or nv.cost < dist[k].cost - 1e-9:
                     dist[k] = nv
                     done.discard(k)
-        res = {}            # per node and sign: the best state, preferring the lower class and then the lower cost
+        res: dict[str, dict[int, Obj | None]] = {}            # per node and sign: the best state, preferring the lower class and then the lower cost
         for st in dist.values():
             if st.node == src:
                 continue
@@ -111,21 +121,22 @@ class Graph:
         self.cache[src] = res
         return res
 
-    def routes(self, src, dst):
+    def routes(self, src: str, dst: str) -> Obj | None:
         """The main route from src to dst and, when the graph also holds a comparable route of the opposite sign,
         that one too. "Comparable" means: at most one class worse than the main route and not much longer."""
         if src == dst:
             return None
         slot = self.search(src).get(dst) or {1: None, -1: None}
 
-        def route(st):
+        def route(st: Obj | None) -> Obj | None:
             if not st:
                 return None
-            edges, s = [], st
+            edges: list[Obj] = []
+            s = st
             while s.prev:
                 edges.insert(0, s.via)
                 s = s.prev
-            pen = 0                                              # how far the route is from the canonical one
+            pen: float = 0                                       # how far the route is from the canonical one
             for e in edges:
                 if e.kind == 'reg':
                     pen += PEN[e.w] + (COND_PEN if e.cond else 0)
@@ -133,6 +144,7 @@ class Graph:
                        fb=st.cls == 2)
 
         direct = sorted(self.out_e(src, lambda e: e.o == dst and signed(e)), key=lambda e: (e.cond, -e.w, e.i))
+        main: Obj | None
         if direct:                                               # a direct signed edge always is the main route
             d = direct[0]
             fb = d.fb == 1 or (d.fb == 2 and src == CORE)
@@ -145,18 +157,19 @@ class Graph:
                 return None
             a_better = not b or (a and (a.cls < b.cls or (a.cls == b.cls and a.cost <= b.cost)))
             main, opp = (route(a), route(b)) if a_better else (route(b), route(a))
+        assert main is not None                                  # a_better picks the route that exists
         if opp and (opp.cls > main.cls + 1 or opp.cost > main.cost + OPP_MARGIN):
             opp = None
         return Obj(main=main, opp=opp)
 
-    def path(self, src, dst):
+    def path(self, src: str, dst: str) -> Obj | None:
         r = self.routes(src, dst)
         return r.main if r else None
 
-    def propagate(self, src, direction):
+    def propagate(self, src: str, direction: int) -> list[Obj]:
         """Consequences of a perturbation: direction = +1 (more / activation) or -1 (less / inhibition).
         Only unambiguous feed-forward routes count: no conditional edges, no feedback, no comparable opposing route."""
-        res = []
+        res: list[Obj] = []
         for node in self.search(src):
             r = self.routes(src, node)
             if not r or r.main.cls != 0 or (r.opp and r.opp.cls == 0):
@@ -165,18 +178,18 @@ class Graph:
         res.sort(key=lambda t: (t.pen, t.cost))                  # canonical routes first, then short ones
         return res
 
-    def lift_target(self, node):
+    def lift_target(self, node: str) -> Obj | None:
         """If an entity has no regulators of its own but belongs to a complex that has some: the edge to that complex."""
         if self.in_e(node, signed):
             return None
         cs = [c for c in self.complexes_of(node) if self.in_e(c, signed)]
         return self.out_e(node, lambda e: e.kind == 'part' and e.o == cs[0])[0] if cs else None
 
-    def ppr(self, seeds, alpha=0.3, iters=25):
+    def ppr(self, seeds: Sequence[str], alpha: float = 0.3, iters: int = 25) -> dict[str, float]:
         """Personalized PageRank (power iteration) on the undirected graph: ranks nodes around the entities of a question."""
         ids = list(self.nodes)
         idx = {k: i for i, k in enumerate(ids)}
-        adj = [[] for _ in ids]
+        adj: list[list[tuple[int, Any]]] = [[] for _ in ids]
         for e in self.edges:
             adj[idx[e.s]].append((idx[e.o], e.w))
             adj[idx[e.o]].append((idx[e.s], e.w))
@@ -196,7 +209,7 @@ class Graph:
         return dict(zip(ids, p))
 
 
-def arrow(edges, nodes, marks=(' -> ', ' -| ', ' -- ')):
+def arrow(edges: Sequence[Obj], nodes: dict[str, Obj], marks: tuple[str, str, str] = (' -> ', ' -| ', ' -- ')) -> str:
     """A route in pathway notation: insulin -> Akt -| TSC complex -| Rheb -> mTORC1."""
     s = nodes[edges[0].s].l
     for e in edges:
@@ -215,6 +228,7 @@ if __name__ == '__main__':
     word = {1: 'activates', -1: 'inhibits'}
     for x, y in (('insulin', 'mTORC1'), ('amino_acids', 'autophagy'), ('rapamycin', 'Akt')):
         r = G.routes(x, y)
+        assert r is not None
         print('\n%s -> %s: net effect %s, cost %.2f%s' % (x, y, word[r.main.sign], r.main.cost, ', through a feedback loop' if r.main.fb else ''))
         print('   ' + arrow(r.main.edges, G.nodes))
         if r.opp:

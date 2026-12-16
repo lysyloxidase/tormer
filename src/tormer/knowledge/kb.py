@@ -272,7 +272,7 @@ MECH = {
     'dephos': 'by dephosphorylation',
 }
 
-EDGES = [
+EDGES: list[tuple[str, str, str, dict]] = [
     ('mTOR', 'part', 'mTORC1', {'refs': ['kim2002', 'hara2002']}),
     ('Raptor', 'part', 'mTORC1', {'refs': ['kim2002', 'hara2002']}),
     ('mLST8', 'part', 'mTORC1', {'refs': ['kim2003']}),

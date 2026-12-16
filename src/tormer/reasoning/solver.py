@@ -7,19 +7,21 @@ Logical forms:  EFFECT x y | YESNO x y claim | PERTURB x dir [y] | OUT x [filter
 
 Run:  python -m tormer.reasoning.solver
 """
+from collections.abc import Sequence
+
 from tormer.graph.graph import Graph, signed
 from tormer.knowledge.base import Obj
 
 
-def top(edges, n=6):
+def top(edges: Sequence[Obj], n: int = 6) -> list[Obj]:
     return sorted(edges, key=lambda e: (e.cond, -e.w, e.i))[:n]
 
 
 class Solver:
-    def __init__(self, graph):
+    def __init__(self, graph: Graph) -> None:
         self.g = graph
 
-    def effect_core(self, x, y):
+    def effect_core(self, x: str, y: str) -> Obj:
         """Net effect of x on y: a direct relation, or the main route through the graph (plus an opposing route)."""
         G, p = self.g, Obj(x=x, y=y, facts=[], extra=[], res=Obj(kind='none', sign=0))
         if x == y:
@@ -41,7 +43,7 @@ class Solver:
         p.res = Obj(kind='direct' if len(r.main.edges) == 1 else 'indirect', sign=r.main.sign)
         return p
 
-    def solve(self, lf):
+    def solve(self, lf: Obj) -> Obj:
         G, it = self.g, lf.intent
         phos = lambda e: e.mech == 'phos'
         if it in ('EFFECT', 'YESNO'):
@@ -128,9 +130,10 @@ class Solver:
         p.used = list(dict.fromkeys(used))
         return p
 
-    def enumerate(self):
+    def enumerate(self) -> list[Obj]:
         """Every sensible logical form on this graph (used to build training data and tests)."""
-        G, out, ids = self.g, [], list(self.g.nodes)
+        G, ids = self.g, list(self.g.nodes)
+        out: list[Obj] = []
         t = lambda x: G.nodes[x].t
         for x in ids:
             if not G.steps(x):
@@ -169,7 +172,7 @@ class Solver:
         return out
 
 
-def is_empty(p):
+def is_empty(p: Obj) -> bool:
     """A plan with nothing to say: no route, or an empty list."""
     return p.res.kind == 'none' if p.res else not p.facts and not p.effects
 

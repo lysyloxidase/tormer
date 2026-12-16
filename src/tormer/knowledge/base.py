@@ -7,7 +7,8 @@ Run:  python -m tormer.knowledge.base
 import math
 import sys
 from array import array
-from typing import Any
+from collections.abc import MutableSequence, Sequence
+from typing import Any, TypeVar
 
 if sys.version_info < (3, 12):
     sys.exit('TORmer needs Python 3.12 or newer (it uses math.sumprod). This is Python %d.%d.' % sys.version_info[:2])
@@ -16,6 +17,8 @@ try:                                   # never let a console that lacks a charac
 except Exception:
     pass
 from tormer.knowledge import kb
+
+T = TypeVar('T')
 
 
 class Obj(dict):
@@ -42,34 +45,34 @@ class Rng:
     """A small random number generator (mulberry32). Python's own generator would do, but this one gives the
     same numbers on every Python version, so your data and your starting weights are the same as everybody else's."""
 
-    def __init__(self, seed):
+    def __init__(self, seed: int) -> None:
         self.s = seed & 0xFFFFFFFF
 
-    def rnd(self):
+    def rnd(self) -> float:
         self.s = (self.s + 0x6D2B79F5) & 0xFFFFFFFF
         a = self.s
         t = ((a ^ (a >> 15)) * (1 | a)) & 0xFFFFFFFF
         t = ((t + (((t ^ (t >> 7)) * (61 | t)) & 0xFFFFFFFF)) & 0xFFFFFFFF) ^ t
         return (t ^ (t >> 14)) / 4294967296
 
-    def pick(self, a):
+    def pick(self, a: Sequence[T]) -> T:
         return a[int(self.rnd() * len(a))]
 
-    def chance(self, p):
+    def chance(self, p: float) -> bool:
         return self.rnd() < p
 
-    def shuffle(self, a):
+    def shuffle(self, a: MutableSequence[T]) -> MutableSequence[T]:
         for i in range(len(a) - 1, 0, -1):
             j = int(self.rnd() * (i + 1))
             a[i], a[j] = a[j], a[i]
         return a
 
-    def normal(self):
+    def normal(self) -> float:
         """A standard normal number (Box-Muller)."""
         return math.sqrt(-2.0 * math.log(self.rnd() + 1e-12)) * math.cos(6.283185307179586 * self.rnd())
 
 
-def write_bin(path, seqs, vocab, ctx):
+def write_bin(path: str, seqs: Sequence[tuple[Any, Sequence[int], int]], vocab: int, ctx: int) -> None:
     """Writes training sequences [(task, tokens, start of the answer), ...] to a compact binary file: four 32-bit
     integers (magic number, sequences, vocabulary, context), then per sequence 16-bit numbers: length, start, tokens."""
     body = array('H')
@@ -84,7 +87,7 @@ def write_bin(path, seqs, vocab, ctx):
         f.write(head.tobytes() + body.tobytes())
 
 
-def read_bin(path):
+def read_bin(path: str) -> tuple[list[tuple[list[int], int]], int, int]:
     """Returns (sequences, vocabulary size, context); a sequence is (tokens, start of the answer)."""
     with open(path, 'rb') as f:
         raw = f.read()
@@ -93,7 +96,8 @@ def read_bin(path):
         head.byteswap()
         body.byteswap()
     assert head[0] == 0x544F524D, 'not a TORmer data file: ' + path
-    seqs, o = [], 0
+    seqs: list[tuple[list[int], int]] = []
+    o = 0
     for _ in range(head[1]):
         n, astart = body[o], body[o + 1]
         seqs.append((body[o + 2:o + 2 + n].tolist(), astart))
@@ -101,9 +105,12 @@ def read_bin(path):
     return seqs, head[2], head[3]
 
 
-def check():
+def check() -> list[str]:
     """Returns a list of problems found in the knowledge base (empty when everything is consistent)."""
-    bad, ids, names, keys = [], set(), {}, {r.key for r in KB.refs}
+    bad: list[str] = []
+    ids: set[str] = set()
+    names: dict[str, str] = {}
+    keys = {r.key for r in KB.refs}
     for e in KB.entities:
         if e.id in ids:
             bad.append('duplicate entity id: ' + e.id)

@@ -18,7 +18,7 @@ COMMANDS = {'ask': 'tormer.engine', 'app': 'tormer.api.app', 'datagen': 'tormer.
             'train': 'tormer.training.train', 'retriever': 'tormer.retrieval.retriever'}
 
 
-def main():
+def main() -> None:
     if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:
         sys.exit(__doc__)
     module = COMMANDS[sys.argv[1]]

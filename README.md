@@ -234,3 +234,4 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | 18 | direction from the grammar's phrases, the "by what" rule (engine only); test natural6 |
 | roadmap 0.1-0.3 | the decision on dependencies, a reference of every measurement, the package layout |
 | roadmap 0.4a | ruff and mypy; the reading rules moved to `reasoning/rules.py` |
+| roadmap 0.4b, part 1 | type hints in knowledge, graph, reasoning, language/text and the commands; mypy strict there |
