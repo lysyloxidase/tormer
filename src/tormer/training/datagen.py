@@ -12,6 +12,7 @@ import os
 import re
 import sys
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import Any, TypeVar
 
 from tormer.graph.graph import Graph
@@ -23,6 +24,14 @@ from tormer.paths import OUT
 from tormer.reasoning.solver import Solver, is_empty
 
 T = TypeVar('T')
+
+
+@dataclass(slots=True)
+class Sentence:
+    """A sentence of a passage (t), the entities it names (ents) and its key words, entities included (items)."""
+    t: str
+    ents: list[str]
+    items: list[tuple[str, str]]
 
 CTX, MERGES = int(os.environ.get('TORMER_CTX', 128)), 1500
 M32 = 0xFFFFFFFF
@@ -459,17 +468,17 @@ def main(seed: int = 7) -> tuple[dict[str, Any], int]:
     KFR2 = ['is it true that {K}', 'why {K}', '{K} - why', 'how come {K}', '{K}', 'does the text say that {K}', 'so {K}']
     rag = []
     for pid, ptext, body, n in passages:
-        sents: list[Obj] = []
+        sents: list[Sentence] = []
         for t in split_sents(body):
             sg = lex.segment(t, False)
-            sents.append(Obj(t=t, ents=list(dict.fromkeys(v for k, v, _, _ in sg if k == 'ent')),
-                             items=[(k, v) for k, v, _, _ in sg if k == 'ent' or (k in ('word', 'site') and len(v) >= 4 and v.lower() not in STOPW)]))
+            sents.append(Sentence(t=t, ents=list(dict.fromkeys(v for k, v, _, _ in sg if k == 'ent')),
+                                  items=[(k, v) for k, v, _, _ in sg if k == 'ent' or (k in ('word', 'site') and len(v) >= 4 and v.lower() not in STOPW)]))
         first_with = lambda es: next((s for s in sents if all(e in s.ents for e in es)), None)  # noqa: B023 used in this loop only
         for _ in range(n):
             S = pick(sents)
             r = rnd()
             q = None
-            target: Obj | None = S
+            target: Sentence | None = S
             if r < 0.22 and len(S.ents) >= 2:            # a question about two entities of the sentence
                 X, Y = shuffle(S.ents[:])[:2]
                 a: dict[str, Any] = {'X': X, 'Y': Y, 'sign': pick([1, -1, 0])}
@@ -482,8 +491,8 @@ def main(seed: int = 7) -> tuple[dict[str, Any], int]:
                 rr = rnd()
                 fr = pick(QG.F['TEXT1']) if rr < 0.45 else pick(QG.F['OUT'][0]) if rr < 0.65 else pick(QG.F['IN'][0]) if rr < 0.8 else pick(QG.F['DEFINE'])
                 q, target = dress(expand(fr, a), a), first_with([X])
-            elif r < 0.8 and len(S['items']) >= 2:       # a few key words of the sentence
-                items = S['items']
+            elif r < 0.8 and len(S.items) >= 2:           # a few key words of the sentence
+                items = S.items
                 n_keys = min(len(items), 2 + int(rnd() * 3))
                 K = ['⟦E:%s⟧' % v if k == 'ent' else v.lower() if v.lower() == v or is_capitalized(v) else v
                      for k, v in (items[j] for j in sorted(shuffle(list(range(len(items))))[:n_keys]))]

@@ -25,10 +25,10 @@ from collections.abc import Callable, Iterable, Sequence
 from math import exp, log, sqrt, sumprod
 from typing import Any
 
-from tormer.knowledge.base import KB, Obj, Rng, read_bin
+from tormer.knowledge.base import KB, Rng, read_bin
 from tormer.language.text import Tokenizer
 from tormer.paths import OUT
-from tormer.retrieval.vectordb import records
+from tormer.retrieval.vectordb import Record, records
 
 PATH = os.path.join(OUT, 'retriever.json')
 
@@ -41,7 +41,7 @@ def vocab_hash(tok: Tokenizer) -> str:
 class Retriever:
     """A text is the sum of its token embeddings, unit length; a record scores the cosine with the question."""
 
-    def __init__(self, tok: Tokenizer, E: list[list[float]], recs: list[Obj]) -> None:
+    def __init__(self, tok: Tokenizer, E: list[list[float]], recs: list[Record]) -> None:
         self.tok, self.E, self.d, self.recs = tok, E, len(E[0]), recs
         self.keep = [i >= tok.n_special and not tok.vocab[i].startswith('P:') for i in range(len(tok.vocab))]
         self.bags = [self.bag(r.itext or r.text) for r in recs]
@@ -80,7 +80,7 @@ class Retriever:
                        'E': [[round(x, 5) for x in row] for row in self.E]}, f, separators=(',', ':'))
 
     @classmethod
-    def load(cls, tok: Tokenizer, recs: list[Obj], path: str = PATH) -> 'Retriever | None':
+    def load(cls, tok: Tokenizer, recs: list[Record], path: str = PATH) -> 'Retriever | None':
         """None when there is no file or it belongs to another tokenizer or another set of records."""
         if not os.path.exists(path):
             return None
@@ -93,7 +93,7 @@ class Retriever:
 
 
 # ---------- the training data ----------
-def questions(tok: Tokenizer, recs: list[Obj]) -> list[tuple[str, int]]:
+def questions(tok: Tokenizer, recs: list[Record]) -> list[tuple[str, int]]:
     """The generator's questions about records, from out/train.bin: (question, record index)."""
     S, by_text = tok.S, {r.text: i for i, r in enumerate(recs)}
     seqs, _, _ = read_bin(os.path.join(OUT, 'train.bin'))
@@ -107,7 +107,7 @@ def questions(tok: Tokenizer, recs: list[Obj]) -> list[tuple[str, int]]:
     return out
 
 
-def held_out(tok: Tokenizer, recs: list[Obj]) -> list[tuple[str, int]]:
+def held_out(tok: Tokenizer, recs: list[Record]) -> list[tuple[str, int]]:
     """The questions the generator held out (out/test.json), for a first look after training."""
     from tormer.language.realizer import Realizer
     plain, idx = Realizer(KB).plain, {r.id: i for i, r in enumerate(recs)}
@@ -116,7 +116,7 @@ def held_out(tok: Tokenizer, recs: list[Obj]) -> list[tuple[str, int]]:
 
 
 # ---------- training ----------
-def initial(tok: Tokenizer, recs: list[Obj], d: int, rng: Rng, init: str) -> list[list[float]]:
+def initial(tok: Tokenizer, recs: list[Record], d: int, rng: Rng, init: str) -> list[list[float]]:
     """Start: a random direction (or the transformer's embedding) for every token, scaled by how rare the token is
     among the records, so that "the" starts small and "raptor" large. Tokens that no record uses start small."""
     keep = [i >= tok.n_special and not tok.vocab[i].startswith('P:') for i in range(len(tok.vocab))]

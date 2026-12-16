@@ -8,9 +8,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from tormer.knowledge.base import KB, Entity, Obj
+from tormer.knowledge.base import KB, Entity
 
-State = tuple[str, int, int, int]                   # (node, net sign, passed mTORC1?, class)
+StateKey = tuple[str, int, int, int]                # (node, net sign, passed mTORC1?, class)
 
 STRUCT = ('part', 'loc', 'treat', 'cause')
 PEN = {3: 0, 2: 0.15, 1: 2.5}          # a weaker edge makes the route longer
@@ -37,6 +37,51 @@ class Edge:
     mech: str | None
 
 
+@dataclass(slots=True)
+class SearchState:
+    """A step of the route search: where it is, the net sign so far, whether it passed mTORC1, the class of the route
+    (0 feed-forward, 1 through a conditional edge, 2 through a feedback edge), its cost and length, and how it got here."""
+    node: str
+    sign: int
+    core: int
+    cls: int
+    cost: float
+    hops: int
+    prev: 'SearchState | None'
+    via: Edge | None
+
+
+@dataclass(slots=True)
+class Route:
+    """A route between two entities: its edges, net sign, cost, distance from the canonical route (pen), class, and
+    whether it passes a conditional edge or a feedback loop."""
+    edges: list[Edge]
+    sign: int
+    cost: float
+    pen: float
+    cls: int
+    cond: bool
+    fb: bool
+
+
+@dataclass(slots=True)
+class Routes:
+    """The main route and, when the graph holds a comparable one of the opposite sign, that one too."""
+    main: Route
+    opp: Route | None
+
+
+@dataclass(slots=True)
+class Effect:
+    """A consequence of a perturbation: the entity, the direction it goes, and the route that carries it with that
+    route's cost and pen."""
+    id: str
+    sign: int
+    cost: float
+    pen: float
+    route: Route
+
+
 def signed(e: Edge) -> bool:
     return e.kind == 'reg' and e.sign != 0
 
@@ -47,7 +92,7 @@ class Graph:
         self.edges: list[Edge] = []
         self.out: dict[str, list[Edge]] = {i: [] for i in self.nodes}
         self.inn: dict[str, list[Edge]] = {i: [] for i in self.nodes}
-        self.cache: dict[str, dict[str, dict[int, Obj | None]]] = {}
+        self.cache: dict[str, dict[str, dict[int, SearchState | None]]] = {}
         for i, (s, rel, o, op) in enumerate(kb.edges):
             if s not in self.nodes or o not in self.nodes:
                 raise ValueError('unknown entity in relation: %s -> %s' % (s, o))
@@ -83,7 +128,7 @@ class Graph:
                 res.append((e, 1, LIFT_COST))
         return res
 
-    def search(self, src: str) -> dict[str, dict[int, Obj | None]]:
+    def search(self, src: str) -> dict[str, dict[int, SearchState | None]]:
         """Route search from one source. A search state is (node, net sign, passed mTORC1?, class); the class of a route is
              0 feed-forward, 1 feed-forward but through a conditional edge, 2 through one feedback edge.
         An edge marked fb=1 always closes a feedback loop; fb=2 does so only when the route already passed mTORC1.
@@ -91,11 +136,11 @@ class Graph:
         route. Routes never visit a node twice. Returns {node: {+1: state or None, -1: state or None}}."""
         if src in self.cache:
             return self.cache[src]
-        start = Obj(node=src, sign=1, core=int(src == CORE), cls=0, cost=0, hops=0, prev=None, via=None)
-        dist: dict[State, Obj] = {(src, 1, start.core, 0): start}
-        done: set[State] = set()
+        start = SearchState(node=src, sign=1, core=int(src == CORE), cls=0, cost=0, hops=0, prev=None, via=None)
+        dist: dict[StateKey, SearchState] = {(src, 1, start.core, 0): start}
+        done: set[StateKey] = set()
 
-        def on_path(st: Obj | None, node: str) -> bool:
+        def on_path(st: SearchState | None, node: str) -> bool:
             while st:
                 if st.node == node:
                     return True
@@ -103,7 +148,7 @@ class Graph:
             return False
 
         while True:
-            uk: State | None = None
+            uk: StateKey | None = None
             best = float('inf')
             for k, v in dist.items():
                 if k not in done and v.cost < best:
@@ -124,13 +169,13 @@ class Graph:
                 cls = 2 if is_fb else max(u.cls, 1 if e.cond else 0)
                 if cls == 2 and u.hops + 1 > FB_MAX_HOPS:        # feedback routes are kept short
                     continue
-                nv = Obj(node=nxt, sign=u.sign * sign, core=u.core or int(nxt == CORE), cls=cls, cost=u.cost + cost,
-                         hops=u.hops + 1, prev=u, via=e)
+                nv = SearchState(node=nxt, sign=u.sign * sign, core=u.core or int(nxt == CORE), cls=cls, cost=u.cost + cost,
+                                 hops=u.hops + 1, prev=u, via=e)
                 k = (nxt, nv.sign, nv.core, cls)
                 if k not in dist or nv.cost < dist[k].cost - 1e-9:
                     dist[k] = nv
                     done.discard(k)
-        res: dict[str, dict[int, Obj | None]] = {}            # per node and sign: the best state, preferring the lower class and then the lower cost
+        res: dict[str, dict[int, SearchState | None]] = {}    # per node and sign: the best state, preferring the lower class and then the lower cost
         for st in dist.values():
             if st.node == src:
                 continue
@@ -141,35 +186,36 @@ class Graph:
         self.cache[src] = res
         return res
 
-    def routes(self, src: str, dst: str) -> Obj | None:
+    def routes(self, src: str, dst: str) -> Routes | None:
         """The main route from src to dst and, when the graph also holds a comparable route of the opposite sign,
         that one too. "Comparable" means: at most one class worse than the main route and not much longer."""
         if src == dst:
             return None
         slot = self.search(src).get(dst) or {1: None, -1: None}
 
-        def route(st: Obj | None) -> Obj | None:
+        def route(st: SearchState | None) -> Route | None:
             if not st:
                 return None
             edges: list[Edge] = []
             s = st
             while s.prev:
+                assert s.via is not None                         # every state after the first came through an edge
                 edges.insert(0, s.via)
                 s = s.prev
             pen: float = 0                                       # how far the route is from the canonical one
             for e in edges:
                 if e.kind == 'reg':
                     pen += PEN[e.w] + (COND_PEN if e.cond else 0)
-            return Obj(edges=edges, sign=st.sign, cost=st.cost, pen=pen, cls=st.cls, cond=any(e.cond for e in edges),
-                       fb=st.cls == 2)
+            return Route(edges=edges, sign=st.sign, cost=st.cost, pen=pen, cls=st.cls, cond=any(e.cond for e in edges),
+                         fb=st.cls == 2)
 
         direct = sorted(self.out_e(src, lambda e: e.o == dst and signed(e)), key=lambda e: (e.cond, -e.w, e.i))
-        main: Obj | None
+        main: Route | None
         if direct:                                               # a direct signed edge always is the main route
             d = direct[0]
             fb = d.fb == 1 or (d.fb == 2 and src == CORE)
             pen = PEN[d.w] + (COND_PEN if d.cond else 0)
-            main = Obj(edges=[d], sign=d.sign, cost=1 + pen, pen=pen, cls=2 if fb else 1 if d.cond else 0, cond=d.cond, fb=fb)
+            main = Route(edges=[d], sign=d.sign, cost=1 + pen, pen=pen, cls=2 if fb else 1 if d.cond else 0, cond=d.cond, fb=fb)
             opp = route(slot[-d.sign])
         else:
             a, b = slot[1], slot[-1]
@@ -180,21 +226,21 @@ class Graph:
         assert main is not None                                  # a_better picks the route that exists
         if opp and (opp.cls > main.cls + 1 or opp.cost > main.cost + OPP_MARGIN):
             opp = None
-        return Obj(main=main, opp=opp)
+        return Routes(main=main, opp=opp)
 
-    def path(self, src: str, dst: str) -> Obj | None:
+    def path(self, src: str, dst: str) -> Route | None:
         r = self.routes(src, dst)
         return r.main if r else None
 
-    def propagate(self, src: str, direction: int) -> list[Obj]:
+    def propagate(self, src: str, direction: int) -> list[Effect]:
         """Consequences of a perturbation: direction = +1 (more / activation) or -1 (less / inhibition).
         Only unambiguous feed-forward routes count: no conditional edges, no feedback, no comparable opposing route."""
-        res: list[Obj] = []
+        res: list[Effect] = []
         for node in self.search(src):
             r = self.routes(src, node)
             if not r or r.main.cls != 0 or (r.opp and r.opp.cls == 0):
                 continue
-            res.append(Obj(id=node, sign=direction * r.main.sign, cost=r.main.cost, pen=r.main.pen, route=r.main))
+            res.append(Effect(id=node, sign=direction * r.main.sign, cost=r.main.cost, pen=r.main.pen, route=r.main))
         res.sort(key=lambda t: (t.pen, t.cost))                  # canonical routes first, then short ones
         return res
 

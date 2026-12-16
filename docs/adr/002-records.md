@@ -29,6 +29,9 @@ None. mypy cannot check its fields, so a misspelt field name passes every check 
   writes.
 - The fixed records no longer have dict methods. `base.check` now reads fields with `getattr`, and one check script
   that read `entity.get('pl')` now reads `entity.pl`.
+- Part 2 also made the data generator's sentences a dataclass; they were read both with a dot and as a dict
+  (`S['items']`). The fields that the engine adds later, to a search record (`ents`) and to a search hit (`overlap`,
+  `graph`, `final`), are declared with defaults.
 
 ## Alternatives considered
 

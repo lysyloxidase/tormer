@@ -24,7 +24,7 @@ from natural2 import NATURAL2
 from natural4 import NATURAL4
 from natural5 import NATURAL5
 from natural6 import NATURAL6
-from tormer.engine import OUT, Engine, split_sents
+from tormer.engine import OUT, Engine, Mention, split_sents
 from tormer.knowledge.base import Obj
 
 FIELDS = (('intent', ''), ('x', ''), ('y', ''), ('claim', 0), ('dir', 0), ('filter', 0), ('type', ''))
@@ -54,7 +54,8 @@ def one(task):
     tok, S = eng.tok, eng.S
     if kind == 'parse':                                  # a synthetic question -> logical form
         q_ids = tok.encode_marked(it['q'], True)
-        p = eng.parse(q_ids, [Obj(id=tok.ent_id(i)) for i in q_ids if tok.is_ent(i)])
+        # a synthetic question has entity tokens but no text: without the text the parser reads only the ids
+        p = eng.parse(q_ids, [Mention(id=tok.ent_id(i), pos=0, len=0, surface='', fuzzy=False) for i in q_ids if tok.is_ent(i)])
         return {'n': 1, 'exact': same(p.lf, it['lf']), 'intent': p.lf.intent == it['lf']['intent']}
     if kind in ('kag', 'kagCF'):                         # an answer plan -> sentence, checked against the plan
         prompt = tok.encode_marked(it['prompt'])

@@ -5,10 +5,11 @@ Run:  python -m tormer.retrieval.vectordb
 """
 import heapq
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from math import log, sqrt, sumprod
 from typing import TYPE_CHECKING
 
-from tormer.knowledge.base import KB, Entity, Obj, Rng
+from tormer.knowledge.base import KB, Entity, Rng
 from tormer.language.text import Lexicon, Tokenizer, norm
 from tormer.model.model import Model
 
@@ -19,6 +20,35 @@ STOP = set(('a an the and or but of to in on at by for with from as is are was w
             'what which who whom whose when where why how do does did done can could would should will shall may might must have has had '
             'i you we they he she me my your our their them us not no nor so if then than too very just also about into over under '
             'please tell explain describe say know me any some all both each more most such only own same up down out off again').split(' '))
+
+
+@dataclass(slots=True)
+class Record:
+    """A retrieval unit: a passage (kind 'chunk') or the card of an entity ('card'). itext, when given, is what gets
+    indexed instead of text; ents are the entities the text names (filled in by the engine)."""
+    kind: str
+    id: str
+    text: str
+    sec: str
+    refs: list[str]
+    ent: str | None = None
+    itext: str | None = None
+    ents: list[str] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class Hit:
+    """A search result: the record, the fused score (rrf) and the score of each ranking; the engine adds how many of the
+    record's entities the question names (overlap), their closeness in the graph (graph) and the score it ranks by (final)."""
+    i: int
+    rec: Record
+    rrf: float = 0.0
+    vec: float = 0.0
+    bm25: float = 0.0
+    learned: float = 0.0
+    overlap: int = 0
+    graph: float = 0.0
+    final: float = 0.0
 
 
 def fnv(s: str) -> int:
@@ -222,17 +252,17 @@ class BM25:
 class VectorDB:
     def __init__(self, emb: Embedder, M: int = 12, ef_construction: int = 80) -> None:
         self.emb, self.hnsw, self.bm = emb, HNSW(M, ef_construction), BM25(emb)
-        self.recs: list[Obj] = []
+        self.recs: list[Record] = []
         self.learned: 'Retriever | None' = None                              # the trained search of retriever.py (step 16), when there is one
 
-    def add(self, rec: Obj) -> None:
+    def add(self, rec: Record) -> None:
         """rec.text is shown and given to the model; rec.itext (optional) is what gets indexed."""
         t = rec.itext or rec.text
         self.hnsw.add(self.emb.embed(t))
         self.bm.add(t)
         self.recs.append(rec)
 
-    def search(self, query: str, k: int = 5, exact: bool = False, ef: int = 64, vector_only: bool = False) -> list[Obj]:
+    def search(self, query: str, k: int = 5, exact: bool = False, ef: int = 64, vector_only: bool = False) -> list[Hit]:
         """Hybrid search: vectors (HNSW or exhaustive) + BM25 (+ the trained search, when there is one), merged by
         reciprocal rank fusion. With three rankings the sum is scaled by 2/3, so that it stays as large as it was with
         two and the engine's small bonuses keep their weight."""
@@ -242,12 +272,12 @@ class VectorDB:
         if self.learned and not vector_only:
             lists.append(('learned', self.learned.search(query, pool)))
         scale = 2 / len(lists)
-        fused: dict[int, Obj] = {}
+        fused: dict[int, Hit] = {}
         for key, hits in lists:
             for rank, (i, score) in enumerate(hits):
-                o = fused.setdefault(i, Obj(i=i, rec=self.recs[i], rrf=0.0, vec=0.0, bm25=0.0, learned=0.0))
+                o = fused.setdefault(i, Hit(i=i, rec=self.recs[i]))
                 o.rrf += scale / (60 + rank)
-                o[key] = score
+                setattr(o, key, score)
         return sorted(fused.values(), key=lambda o: -o.rrf)[:k]
 
 
@@ -255,11 +285,11 @@ def card_text(e: Entity) -> str:
     return (e.l[0].upper() + e.l[1:] if e.c else e.l) + ': ' + e.d
 
 
-def records(kb: type[KB] = KB) -> list[Obj]:
+def records(kb: type[KB] = KB) -> list[Record]:
     """The retrieval units: the passages and one card per entity."""
-    recs = [Obj(kind='chunk', id=c.id, text=c.t, sec=c.sec, refs=c.refs) for c in kb.chunks]
-    recs += [Obj(kind='card', id='card:' + e.id, ent=e.id, text=card_text(e), itext=card_text(e) + ' ' + e.k[0].upper() + e.k[1:] + '.',
-                 sec='Entity card', refs=[]) for e in kb.entities]
+    recs = [Record(kind='chunk', id=c.id, text=c.t, sec=c.sec, refs=c.refs) for c in kb.chunks]
+    recs += [Record(kind='card', id='card:' + e.id, ent=e.id, text=card_text(e), itext=card_text(e) + ' ' + e.k[0].upper() + e.k[1:] + '.',
+                    sec='Entity card', refs=[]) for e in kb.entities]
     return recs
 
 

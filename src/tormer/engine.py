@@ -13,6 +13,7 @@ import os
 import re
 import time
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from math import exp
 from typing import Any, Literal, overload
 
@@ -25,7 +26,20 @@ from tormer.paths import OUT
 from tormer.reasoning.rules import BY_WHAT, WHY, flat, wording_patterns
 from tormer.reasoning.solver import Solver, is_empty
 from tormer.retrieval.retriever import Retriever
-from tormer.retrieval.vectordb import STOP, Embedder, VectorDB, records, stem
+from tormer.retrieval.vectordb import STOP, Embedder, Hit, VectorDB, records, stem
+
+
+@dataclass(slots=True)
+class Mention:
+    """An entity named in a question: where (pos, len), in which words, and whether it was matched approximately
+    (fuzzy, via the name it was matched to)."""
+    id: str
+    pos: int
+    len: int
+    surface: str
+    fuzzy: bool
+    via: str | None = None
+
 
 # how many entities an intent needs
 NEED = {'EFFECT': 2, 'YESNO': 2, 'SITE': 2, 'PERTURB': 1, 'OUT': 1, 'IN': 1, 'PARTS': 1, 'PARTOF': 1, 'SUBSTR': 1, 'KINASES': 1,
@@ -140,19 +154,19 @@ class Engine:
                 tie = True
         return None if tie else best
 
-    def link(self, q: str) -> list[Obj]:
+    def link(self, q: str) -> list[Mention]:
         """The entities a question mentions: exact names and synonyms, plus approximate matches."""
-        ments = []
+        ments: list[Mention] = []
         for kind, v, pos, n in self.lex.segment(q, True):
             if kind == 'ent':
-                ments.append(Obj(id=v, pos=pos, len=n, surface=q[pos:pos + n], fuzzy=False))
+                ments.append(Mention(id=v, pos=pos, len=n, surface=q[pos:pos + n], fuzzy=False))
             elif kind == 'word':
                 m = self.fuzzy(norm(v))
                 if m:
-                    ments.append(Obj(id=m[0], pos=pos, len=n, surface=v, fuzzy=True, via=m[1]))
+                    ments.append(Mention(id=m[0], pos=pos, len=n, surface=v, fuzzy=True, via=m[1]))
         return ments
 
-    def encode_question(self, q: str, ments: list[Obj]) -> list[int]:
+    def encode_question(self, q: str, ments: list[Mention]) -> list[int]:
         """The question as tokens; approximate matches become entity tokens too."""
         s, at = '', 0
         for m in ments:
@@ -162,7 +176,7 @@ class Engine:
         return self.tok.encode_marked(s + q[at:], True)
 
     # ---------- 2. semantic parsing: the transformer writes the logical form, token by token, inside a grammar ----------
-    def direction_words(self, q: str, ments: list[Obj], x: str) -> dict[int, str]:
+    def direction_words(self, q: str, ments: list[Mention], x: str) -> dict[int, str]:
         """The directions that the grammar's perturbation phrases give to entity x in question q, and the phrases."""
         text = q
         for k, m in sorted(enumerate(ments), key=lambda t: -t[1].pos):
@@ -177,7 +191,7 @@ class Engine:
                     found.setdefault(d, phrase)
         return found
 
-    def parse(self, q_ids: list[int], ments: list[Obj], q: str | None = None) -> Obj:
+    def parse(self, q_ids: list[int], ments: list[Mention], q: str | None = None) -> Obj:
         """At every step only tokens that the grammar allows can be chosen: an intent first, then its arguments. Entity
         arguments must be entities that the question mentions. The probability the unconstrained model gave to each chosen
         token is kept; a low value means the model wanted to say something the grammar forbids, or was unsure."""
@@ -367,7 +381,7 @@ class Engine:
         return i, how
 
     # ---------- 5. retrieval: vector index + BM25, then two graph-aware boosts ----------
-    def retrieve(self, q: str, ments: list[Obj], k: int = 5) -> list[Obj]:
+    def retrieve(self, q: str, ments: list[Mention], k: int = 5) -> list[Hit]:
         seeds = list(dict.fromkeys(m.id for m in ments))
         ppr = self.G.ppr(seeds) if seeds else None
         hits = self.vdb.search(q, 12)
