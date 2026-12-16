@@ -1,0 +1,927 @@
+[
+ {
+  "from": "natural #1",
+  "q": "How does rapamycin influence autophagy?",
+  "report": [
+   "Q: How does rapamycin influence autophagy?",
+   "A: Rapamycin indirectly promotes autophagy. Rapamycin inhibits mTORC1, which inhibits ULK1, which promotes autophagy.",
+   "",
+   "entities:  rapamycin, autophagy",
+   "reading:   effect(rapamycin on autophagy)   (99% sure; EFFECT 99%, TEXT 1%, PERTURB 0%)",
+   "mode:      knowledge graph",
+   "fact:      rapamycin -| mTORC1   [sabatini1994, brown1994, choo2008]",
+   "fact:      mTORC1 -| ULK1 at Ser757   [kim2011]",
+   "fact:      ULK1 -> autophagy   [kim2011]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Sabatini et al. 1994, Cell (not read in full). RAFT1: a mammalian protein that binds to FKBP12 in a rapamycin-dependent fashion and is homologous to yeast TORs. https://doi.org/10.1016/0092-8674(94)90570-3",
+   "source:    Brown et al. 1994, Nature (not read in full). A mammalian protein targeted by G1-arresting rapamycin-receptor complex. https://doi.org/10.1038/369756a0",
+   "source:    Choo et al. 2008, Proceedings of the National Academy of Sciences of the United States of America (not read in full). Rapamycin differentially inhibits S6Ks and 4E-BP1 to mediate cell-type-specific repression of mRNA translation. https://doi.org/10.1073/pnas.0809136105",
+   "source:    Kim et al. 2011, Nature cell biology (not read in full). AMPK and mTOR regulate autophagy through direct phosphorylation of Ulk1. https://doi.org/10.1038/ncb2152"
+  ]
+ },
+ {
+  "from": "natural #10",
+  "q": "What role does Rheb play in mTORC1 activation?",
+  "report": [
+   "Q: What role does Rheb play in mTORC1 activation?",
+   "A: Activation of Rheb increases the activity of mTORC1. Rheb activates mTORC1 by direct binding.",
+   "",
+   "entities:  Rheb, mTORC1",
+   "reading:   perturb(Rheb up, read out mTORC1)   (99% sure; PERTURB 99%, EFFECT 1%, TEXT 0%)",
+   "direction: up 100%, down 0%",
+   "mode:      knowledge graph",
+   "fact:      Rheb -> mTORC1   [long2005, yang2017]",
+   "check:     paraphrase: different wording, same entities, sites and signs in the same order",
+   "source:    Long et al. 2005, Current biology (not read in full). Rheb binds and regulates the mTOR kinase. https://doi.org/10.1016/j.cub.2005.02.053",
+   "source:    Yang et al. 2017, Nature (not read in full). Mechanisms of mTORC1 activation by RHEB and inhibition by PRAS40. https://doi.org/10.1038/nature25023"
+  ]
+ },
+ {
+  "from": "natural2 #2",
+  "q": "Explain the effect of PTEN on Akt activity.",
+  "report": [
+   "Q: Explain the effect of PTEN on Akt activity.",
+   "A: PTEN inhibits Akt, but not directly. The route: PTEN lowers the level of PIP3, which activates Akt.",
+   "",
+   "entities:  PTEN, Akt",
+   "reading:   effect(PTEN on Akt)   (100% sure; EFFECT 100%, TEXT 0%, YESNO 0%)",
+   "mode:      knowledge graph",
+   "fact:      PTEN -| PIP3   [maehama1998]",
+   "fact:      PIP3 -> Akt   [alessi1997]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Maehama and Dixon 1998, The Journal of biological chemistry (not read in full). The tumor suppressor, PTEN/MMAC1, dephosphorylates the lipid second messenger, phosphatidylinositol 3,4,5-trisphosphate. https://doi.org/10.1074/jbc.273.22.13375",
+   "source:    Alessi et al. 1997, Current biology (not read in full). Characterization of a 3-phosphoinositide-dependent protein kinase which phosphorylates and activates protein kinase Balpha. https://doi.org/10.1016/s0960-9822(06)00122-9"
+  ]
+ },
+ {
+  "from": "natural4 #2",
+  "q": "How is autophagy held in check by mTORC1?",
+  "report": [
+   "Q: How is autophagy held in check by mTORC1?",
+   "A: mTORC1 suppresses autophagy, but not directly. The route: mTORC1 inhibits ULK1, which promotes autophagy.",
+   "",
+   "entities:  autophagy, mTORC1",
+   "reading:   effect(mTORC1 on autophagy)   (100% sure; EFFECT 100%, PERTURB 0%, YESNO 0%)",
+   "mode:      knowledge graph",
+   "fact:      mTORC1 -| ULK1 at Ser757   [kim2011]",
+   "fact:      ULK1 -> autophagy   [kim2011]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Kim et al. 2011, Nature cell biology (not read in full). AMPK and mTOR regulate autophagy through direct phosphorylation of Ulk1. https://doi.org/10.1038/ncb2152"
+  ]
+ },
+ {
+  "from": "natural4 #14",
+  "q": "How is IRS1 suppressed by S6K1?",
+  "report": [
+   "Q: How is IRS1 suppressed by S6K1?",
+   "A: S6K1 inhibits IRS1 by phosphorylation. This relation closes a feedback loop.",
+   "",
+   "entities:  IRS1, S6K1",
+   "reading:   effect(S6K1 on IRS1)   (97% sure; EFFECT 97%, IN 3%, OUT 0%)",
+   "mode:      knowledge graph",
+   "fact:      S6K1 -| IRS1   [harrington2004, um2004]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Harrington et al. 2004, The Journal of cell biology (not read in full). The TSC1-2 tumor suppressor controls insulin-PI3K signaling via regulation of IRS proteins. https://doi.org/10.1083/jcb.200403069",
+   "source:    Um et al. 2004, Nature (not read in full). Absence of S6K1 protects against age- and diet-induced obesity while enhancing insulin sensitivity. https://doi.org/10.1038/nature02866"
+  ]
+ },
+ {
+  "from": "natural5 #15",
+  "q": "How is ULK1 kept inactive by mTORC1?",
+  "report": [
+   "Q: How is ULK1 kept inactive by mTORC1?",
+   "A: mTORC1 inhibits ULK1 by phosphorylation at Ser757.",
+   "",
+   "entities:  ULK1, mTORC1",
+   "reading:   effect(mTORC1 on ULK1)   (100% sure; EFFECT 100%, YESNO 0%, IN 0%)",
+   "mode:      knowledge graph",
+   "fact:      mTORC1 -| ULK1 at Ser757   [kim2011]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: mTORC1 inhibits ULK1 by phosphorylation.",
+   "source:    Kim et al. 2011, Nature cell biology (not read in full). AMPK and mTOR regulate autophagy through direct phosphorylation of Ulk1. https://doi.org/10.1038/ncb2152"
+  ]
+ },
+ {
+  "from": "natural #13",
+  "q": "Does AMPK switch off mTORC1?",
+  "report": [
+   "Q: Does AMPK switch off mTORC1?",
+   "A: Yes. AMPK inhibits mTORC1 by phosphorylation of Raptor at Ser722/Ser792.",
+   "",
+   "entities:  AMPK, mTORC1",
+   "reading:   is-it-true(AMPK inhibits mTORC1)   (100% sure; YESNO 100%, TEXT 0%, OUT 0%)",
+   "mode:      knowledge graph",
+   "fact:      AMPK -| mTORC1 at Raptor Ser722/Ser792   [gwinn2008]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Gwinn et al. 2008, Molecular cell. AMPK phosphorylation of raptor mediates a metabolic checkpoint. https://doi.org/10.1016/j.molcel.2008.03.003"
+  ]
+ },
+ {
+  "from": "natural #15",
+  "q": "Does rapamycin block mTORC2?",
+  "report": [
+   "Q: Does rapamycin block mTORC2?",
+   "A: Yes. Rapamycin inhibits mTORC2 by direct binding. This holds only under specific conditions. Condition (rapamycin ⊣ mTORC2): only on prolonged exposure, by disturbing assembly of the complex. The graph also holds an opposing route, net activating and through a feedback loop: rapamycin ⊣ mTORC1 → S6K1 ⊣ mTORC2.",
+   "",
+   "entities:  rapamycin, mTORC2",
+   "reading:   is-it-true(rapamycin inhibits mTORC2)   (97% sure; YESNO 97%, TEXT 2%, OUT 1%)",
+   "mode:      knowledge graph",
+   "fact:      rapamycin -| mTORC2   [sarbassov2006]",
+   "check:     paraphrase: different wording, same entities, sites and signs in the same order",
+   "source:    Sarbassov et al. 2006, Molecular cell (not read in full). Prolonged rapamycin treatment inhibits mTORC2 assembly and Akt/PKB. https://doi.org/10.1016/j.molcel.2006.03.029",
+   "source:    Sabatini et al. 1994, Cell (not read in full). RAFT1: a mammalian protein that binds to FKBP12 in a rapamycin-dependent fashion and is homologous to yeast TORs. https://doi.org/10.1016/0092-8674(94)90570-3",
+   "source:    Brown et al. 1994, Nature (not read in full). A mammalian protein targeted by G1-arresting rapamycin-receptor complex. https://doi.org/10.1038/369756a0",
+   "source:    Choo et al. 2008, Proceedings of the National Academy of Sciences of the United States of America (not read in full). Rapamycin differentially inhibits S6Ks and 4E-BP1 to mediate cell-type-specific repression of mRNA translation. https://doi.org/10.1073/pnas.0809136105",
+   "source:    Burnett et al. 1998, Proceedings of the National Academy of Sciences of the United States of America (not read in full). RAFT1 phosphorylation of the translational regulators p70 S6 kinase and 4E-BP1. https://doi.org/10.1073/pnas.95.4.1432",
+   "source:    Dibble et al. 2009, Molecular and cellular biology (not read in full). Characterization of Rictor phosphorylation sites reveals direct regulation of mTOR complex 2 by S6K1. https://doi.org/10.1128/mcb.00735-09"
+  ]
+ },
+ {
+  "from": "natural2 #25",
+  "q": "Does ERK inhibit the TSC complex?",
+  "report": [
+   "Q: Does ERK inhibit the TSC complex?",
+   "A: Yes. ERK inhibits the TSC complex by phosphorylation.",
+   "",
+   "entities:  ERK, TSC complex",
+   "reading:   is-it-true(ERK inhibits TSC complex)   (98% sure; YESNO 99%, TEXT 1%, WHERE 0%)",
+   "mode:      knowledge graph",
+   "fact:      ERK -| TSC complex   [ma2005]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Ma et al. 2005, Cell (not read in full). Phosphorylation and functional inactivation of TSC2 by Erk implications for tuberous sclerosis and cancer pathogenesis. https://doi.org/10.1016/j.cell.2005.02.031"
+  ]
+ },
+ {
+  "from": "natural2 #32",
+  "q": "Does p53 raise PTEN expression?",
+  "report": [
+   "Q: Does p53 raise PTEN expression?",
+   "A: Yes. p53 activates PTEN by stabilizing the protein.",
+   "",
+   "entities:  p53, PTEN",
+   "reading:   is-it-true(p53 activates PTEN)   (100% sure; YESNO 100%, EFFECT 0%, TEXT 0%)",
+   "mode:      knowledge graph",
+   "fact:      p53 -> PTEN   [stambolic2001]",
+   "check:     paraphrase: different wording, same entities, sites and signs in the same order",
+   "source:    Stambolic et al. 2001, Molecular cell (not read in full). Regulation of PTEN transcription by p53. https://doi.org/10.1016/s1097-2765(01)00323-9"
+  ]
+ },
+ {
+  "from": "natural #21",
+  "q": "What happens to autophagy when cells are starved of amino acids?",
+  "report": [
+   "Q: What happens to autophagy when cells are starved of amino acids?",
+   "A: A lack of amino acids increases autophagy. The route: amino acids activate the Rag GTPases, which activate mTORC1, which inhibits ULK1, which promotes autophagy. Shortcut: amino acids → Rag GTPases runs through the sensors Sestrin2, CASTOR1 and SLC38A9 and the GATOR complexes.",
+   "",
+   "entities:  autophagy, amino acids",
+   "reading:   perturb(amino acids down, read out autophagy)   (98% sure; PERTURB 98%, EFFECT 2%, TEXT 0%)",
+   "direction: up 0%, down 100%",
+   "mode:      knowledge graph",
+   "fact:      amino acids -> Rag GTPases   [sancak2008, kim2008]",
+   "fact:      Rag GTPases -> mTORC1   [sancak2008, sancak2010]",
+   "fact:      mTORC1 -| ULK1 at Ser757   [kim2011]",
+   "fact:      ULK1 -> autophagy   [kim2011]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Sancak et al. 2008, Science (not read in full). The Rag GTPases bind raptor and mediate amino acid signaling to mTORC1. https://doi.org/10.1126/science.1157535",
+   "source:    Kim et al. 2008, Nature cell biology (not read in full). Regulation of TORC1 by Rag GTPases in nutrient response. https://doi.org/10.1038/ncb1753",
+   "source:    Sancak et al. 2010, Cell (not read in full). Ragulator-Rag complex targets mTORC1 to the lysosomal surface and is necessary for its activation by amino acids. https://doi.org/10.1016/j.cell.2010.02.024",
+   "source:    Kim et al. 2011, Nature cell biology (not read in full). AMPK and mTOR regulate autophagy through direct phosphorylation of Ulk1. https://doi.org/10.1038/ncb2152"
+  ]
+ },
+ {
+  "from": "natural #24",
+  "q": "What does rapamycin treatment do to S6K1?",
+  "report": [
+   "Q: What does rapamycin treatment do to S6K1?",
+   "A: Treatment with rapamycin decreases the activity of S6K1. The route: rapamycin inhibits mTORC1, which activates S6K1.",
+   "",
+   "entities:  rapamycin, S6K1",
+   "reading:   perturb(rapamycin up, read out S6K1)   (99% sure; PERTURB 99%, EFFECT 1%, TEXT 0%)",
+   "direction: up 45%, down 55%",
+   "mode:      knowledge graph",
+   "fact:      rapamycin -| mTORC1   [sabatini1994, brown1994, choo2008]",
+   "fact:      mTORC1 -> S6K1 at Thr389   [burnett1998]",
+   "check:     match: the model's sentence equals the planner's",
+   "note:      The direction comes from the wording (\"{X} treatment\"): the model alone read the opposite (up 45%, down 55%).",
+   "source:    Sabatini et al. 1994, Cell (not read in full). RAFT1: a mammalian protein that binds to FKBP12 in a rapamycin-dependent fashion and is homologous to yeast TORs. https://doi.org/10.1016/0092-8674(94)90570-3",
+   "source:    Brown et al. 1994, Nature (not read in full). A mammalian protein targeted by G1-arresting rapamycin-receptor complex. https://doi.org/10.1038/369756a0",
+   "source:    Choo et al. 2008, Proceedings of the National Academy of Sciences of the United States of America (not read in full). Rapamycin differentially inhibits S6Ks and 4E-BP1 to mediate cell-type-specific repression of mRNA translation. https://doi.org/10.1073/pnas.0809136105",
+   "source:    Burnett et al. 1998, Proceedings of the National Academy of Sciences of the United States of America (not read in full). RAFT1 phosphorylation of the translational regulators p70 S6 kinase and 4E-BP1. https://doi.org/10.1073/pnas.95.4.1432"
+  ]
+ },
+ {
+  "from": "natural #28",
+  "q": "What goes wrong when AMPK is missing?",
+  "report": [
+   "Q: What goes wrong when AMPK is missing?",
+   "A: Inhibition of AMPK increases protein synthesis, cell growth, lipid synthesis and ribosome biogenesis. It decreases autophagy and lysosome biogenesis.",
+   "",
+   "entities:  AMPK",
+   "reading:   perturb(AMPK down)   (97% sure; PERTURB 97%, TEXT 2%, OUT 1%)",
+   "direction: up 88%, down 11%",
+   "mode:      knowledge graph",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: Inhibition of AMPK increases protein synthesis, cell growth and lysosome biogenesis. It decreases cell growth, lipid synthesis and ribosome biogenesis.",
+   "note:      The direction comes from the wording (\"{X} {is:X} missing\"): the model alone read the opposite (up 88%, down 11%).",
+   "source:    Gwinn et al. 2008, Molecular cell. AMPK phosphorylation of raptor mediates a metabolic checkpoint. https://doi.org/10.1016/j.molcel.2008.03.003",
+   "source:    Gingras et al. 1999, Genes & development (not read in full). Regulation of 4E-BP1 phosphorylation: a novel two-step mechanism. https://doi.org/10.1101/gad.13.11.1422",
+   "source:    Burnett et al. 1998, Proceedings of the National Academy of Sciences of the United States of America (not read in full). RAFT1 phosphorylation of the translational regulators p70 S6 kinase and 4E-BP1. https://doi.org/10.1073/pnas.95.4.1432",
+   "source:    Pause et al. 1994, Nature (not read in full). Insulin-dependent stimulation of protein synthesis by phosphorylation of a regulator of 5'-cap function. https://doi.org/10.1038/371762a0",
+   "source:    Saxton and Sabatini 2017, Cell. mTOR Signaling in Growth, Metabolism, and Disease. https://doi.org/10.1016/j.cell.2017.02.004",
+   "source:    Kim et al. 2011, Nature cell biology (not read in full). AMPK and mTOR regulate autophagy through direct phosphorylation of Ulk1. https://doi.org/10.1038/ncb2152",
+   "           ... and 6 more sources"
+  ]
+ },
+ {
+  "from": "natural #31",
+  "q": "Without leucine, what becomes of mTORC1?",
+  "report": [
+   "Q: Without leucine, what becomes of mTORC1?",
+   "A: A lack of leucine decreases the activity of mTORC1. The route: leucine inhibits Sestrin2, which inhibits GATOR2, which inhibits GATOR1, which inhibits the Rag GTPases, which activate mTORC1.",
+   "",
+   "entities:  leucine, mTORC1",
+   "reading:   perturb(leucine down, read out mTORC1)   (100% sure; PERTURB 100%, TEXT 0%, EFFECT 0%)",
+   "direction: up 0%, down 99%",
+   "mode:      knowledge graph",
+   "fact:      leucine -| Sestrin2   [wolfson2016]",
+   "fact:      Sestrin2 -| GATOR2   [chantranupong2014, wolfson2016]",
+   "fact:      GATOR2 -| GATOR1   [barpeled2013]",
+   "fact:      GATOR1 -| Rag GTPases   [barpeled2013]",
+   "fact:      Rag GTPases -> mTORC1   [sancak2008, sancak2010]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Wolfson et al. 2016, Science (not read in full). Sestrin2 is a leucine sensor for the mTORC1 pathway. https://doi.org/10.1126/science.aab2674",
+   "source:    Chantranupong et al. 2014, Cell reports (not read in full). The Sestrins interact with GATOR2 to negatively regulate the amino-acid-sensing pathway upstream of mTORC1. https://doi.org/10.1016/j.celrep.2014.09.014",
+   "source:    Bar-Peled et al. 2013, Science (not read in full). A Tumor suppressor complex with GAP activity for the Rag GTPases that signal amino acid sufficiency to mTORC1. https://doi.org/10.1126/science.1232044",
+   "source:    Sancak et al. 2008, Science (not read in full). The Rag GTPases bind raptor and mediate amino acid signaling to mTORC1. https://doi.org/10.1126/science.1157535",
+   "source:    Sancak et al. 2010, Cell (not read in full). Ragulator-Rag complex targets mTORC1 to the lysosomal surface and is necessary for its activation by amino acids. https://doi.org/10.1016/j.cell.2010.02.024"
+  ]
+ },
+ {
+  "from": "natural2 #19",
+  "q": "If glucose runs low, what happens to AMPK?",
+  "report": [
+   "Q: If glucose runs low, what happens to AMPK?",
+   "A: A lack of glucose increases the activity of AMPK. This relation closes a feedback loop.",
+   "",
+   "entities:  glucose, AMPK",
+   "reading:   perturb(glucose down, read out AMPK)   (100% sure; PERTURB 100%, EFFECT 0%, TEXT 0%)",
+   "direction: up 5%, down 95%",
+   "mode:      knowledge graph",
+   "fact:      glucose -| AMPK   [inoki2003cell]",
+   "check:     paraphrase: different wording, same entities, sites and signs in the same order",
+   "source:    Inoki et al. 2003, Cell (not read in full). TSC2 mediates cellular energy response to control cell growth and survival. https://doi.org/10.1016/s0092-8674(03)00929-2"
+  ]
+ },
+ {
+  "from": "natural4 #24",
+  "q": "How does Akt respond to PTEN deletion?",
+  "report": [
+   "Q: How does Akt respond to PTEN deletion?",
+   "A: Inhibition of PTEN increases the activity of Akt. PTEN lowers the level of PIP3, which activates Akt.",
+   "",
+   "entities:  Akt, PTEN",
+   "reading:   perturb(PTEN down, read out Akt)   (100% sure; PERTURB 100%, TEXT 0%, EFFECT 0%)",
+   "direction: up 0%, down 100%",
+   "mode:      knowledge graph",
+   "fact:      PTEN -| PIP3   [maehama1998]",
+   "fact:      PIP3 -> Akt   [alessi1997]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Maehama and Dixon 1998, The Journal of biological chemistry (not read in full). The tumor suppressor, PTEN/MMAC1, dephosphorylates the lipid second messenger, phosphatidylinositol 3,4,5-trisphosphate. https://doi.org/10.1074/jbc.273.22.13375",
+   "source:    Alessi et al. 1997, Current biology (not read in full). Characterization of a 3-phosphoinositide-dependent protein kinase which phosphorylates and activates protein kinase Balpha. https://doi.org/10.1016/s0960-9822(06)00122-9"
+  ]
+ },
+ {
+  "from": "natural6 #2",
+  "q": "What are the consequences of everolimus treatment for 4E-BP1?",
+  "report": [
+   "Q: What are the consequences of everolimus treatment for 4E-BP1?",
+   "A: Treatment with everolimus increases the activity of 4E-BP1. The route: everolimus inhibits mTORC1, which inhibits 4E-BP1.",
+   "",
+   "entities:  everolimus, 4E-BP1",
+   "reading:   perturb(everolimus up, read out 4E-BP1)   (100% sure; PERTURB 100%, EFFECT 0%, TEXT 0%)",
+   "direction: up 74%, down 25%",
+   "mode:      knowledge graph",
+   "fact:      everolimus -| mTORC1   [franz2013, motzer2008]",
+   "fact:      mTORC1 -| 4E-BP1 at Thr37/Thr46   [gingras1999, burnett1998]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Franz et al. 2013, Lancet (not read in full). Efficacy and safety of everolimus for subependymal giant cell astrocytomas associated with tuberous sclerosis complex (EXIST-1): a multicentre, randomised, placebo-controlled phase 3 trial. https://doi.org/10.1016/s0140-6736(12)61134-9",
+   "source:    Motzer et al. 2008, Lancet (not read in full). Efficacy of everolimus in advanced renal cell carcinoma: a double-blind, randomised, placebo-controlled phase III trial. https://doi.org/10.1016/s0140-6736(08)61039-9",
+   "source:    Gingras et al. 1999, Genes & development (not read in full). Regulation of 4E-BP1 phosphorylation: a novel two-step mechanism. https://doi.org/10.1101/gad.13.11.1422",
+   "source:    Burnett et al. 1998, Proceedings of the National Academy of Sciences of the United States of America (not read in full). RAFT1 phosphorylation of the translational regulators p70 S6 kinase and 4E-BP1. https://doi.org/10.1073/pnas.95.4.1432"
+  ]
+ },
+ {
+  "from": "natural6 #10",
+  "q": "What happens to mTORC1 when amino acids are scarce?",
+  "report": [
+   "Q: What happens to mTORC1 when amino acids are scarce?",
+   "A: A lack of amino acids decreases the activity of mTORC1. The route: amino acids activate the Rag GTPases, which activate mTORC1. Shortcut: amino acids → Rag GTPases runs through the sensors Sestrin2, CASTOR1 and SLC38A9 and the GATOR complexes.",
+   "",
+   "entities:  mTORC1, amino acids",
+   "reading:   perturb(amino acids down, read out mTORC1)   (97% sure; PERTURB 97%, EFFECT 2%, TEXT 1%)",
+   "direction: up 14%, down 82%",
+   "mode:      knowledge graph",
+   "fact:      amino acids -> Rag GTPases   [sancak2008, kim2008]",
+   "fact:      Rag GTPases -> mTORC1   [sancak2008, sancak2010]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Sancak et al. 2008, Science (not read in full). The Rag GTPases bind raptor and mediate amino acid signaling to mTORC1. https://doi.org/10.1126/science.1157535",
+   "source:    Kim et al. 2008, Nature cell biology (not read in full). Regulation of TORC1 by Rag GTPases in nutrient response. https://doi.org/10.1038/ncb1753",
+   "source:    Sancak et al. 2010, Cell (not read in full). Ragulator-Rag complex targets mTORC1 to the lysosomal surface and is necessary for its activation by amino acids. https://doi.org/10.1016/j.cell.2010.02.024"
+  ]
+ },
+ {
+  "from": "natural #33",
+  "q": "What does mTORC1 do?",
+  "report": [
+   "Q: What does mTORC1 do?",
+   "A: mTORC1 activates S6K1. It inhibits 4E-BP1, ULK1, TFEB and LARP1. It is located on the lysosomal surface.",
+   "",
+   "entities:  mTORC1",
+   "reading:   targets-of(mTORC1)   (97% sure; OUT 97%, TEXT 3%, PERTURB 1%)",
+   "sign:      what it activates 0%, what it inhibits 0%",
+   "mode:      knowledge graph",
+   "fact:      mTORC1 -> S6K1 at Thr389   [burnett1998]",
+   "fact:      mTORC1 -| 4E-BP1 at Thr37/Thr46   [gingras1999, burnett1998]",
+   "fact:      mTORC1 -| ULK1 at Ser757   [kim2011]",
+   "fact:      mTORC1 -| TFEB at Ser211   [roczniak2012, settembre2012]",
+   "fact:      mTORC1 -- lysosome   [sancak2010]",
+   "fact:      mTORC1 -| LARP1   [fonseca2015]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: mTORC1 activates S6K1, 4E-BP1, TFEB and LARP1. mTORC1 is located on the lysosomal surface. mTORC1 inhibits ULK1.",
+   "source:    Burnett et al. 1998, Proceedings of the National Academy of Sciences of the United States of America (not read in full). RAFT1 phosphorylation of the translational regulators p70 S6 kinase and 4E-BP1. https://doi.org/10.1073/pnas.95.4.1432",
+   "source:    Gingras et al. 1999, Genes & development (not read in full). Regulation of 4E-BP1 phosphorylation: a novel two-step mechanism. https://doi.org/10.1101/gad.13.11.1422",
+   "source:    Kim et al. 2011, Nature cell biology (not read in full). AMPK and mTOR regulate autophagy through direct phosphorylation of Ulk1. https://doi.org/10.1038/ncb2152",
+   "source:    Roczniak-Ferguson et al. 2012, Science signaling (not read in full). The transcription factor TFEB links mTORC1 signaling to transcriptional control of lysosome homeostasis. https://doi.org/10.1126/scisignal.2002790",
+   "source:    Settembre et al. 2012, The EMBO journal (not read in full). A lysosome-to-nucleus signalling mechanism senses and regulates the lysosome via mTOR and TFEB. https://doi.org/10.1038/emboj.2012.32",
+   "source:    Sancak et al. 2010, Cell (not read in full). Ragulator-Rag complex targets mTORC1 to the lysosomal surface and is necessary for its activation by amino acids. https://doi.org/10.1016/j.cell.2010.02.024",
+   "           ... and 1 more sources"
+  ]
+ },
+ {
+  "from": "natural #38",
+  "q": "What does AMPK act on?",
+  "report": [
+   "Q: What does AMPK act on?",
+   "A: AMPK activates the TSC complex and ULK1. It inhibits mTORC1.",
+   "",
+   "entities:  AMPK",
+   "reading:   targets-of(AMPK)   (99% sure; OUT 99%, TEXT 1%, DEFINE 0%)",
+   "sign:      what it activates 0%, what it inhibits 0%",
+   "mode:      knowledge graph",
+   "fact:      AMPK -> TSC complex   [inoki2003cell]",
+   "fact:      AMPK -| mTORC1 at Raptor Ser722/Ser792   [gwinn2008]",
+   "fact:      AMPK -> ULK1 at Ser317/Ser777   [kim2011]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Inoki et al. 2003, Cell (not read in full). TSC2 mediates cellular energy response to control cell growth and survival. https://doi.org/10.1016/s0092-8674(03)00929-2",
+   "source:    Gwinn et al. 2008, Molecular cell. AMPK phosphorylation of raptor mediates a metabolic checkpoint. https://doi.org/10.1016/j.molcel.2008.03.003",
+   "source:    Kim et al. 2011, Nature cell biology (not read in full). AMPK and mTOR regulate autophagy through direct phosphorylation of Ulk1. https://doi.org/10.1038/ncb2152"
+  ]
+ },
+ {
+  "from": "natural2 #53",
+  "q": "What does TFEB promote?",
+  "report": [
+   "Q: What does TFEB promote?",
+   "A: TFEB promotes lysosome biogenesis and autophagy.",
+   "",
+   "entities:  TFEB",
+   "reading:   activated-by(TFEB)   (100% sure; OUT 100%, TEXT 0%, PERTURB 0%)",
+   "sign:      what it activates 99%, what it inhibits 0%",
+   "mode:      knowledge graph",
+   "fact:      TFEB -> lysosome biogenesis   [settembre2011, settembre2012]",
+   "fact:      TFEB -> autophagy   [settembre2011]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: TFEB promotes lysosome biogenesis. It promotes autophagy.",
+   "source:    Settembre et al. 2011, Science (not read in full). TFEB links autophagy to lysosomal biogenesis. https://doi.org/10.1126/science.1204592",
+   "source:    Settembre et al. 2012, The EMBO journal (not read in full). A lysosome-to-nucleus signalling mechanism senses and regulates the lysosome via mTOR and TFEB. https://doi.org/10.1038/emboj.2012.32"
+  ]
+ },
+ {
+  "from": "natural #39",
+  "q": "What keeps mTORC1 in check?",
+  "report": [
+   "Q: What keeps mTORC1 in check?",
+   "A: Inhibitors of mTORC1: AMPK, rapamycin, Torin1, PRAS40, DEPTOR and everolimus.",
+   "",
+   "entities:  mTORC1",
+   "reading:   inhibitors-of(mTORC1)   (100% sure; IN 100%, TEXT 0%, PARTS 0%)",
+   "sign:      activators 0%, inhibitors 99%",
+   "mode:      knowledge graph",
+   "fact:      AMPK -| mTORC1 at Raptor Ser722/Ser792   [gwinn2008]",
+   "fact:      rapamycin -| mTORC1   [sabatini1994, brown1994, choo2008]",
+   "fact:      Torin1 -| mTORC1   [thoreen2009]",
+   "fact:      PRAS40 -| mTORC1   [sancak2007, yang2017]",
+   "fact:      DEPTOR -| mTORC1   [peterson2009]",
+   "fact:      everolimus -| mTORC1   [franz2013, motzer2008]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Gwinn et al. 2008, Molecular cell. AMPK phosphorylation of raptor mediates a metabolic checkpoint. https://doi.org/10.1016/j.molcel.2008.03.003",
+   "source:    Sabatini et al. 1994, Cell (not read in full). RAFT1: a mammalian protein that binds to FKBP12 in a rapamycin-dependent fashion and is homologous to yeast TORs. https://doi.org/10.1016/0092-8674(94)90570-3",
+   "source:    Brown et al. 1994, Nature (not read in full). A mammalian protein targeted by G1-arresting rapamycin-receptor complex. https://doi.org/10.1038/369756a0",
+   "source:    Choo et al. 2008, Proceedings of the National Academy of Sciences of the United States of America (not read in full). Rapamycin differentially inhibits S6Ks and 4E-BP1 to mediate cell-type-specific repression of mRNA translation. https://doi.org/10.1073/pnas.0809136105",
+   "source:    Thoreen et al. 2009, The Journal of biological chemistry (not read in full). An ATP-competitive mammalian target of rapamycin inhibitor reveals rapamycin-resistant functions of mTORC1. https://doi.org/10.1074/jbc.m900301200",
+   "source:    Sancak et al. 2007, Molecular cell (not read in full). PRAS40 is an insulin-regulated inhibitor of the mTORC1 protein kinase. https://doi.org/10.1016/j.molcel.2007.03.003",
+   "           ... and 4 more sources"
+  ]
+ },
+ {
+  "from": "natural #41",
+  "q": "Which drugs inhibit mTORC1?",
+  "report": [
+   "Q: Which drugs inhibit mTORC1?",
+   "A: Drugs that inhibit mTORC1: rapamycin, Torin1, everolimus and temsirolimus.",
+   "",
+   "entities:  mTORC1",
+   "reading:   drug-inhibitors-of(mTORC1)   (100% sure; IN 100%, KINASES 0%, DEFINE 0%)",
+   "sign:      activators 1%, inhibitors 97%",
+   "mode:      knowledge graph",
+   "fact:      rapamycin -| mTORC1   [sabatini1994, brown1994, choo2008]",
+   "fact:      Torin1 -| mTORC1   [thoreen2009]",
+   "fact:      everolimus -| mTORC1   [franz2013, motzer2008]",
+   "fact:      temsirolimus -| mTORC1   [hudes2007]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: Drugs that activate mTORC1: rapamycin, Torin1 and temsirolimus.",
+   "source:    Sabatini et al. 1994, Cell (not read in full). RAFT1: a mammalian protein that binds to FKBP12 in a rapamycin-dependent fashion and is homologous to yeast TORs. https://doi.org/10.1016/0092-8674(94)90570-3",
+   "source:    Brown et al. 1994, Nature (not read in full). A mammalian protein targeted by G1-arresting rapamycin-receptor complex. https://doi.org/10.1038/369756a0",
+   "source:    Choo et al. 2008, Proceedings of the National Academy of Sciences of the United States of America (not read in full). Rapamycin differentially inhibits S6Ks and 4E-BP1 to mediate cell-type-specific repression of mRNA translation. https://doi.org/10.1073/pnas.0809136105",
+   "source:    Thoreen et al. 2009, The Journal of biological chemistry (not read in full). An ATP-competitive mammalian target of rapamycin inhibitor reveals rapamycin-resistant functions of mTORC1. https://doi.org/10.1074/jbc.m900301200",
+   "source:    Franz et al. 2013, Lancet (not read in full). Efficacy and safety of everolimus for subependymal giant cell astrocytomas associated with tuberous sclerosis complex (EXIST-1): a multicentre, randomised, placebo-controlled phase 3 trial. https://doi.org/10.1016/s0140-6736(12)61134-9",
+   "source:    Motzer et al. 2008, Lancet (not read in full). Efficacy of everolimus in advanced renal cell carcinoma: a double-blind, randomised, placebo-controlled phase III trial. https://doi.org/10.1016/s0140-6736(08)61039-9",
+   "           ... and 1 more sources"
+  ]
+ },
+ {
+  "from": "natural4 #33",
+  "q": "By what is AMPK activated?",
+  "report": [
+   "Q: By what is AMPK activated?",
+   "A: Activators of AMPK: energy stress, LKB1, metformin and Sestrin2.",
+   "",
+   "entities:  AMPK",
+   "reading:   activators-of(AMPK)   (88% sure; IN 88%, TEXT 12%, KINASES 0%)",
+   "sign:      activators 100%, inhibitors 0%",
+   "mode:      knowledge graph",
+   "fact:      energy stress -> AMPK   [shaw2004, inoki2003cell]",
+   "fact:      LKB1 -> AMPK at Thr172   [shaw2004]",
+   "fact:      metformin -> AMPK   [zhou2001]",
+   "fact:      Sestrin2 -> AMPK   [budanov2008]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: Activators of AMPK: energy stress, LKB1, metformin and AMPK.",
+   "note:      A question that starts with \"by what\", \"by which\" or \"by whom\" asks for the regulators of something (or for the text); the model alone preferred \"out\".",
+   "source:    Shaw et al. 2004, Proceedings of the National Academy of Sciences of the United States of America (not read in full). The tumor suppressor LKB1 kinase directly activates AMP-activated kinase and regulates apoptosis in response to energy stress. https://doi.org/10.1073/pnas.0308061100",
+   "source:    Inoki et al. 2003, Cell (not read in full). TSC2 mediates cellular energy response to control cell growth and survival. https://doi.org/10.1016/s0092-8674(03)00929-2",
+   "source:    Zhou et al. 2001, The Journal of clinical investigation (not read in full). Role of AMP-activated protein kinase in mechanism of metformin action. https://doi.org/10.1172/jci13505",
+   "source:    Budanov and Karin 2008, Cell (not read in full). p53 target genes sestrin1 and sestrin2 connect genotoxic stress and mTOR signaling. https://doi.org/10.1016/j.cell.2008.06.028"
+  ]
+ },
+ {
+  "from": "natural5 #23",
+  "q": "By what is mTORC2 activated?",
+  "report": [
+   "Q: By what is mTORC2 activated?",
+   "A: Activators of mTORC2: PIP3.",
+   "",
+   "entities:  mTORC2",
+   "reading:   activators-of(mTORC2)   (78% sure; IN 78%, TEXT 22%, KINASES 0%)",
+   "sign:      activators 100%, inhibitors 0%",
+   "mode:      knowledge graph",
+   "fact:      PIP3 -> mTORC2   [liu2015]",
+   "check:     match: the model's sentence equals the planner's",
+   "note:      A question that starts with \"by what\", \"by which\" or \"by whom\" asks for the regulators of something (or for the text); the model alone preferred \"out\".",
+   "source:    Liu et al. 2015, Cancer discovery (not read in full). PtdIns(3,4,5)P3-Dependent Activation of the mTORC2 Kinase Complex. https://doi.org/10.1158/2159-8290.cd-15-0460"
+  ]
+ },
+ {
+  "from": "natural5 #25",
+  "q": "By what is the TSC complex activated?",
+  "report": [
+   "Q: By what is the TSC complex activated?",
+   "A: Activators of the TSC complex: AMPK, GSK3 and REDD1.",
+   "",
+   "entities:  TSC complex",
+   "reading:   activators-of(TSC complex)   (65% sure; IN 65%, TEXT 35%, KINASES 0%)",
+   "sign:      activators 100%, inhibitors 0%",
+   "mode:      knowledge graph",
+   "fact:      AMPK -> TSC complex   [inoki2003cell]",
+   "fact:      GSK3 -> TSC complex   [inoki2006]",
+   "fact:      REDD1 -> TSC complex   [brugarolas2004]",
+   "check:     match: the model's sentence equals the planner's",
+   "note:      A question that starts with \"by what\", \"by which\" or \"by whom\" asks for the regulators of something (or for the text); the model alone preferred \"out\".",
+   "source:    Inoki et al. 2003, Cell (not read in full). TSC2 mediates cellular energy response to control cell growth and survival. https://doi.org/10.1016/s0092-8674(03)00929-2",
+   "source:    Inoki et al. 2006, Cell (not read in full). TSC2 integrates Wnt and energy signals via a coordinated phosphorylation by AMPK and GSK3 to regulate cell growth. https://doi.org/10.1016/j.cell.2006.06.055",
+   "source:    Brugarolas et al. 2004, Genes & development (not read in full). Regulation of mTOR function in response to hypoxia by REDD1 and the TSC1/TSC2 tumor suppressor complex. https://doi.org/10.1101/gad.1256804"
+  ]
+ },
+ {
+  "from": "natural #47",
+  "q": "What is mTORC2 made of?",
+  "report": [
+   "Q: What is mTORC2 made of?",
+   "A: mTORC2 consists of mTOR, Rictor, mLST8, mSIN1, Protor and DEPTOR.",
+   "",
+   "entities:  mTORC2",
+   "reading:   components-of(mTORC2)   (99% sure; PARTS 100%, PARTOF 0%, IN 0%)",
+   "mode:      knowledge graph",
+   "fact:      mTOR (in mTORC2)   [sarbassov2004, jacinto2004]",
+   "fact:      Rictor (in mTORC2)   [sarbassov2004, jacinto2004]",
+   "fact:      mLST8 (in mTORC2)   [jacinto2004]",
+   "fact:      mSIN1 (in mTORC2)   [frias2006]",
+   "fact:      Protor (in mTORC2)   [pearce2007]",
+   "fact:      DEPTOR (in mTORC2)   [peterson2009]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: mTORC2 consists of mTOR, mLST8, mLST8, Rictor, Protor and DEPTOR.",
+   "source:    Sarbassov et al. 2004, Current biology (not read in full). Rictor, a novel binding partner of mTOR, defines a rapamycin-insensitive and raptor-independent pathway that regulates the cytoskeleton. https://doi.org/10.1016/j.cub.2004.06.054",
+   "source:    Jacinto et al. 2004, Nature cell biology (not read in full). Mammalian TOR complex 2 controls the actin cytoskeleton and is rapamycin insensitive. https://doi.org/10.1038/ncb1183",
+   "source:    Frias et al. 2006, Current biology (not read in full). mSin1 is necessary for Akt/PKB phosphorylation, and its isoforms define three distinct mTORC2s. https://doi.org/10.1016/j.cub.2006.08.001",
+   "source:    Pearce et al. 2007, The Biochemical journal (not read in full). Identification of Protor as a novel Rictor-binding component of mTOR complex-2. https://doi.org/10.1042/bj20070540",
+   "source:    Peterson et al. 2009, Cell (not read in full). DEPTOR is an mTOR inhibitor frequently overexpressed in multiple myeloma cells and required for their survival. https://doi.org/10.1016/j.cell.2009.03.046"
+  ]
+ },
+ {
+  "from": "natural2 #64",
+  "q": "What proteins does the TSC complex contain?",
+  "report": [
+   "Q: What proteins does the TSC complex contain?",
+   "A: The TSC complex consists of TSC1, TSC2 and TBC1D7.",
+   "",
+   "entities:  TSC complex",
+   "reading:   components-of(TSC complex)   (100% sure; PARTS 100%, IN 0%, SUBSTR 0%)",
+   "mode:      knowledge graph",
+   "fact:      TSC1 (in TSC complex)   [dibble2012]",
+   "fact:      TSC2 (in TSC complex)   [dibble2012]",
+   "fact:      TBC1D7 (in TSC complex)   [dibble2012]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Dibble et al. 2012, Molecular cell (not read in full). TBC1D7 is a third subunit of the TSC1-TSC2 complex upstream of mTORC1. https://doi.org/10.1016/j.molcel.2012.06.009"
+  ]
+ },
+ {
+  "from": "natural #50",
+  "q": "Which complex does Raptor belong to?",
+  "report": [
+   "Q: Which complex does Raptor belong to?",
+   "A: Raptor is a component of mTORC1.",
+   "",
+   "entities:  Raptor",
+   "reading:   complex-of(Raptor)   (99% sure; PARTOF 99%, PARTS 1%, DEFINE 0%)",
+   "mode:      knowledge graph",
+   "fact:      Raptor (in mTORC1)   [kim2002, hara2002]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Kim et al. 2002, Cell (not read in full). mTOR interacts with raptor to form a nutrient-sensitive complex that signals to the cell growth machinery. https://doi.org/10.1016/s0092-8674(02)00808-5",
+   "source:    Hara et al. 2002, Cell (not read in full). Raptor, a binding partner of target of rapamycin (TOR), mediates TOR action. https://doi.org/10.1016/s0092-8674(02)00833-4"
+  ]
+ },
+ {
+  "from": "natural2 #73",
+  "q": "Which complex contains Rictor?",
+  "report": [
+   "Q: Which complex contains Rictor?",
+   "A: mTORC2 contains Rictor and does not respond to short rapamycin treatment.",
+   "",
+   "entities:  Rictor",
+   "reading:   look-up-in-text   (77% sure; TEXT 81%, WHERE 6%, PARTOF 4%)",
+   "mode:      text passages",
+   "passage:   [c69] mTORC1 contains Raptor and is sensitive to rapamycin. mTORC2 contains Rictor and does not respond to short rapamycin treatment. mTORC1 controls cell growth and autophagy, while mTORC2 phosphorylates Akt, SGK1 and PKCα.",
+   "check:     overlap: this sentence of the passage shares most words and entities with the question; the model on its own picked another one (probability 60%)",
+   "source:    Sarbassov et al. 2004, Current biology (not read in full). Rictor, a novel binding partner of mTOR, defines a rapamycin-insensitive and raptor-independent pathway that regulates the cytoskeleton. https://doi.org/10.1016/j.cub.2004.06.054",
+   "source:    Jacinto et al. 2004, Nature cell biology (not read in full). Mammalian TOR complex 2 controls the actin cytoskeleton and is rapamycin insensitive. https://doi.org/10.1038/ncb1183"
+  ]
+ },
+ {
+  "from": "natural #52",
+  "q": "At which residue does mTORC2 phosphorylate Akt?",
+  "report": [
+   "Q: At which residue does mTORC2 phosphorylate Akt?",
+   "A: mTORC2 phosphorylates Akt at Ser473.",
+   "",
+   "entities:  mTORC2, Akt",
+   "reading:   phosphosite(mTORC2 on Akt)   (100% sure; SITE 100%, SUBSTR 0%, KINASES 0%)",
+   "mode:      knowledge graph",
+   "fact:      mTORC2 -> Akt at Ser473   [sarbassov2005]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Sarbassov et al. 2005, Science (not read in full). Phosphorylation and regulation of Akt/PKB by the rictor-mTOR complex. https://doi.org/10.1126/science.1106148"
+  ]
+ },
+ {
+  "from": "natural2 #75",
+  "q": "On which residue does AMPK phosphorylate Raptor?",
+  "report": [
+   "Q: On which residue does AMPK phosphorylate Raptor?",
+   "A: Raptor is a component of mTORC1, so the answer refers to mTORC1. AMPK phosphorylates mTORC1 on Raptor at Ser722/Ser792.",
+   "",
+   "entities:  AMPK, Raptor",
+   "reading:   phosphosite(AMPK on Raptor)   (100% sure; SITE 100%, KINASES 0%, SUBSTR 0%)",
+   "mode:      knowledge graph",
+   "fact:      AMPK -| mTORC1 at Raptor Ser722/Ser792   [gwinn2008]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Gwinn et al. 2008, Molecular cell. AMPK phosphorylation of raptor mediates a metabolic checkpoint. https://doi.org/10.1016/j.molcel.2008.03.003",
+   "source:    Kim et al. 2002, Cell (not read in full). mTOR interacts with raptor to form a nutrient-sensitive complex that signals to the cell growth machinery. https://doi.org/10.1016/s0092-8674(02)00808-5",
+   "source:    Hara et al. 2002, Cell (not read in full). Raptor, a binding partner of target of rapamycin (TOR), mediates TOR action. https://doi.org/10.1016/s0092-8674(02)00833-4"
+  ]
+ },
+ {
+  "from": "natural #54",
+  "q": "What are the substrates of S6K1?",
+  "report": [
+   "Q: What are the substrates of S6K1?",
+   "A: S6K1 phosphorylates IRS1, rpS6, eIF4B, eEF2K (Ser366), CAD (Ser1859) and mTORC2 (Rictor Thr1135).",
+   "",
+   "entities:  S6K1",
+   "reading:   substrates-of(S6K1)   (100% sure; SUBSTR 100%, KINASES 0%, PARTS 0%)",
+   "mode:      knowledge graph",
+   "fact:      S6K1 -| IRS1   [harrington2004, um2004]",
+   "fact:      S6K1 -- rpS6   [holz2005]",
+   "fact:      S6K1 -> eIF4B   [holz2005]",
+   "fact:      S6K1 -| eEF2K at Ser366   [wang2001]",
+   "fact:      S6K1 -> CAD at Ser1859   [bensahra2013]",
+   "fact:      S6K1 -| mTORC2 at Rictor Thr1135   [dibble2009]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: S6K1 phosphorylates IRS1, eEF2K, eIF4B, eEF2K, eEF2K, eEF2K and CAD.",
+   "source:    Harrington et al. 2004, The Journal of cell biology (not read in full). The TSC1-2 tumor suppressor controls insulin-PI3K signaling via regulation of IRS proteins. https://doi.org/10.1083/jcb.200403069",
+   "source:    Um et al. 2004, Nature (not read in full). Absence of S6K1 protects against age- and diet-induced obesity while enhancing insulin sensitivity. https://doi.org/10.1038/nature02866",
+   "source:    Holz et al. 2005, Cell (not read in full). mTOR and S6K1 mediate assembly of the translation preinitiation complex through dynamic protein interchange and ordered phosphorylation events. https://doi.org/10.1016/j.cell.2005.10.024",
+   "source:    Wang et al. 2001, The EMBO journal. Regulation of elongation factor 2 kinase by p90(RSK1) and p70 S6 kinase. https://doi.org/10.1093/emboj/20.16.4370",
+   "source:    Ben-Sahra et al. 2013, Science (not read in full). Stimulation of de novo pyrimidine synthesis by growth signaling through mTOR and S6K1. https://doi.org/10.1126/science.1228792",
+   "source:    Dibble et al. 2009, Molecular and cellular biology (not read in full). Characterization of Rictor phosphorylation sites reveals direct regulation of mTOR complex 2 by S6K1. https://doi.org/10.1128/mcb.00735-09"
+  ]
+ },
+ {
+  "from": "natural2 #77",
+  "q": "What are the substrates of mTORC2?",
+  "report": [
+   "Q: What are the substrates of mTORC2?",
+   "A: mTORC2 phosphorylates Akt (Ser473), SGK1 (Ser422) and PKCα.",
+   "",
+   "entities:  mTORC2",
+   "reading:   substrates-of(mTORC2)   (100% sure; SUBSTR 100%, PARTS 0%, KINASES 0%)",
+   "mode:      knowledge graph",
+   "fact:      mTORC2 -> Akt at Ser473   [sarbassov2005]",
+   "fact:      mTORC2 -> SGK1 at Ser422   [garcia2008]",
+   "fact:      mTORC2 -> PKCα   [sarbassov2004, ikenoue2008]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: mTORC2 phosphorylates Akt (Ser473) and PKCα.",
+   "source:    Sarbassov et al. 2005, Science (not read in full). Phosphorylation and regulation of Akt/PKB by the rictor-mTOR complex. https://doi.org/10.1126/science.1106148",
+   "source:    García-Martínez and Alessi 2008, The Biochemical journal (not read in full). mTOR complex 2 (mTORC2) controls hydrophobic motif phosphorylation and activation of serum- and glucocorticoid-induced protein kinase 1 (SGK1). https://doi.org/10.1042/bj20081668",
+   "source:    Sarbassov et al. 2004, Current biology (not read in full). Rictor, a novel binding partner of mTOR, defines a rapamycin-insensitive and raptor-independent pathway that regulates the cytoskeleton. https://doi.org/10.1016/j.cub.2004.06.054",
+   "source:    Ikenoue et al. 2008, The EMBO journal (not read in full). Essential function of TORC2 in PKC and Akt turn motif phosphorylation, maturation and signalling. https://doi.org/10.1038/emboj.2008.119"
+  ]
+ },
+ {
+  "from": "natural #56",
+  "q": "Which kinases phosphorylate Akt?",
+  "report": [
+   "Q: Which kinases phosphorylate Akt?",
+   "A: Kinases that phosphorylate Akt: PDK1 (Thr308) and mTORC2 (Ser473).",
+   "",
+   "entities:  Akt",
+   "reading:   kinases-of(Akt)   (100% sure; KINASES 100%, IN 0%, SUBSTR 0%)",
+   "mode:      knowledge graph",
+   "fact:      PDK1 -> Akt at Thr308   [alessi1997]",
+   "fact:      mTORC2 -> Akt at Ser473   [sarbassov2005]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: Kinases that phosphorylate Akt: PDK1 (Ser473) and mTORC2 (Ser473).",
+   "source:    Alessi et al. 1997, Current biology (not read in full). Characterization of a 3-phosphoinositide-dependent protein kinase which phosphorylates and activates protein kinase Balpha. https://doi.org/10.1016/s0960-9822(06)00122-9",
+   "source:    Sarbassov et al. 2005, Science (not read in full). Phosphorylation and regulation of Akt/PKB by the rictor-mTOR complex. https://doi.org/10.1126/science.1106148"
+  ]
+ },
+ {
+  "from": "natural4 #40",
+  "q": "What is ULK1 phosphorylated by?",
+  "report": [
+   "Q: What is ULK1 phosphorylated by?",
+   "A: Kinases that phosphorylate ULK1: mTORC1 (Ser757) and AMPK (Ser317/Ser777).",
+   "",
+   "entities:  ULK1",
+   "reading:   kinases-of(ULK1)   (100% sure; KINASES 100%, SUBSTR 0%, IN 0%)",
+   "mode:      knowledge graph",
+   "fact:      mTORC1 -| ULK1 at Ser757   [kim2011]",
+   "fact:      AMPK -> ULK1 at Ser317/Ser777   [kim2011]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: Kinases that phosphorylate ULK1: mTORC1 (Ser317/Ser777) and AMPK.",
+   "source:    Kim et al. 2011, Nature cell biology (not read in full). AMPK and mTOR regulate autophagy through direct phosphorylation of Ulk1. https://doi.org/10.1038/ncb2152"
+  ]
+ },
+ {
+  "from": "natural #58",
+  "q": "Where in the cell is mTORC1 found?",
+  "report": [
+   "Q: Where in the cell is mTORC1 found?",
+   "A: mTORC1 is located on the lysosomal surface.",
+   "",
+   "entities:  mTORC1",
+   "reading:   location-of(mTORC1)   (100% sure; WHERE 100%, PARTOF 0%, PARTS 0%)",
+   "mode:      knowledge graph",
+   "fact:      mTORC1 -- lysosome   [sancak2010]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Sancak et al. 2010, Cell (not read in full). Ragulator-Rag complex targets mTORC1 to the lysosomal surface and is necessary for its activation by amino acids. https://doi.org/10.1016/j.cell.2010.02.024"
+  ]
+ },
+ {
+  "from": "natural2 #67",
+  "q": "Where can I find the Rag GTPases inside a cell?",
+  "report": [
+   "Q: Where can I find the Rag GTPases inside a cell?",
+   "A: The Rag GTPases are located on the lysosomal surface.",
+   "",
+   "entities:  Rag GTPases",
+   "reading:   location-of(Rag GTPases)   (79% sure; WHERE 79%, PARTS 15%, PARTOF 6%)",
+   "mode:      knowledge graph",
+   "fact:      Rag GTPases -- lysosome   [sancak2010]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Sancak et al. 2010, Cell (not read in full). Ragulator-Rag complex targets mTORC1 to the lysosomal surface and is necessary for its activation by amino acids. https://doi.org/10.1016/j.cell.2010.02.024"
+  ]
+ },
+ {
+  "from": "natural #61",
+  "q": "Which genes cause tuberous sclerosis?",
+  "report": [
+   "Q: Which genes cause tuberous sclerosis?",
+   "A: Genes whose mutations are linked to tuberous sclerosis: TSC1 and TSC2. Drugs with shown clinical benefit: everolimus.",
+   "",
+   "entities:  tuberous sclerosis",
+   "reading:   disease(tuberous sclerosis)   (100% sure; DIS 100%, IN 0%, KINASES 0%)",
+   "mode:      knowledge graph",
+   "fact:      everolimus -- tuberous sclerosis   [franz2013]",
+   "fact:      TSC1 -- tuberous sclerosis   [vanslegtenhorst1997]",
+   "fact:      TSC2 -- tuberous sclerosis   [tsc2_1993]",
+   "check:     rejected: the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead",
+   "           the model wrote: Genes whose mutations are linked to tuberous sclerosis: TSC1 and TSC2. Drugs with tuberous sclerosis: everolimus.",
+   "source:    Franz et al. 2013, Lancet (not read in full). Efficacy and safety of everolimus for subependymal giant cell astrocytomas associated with tuberous sclerosis complex (EXIST-1): a multicentre, randomised, placebo-controlled phase 3 trial. https://doi.org/10.1016/s0140-6736(12)61134-9",
+   "source:    Slegtenhorst et al. 1997, Science (not read in full). Identification of the tuberous sclerosis gene TSC1 on chromosome 9q34. https://doi.org/10.1126/science.277.5327.805",
+   "source:    None 1993, Cell (not read in full). Identification and characterization of the tuberous sclerosis gene on chromosome 16. https://doi.org/10.1016/0092-8674(93)90618-z"
+  ]
+ },
+ {
+  "from": "natural2 #70",
+  "q": "What causes Birt-Hogg-Dubé syndrome?",
+  "report": [
+   "Q: What causes Birt-Hogg-Dubé syndrome?",
+   "A: Genes whose mutations are linked to Birt-Hogg-Dubé syndrome: FLCN.",
+   "",
+   "entities:  Birt-Hogg-Dubé syndrome",
+   "reading:   disease(Birt-Hogg-Dubé syndrome)   (90% sure; DIS 90%, KINASES 9%, PERTURB 0%)",
+   "mode:      knowledge graph",
+   "fact:      FLCN -- Birt-Hogg-Dubé syndrome   [nickerson2002]",
+   "check:     match: the model's sentence equals the planner's",
+   "source:    Nickerson et al. 2002, Cancer cell (not read in full). Mutations in a novel gene lead to kidney tumors, lung wall defects, and benign tumors of the hair follicle in patients with the Birt-Hogg-Dubé syndrome. https://doi.org/10.1016/s1535-6108(02)00104-6"
+  ]
+ },
+ {
+  "from": "natural #64",
+  "q": "What is mTORC1?",
+  "report": [
+   "Q: What is mTORC1?",
+   "A: mTORC1 (protein complex). A complex of the mTOR kinase with Raptor and mLST8. It integrates signals from amino acids, energy and growth factors, promotes anabolic processes and suppresses autophagy.",
+   "",
+   "entities:  mTORC1",
+   "reading:   define(mTORC1)   (98% sure; DEFINE 98%, TEXT 1%, PARTS 1%)",
+   "mode:      entity card",
+   "passage:   [card:mTORC1] mTORC1: A complex of the mTOR kinase with Raptor and mLST8. It integrates signals from amino acids, energy and growth factors, promotes anabolic processes and suppresses autophagy.",
+   "source:    Kim et al. 2002, Cell (not read in full). mTOR interacts with raptor to form a nutrient-sensitive complex that signals to the cell growth machinery. https://doi.org/10.1016/s0092-8674(02)00808-5",
+   "source:    Hara et al. 2002, Cell (not read in full). Raptor, a binding partner of target of rapamycin (TOR), mediates TOR action. https://doi.org/10.1016/s0092-8674(02)00833-4",
+   "source:    Kim et al. 2003, Molecular cell (not read in full). GbetaL, a positive regulator of the rapamycin-sensitive pathway required for the nutrient-sensitive interaction between raptor and mTOR. https://doi.org/10.1016/s1097-2765(03)00114-x"
+  ]
+ },
+ {
+  "from": "natural2 #55",
+  "q": "What is PRAS40?",
+  "report": [
+   "Q: What is PRAS40?",
+   "A: PRAS40 (inhibitory subunit). An inhibitory subunit of mTORC1. Insulin relieves the inhibition: Akt phosphorylates PRAS40.",
+   "",
+   "entities:  PRAS40",
+   "reading:   define(PRAS40)   (95% sure; DEFINE 95%, TEXT 4%, PARTS 1%)",
+   "mode:      entity card",
+   "passage:   [card:PRAS40] PRAS40: An inhibitory subunit of mTORC1. Insulin relieves the inhibition: Akt phosphorylates PRAS40.",
+   "source:    Sancak et al. 2007, Molecular cell (not read in full). PRAS40 is an insulin-regulated inhibitor of the mTORC1 protein kinase. https://doi.org/10.1016/j.molcel.2007.03.003",
+   "source:    Yang et al. 2017, Nature (not read in full). Mechanisms of mTORC1 activation by RHEB and inhibition by PRAS40. https://doi.org/10.1038/nature25023",
+   "source:    Saxton and Sabatini 2017, Cell. mTOR Signaling in Growth, Metabolism, and Disease. https://doi.org/10.1016/j.cell.2017.02.004"
+  ]
+ },
+ {
+  "from": "natural #70",
+  "q": "Why do cells lacking the TSC complex respond poorly to insulin?",
+  "report": [
+   "Q: Why do cells lacking the TSC complex respond poorly to insulin?",
+   "A: This is why cells without the TSC complex, in which mTORC1 is constantly active, respond poorly to insulin.",
+   "",
+   "entities:  TSC complex, insulin",
+   "reading:   perturb(TSC complex down)   (63% sure; PERTURB 63%, TEXT 36%, IN 0%)",
+   "direction: up 0%, down 100%",
+   "mode:      text passages",
+   "passage:   [c53] Active mTORC1 dampens insulin signaling. S6K1 inhibits IRS1, which weakens the activation of PI3K and Akt. This is why cells without the TSC complex, in which mTORC1 is constantly active, respond poorly to insulin.",
+   "check:     overlap: this sentence of the passage shares most words and entities with the question; the model on its own picked another one (probability 33%)",
+   "note:      A question that asks why is answered from the text passages (the model read it as \"perturb(TSC complex down)\").",
+   "source:    Harrington et al. 2004, The Journal of cell biology (not read in full). The TSC1-2 tumor suppressor controls insulin-PI3K signaling via regulation of IRS proteins. https://doi.org/10.1083/jcb.200403069"
+  ]
+ },
+ {
+  "from": "natural3 #8",
+  "q": "Without Ragulator, what happens to amino acid signaling?",
+  "report": [
+   "Q: Without Ragulator, what happens to amino acid signaling?",
+   "A: Without Ragulator, amino acids cannot activate mTORC1.",
+   "",
+   "entities:  Ragulator, amino acids",
+   "reading:   perturb(Ragulator down, read out amino acids)   (100% sure; PERTURB 100%, TEXT 0%, EFFECT 0%)",
+   "direction: up 1%, down 98%",
+   "mode:      text passages",
+   "passage:   [c23] Ragulator anchors the Rag GTPases on the lysosomal surface. Without Ragulator, amino acids cannot activate mTORC1. The v-ATPase works together with Ragulator.",
+   "check:     overlap: this sentence of the passage shares most words and entities with the question; the model on its own picked another one (probability 25%)",
+   "note:      The knowledge graph holds nothing for this reading of the question (perturb(Ragulator down, read out amino acids)), so the text passages are searched instead.",
+   "source:    Sancak et al. 2010, Cell (not read in full). Ragulator-Rag complex targets mTORC1 to the lysosomal surface and is necessary for its activation by amino acids. https://doi.org/10.1016/j.cell.2010.02.024",
+   "source:    Zoncu et al. 2011, Science (not read in full). mTORC1 senses lysosomal amino acids through an inside-out mechanism that requires the vacuolar H(+)-ATPase. https://doi.org/10.1126/science.1207056",
+   "source:    Bar-Peled et al. 2012, Cell (not read in full). Ragulator is a GEF for the rag GTPases that signal amino acid levels to mTORC1. https://doi.org/10.1016/j.cell.2012.07.032"
+  ]
+ },
+ {
+  "from": "natural4 #48",
+  "q": "Why does phosphorylated 4E-BP1 let go of eIF4E?",
+  "report": [
+   "Q: Why does phosphorylated 4E-BP1 let go of eIF4E?",
+   "A: This phosphorylation primes further ones, after which 4E-BP1 releases eIF4E.",
+   "",
+   "entities:  4E-BP1, eIF4E",
+   "reading:   perturb(eIF4E down)   (95% sure; PERTURB 96%, TEXT 3%, SUBSTR 0%)",
+   "direction: up 0%, down 100%",
+   "mode:      text passages",
+   "passage:   [c40] 4E-BP1 binds eIF4E and blocks the initiation of cap-dependent translation. mTORC1 phosphorylates 4E-BP1 at Thr37 and Thr46. This phosphorylation primes further ones, after which 4E-BP1 releases eIF4E.",
+   "check:     overlap: this sentence of the passage shares most words and entities with the question; the model on its own picked another one (probability 55%)",
+   "note:      A question that asks why is answered from the text passages (the model read it as \"perturb(eIF4E down)\").",
+   "source:    Gingras et al. 1999, Genes & development (not read in full). Regulation of 4E-BP1 phosphorylation: a novel two-step mechanism. https://doi.org/10.1101/gad.13.11.1422",
+   "source:    Pause et al. 1994, Nature (not read in full). Insulin-dependent stimulation of protein synthesis by phosphorylation of a regulator of 5'-cap function. https://doi.org/10.1038/371762a0"
+  ]
+ },
+ {
+  "from": "natural4 #49",
+  "q": "How does Raptor help mTORC1 find its substrates?",
+  "report": [
+   "Q: How does Raptor help mTORC1 find its substrates?",
+   "A: mTORC1 consists of the mTOR kinase and the proteins Raptor and mLST8.",
+   "",
+   "entities:  Raptor, mTORC1",
+   "reading:   effect(Raptor on mTORC1)   (40% sure; EFFECT 40%, SITE 38%, SUBSTR 17%)",
+   "mode:      text passages",
+   "passage:   [c04] mTORC1 consists of the mTOR kinase and the proteins Raptor and mLST8. Two inhibitory subunits accompany it: PRAS40 and DEPTOR. Raptor recognizes substrates and is responsible for the correct location of the complex.",
+   "check:     overlap: this sentence of the passage shares most words and entities with the question; the model on its own picked the same sentence (probability 78%)",
+   "note:      The reading of the question was uncertain (40% for \"effect(Raptor on mTORC1)\"), so the answer is taken from the text passages instead of the graph.",
+   "source:    Kim et al. 2002, Cell (not read in full). mTOR interacts with raptor to form a nutrient-sensitive complex that signals to the cell growth machinery. https://doi.org/10.1016/s0092-8674(02)00808-5",
+   "source:    Hara et al. 2002, Cell (not read in full). Raptor, a binding partner of target of rapamycin (TOR), mediates TOR action. https://doi.org/10.1016/s0092-8674(02)00833-4",
+   "source:    Kim et al. 2003, Molecular cell (not read in full). GbetaL, a positive regulator of the rapamycin-sensitive pathway required for the nutrient-sensitive interaction between raptor and mTOR. https://doi.org/10.1016/s1097-2765(03)00114-x",
+   "source:    Sancak et al. 2007, Molecular cell (not read in full). PRAS40 is an insulin-regulated inhibitor of the mTORC1 protein kinase. https://doi.org/10.1016/j.molcel.2007.03.003",
+   "source:    Peterson et al. 2009, Cell (not read in full). DEPTOR is an mTOR inhibitor frequently overexpressed in multiple myeloma cells and required for their survival. https://doi.org/10.1016/j.cell.2009.03.046"
+  ]
+ },
+ {
+  "from": "natural4 #60",
+  "q": "Why does S6K1 acting on Rictor weaken Akt?",
+  "report": [
+   "Q: Why does S6K1 acting on Rictor weaken Akt?",
+   "A: S6K1 phosphorylates Rictor at Thr1135.",
+   "",
+   "entities:  S6K1, actin cytoskeleton organization (from \"acting\"), Rictor, Akt",
+   "reading:   look-up-in-text   (100% sure; TEXT 100%, EFFECT 0%, YESNO 0%)",
+   "mode:      text passages",
+   "passage:   [c55] S6K1 phosphorylates Rictor at Thr1135. This phosphorylation weakens the mTORC2-dependent phosphorylation of Akt.",
+   "check:     overlap: this sentence of the passage shares most words and entities with the question; the model on its own picked another one (probability 88%)",
+   "source:    Dibble et al. 2009, Molecular and cellular biology (not read in full). Characterization of Rictor phosphorylation sites reveals direct regulation of mTOR complex 2 by S6K1. https://doi.org/10.1128/mcb.00735-09"
+  ]
+ },
+ {
+  "from": "natural5 #44",
+  "q": "What happened to the lifespan of old mice given rapamycin?",
+  "report": [
+   "Q: What happened to the lifespan of old mice given rapamycin?",
+   "A: Rapamycin given to mice late in life extends their lifespan.",
+   "",
+   "entities:  lifespan, rapamycin",
+   "reading:   perturb(lifespan up)   (96% sure; PERTURB 96%, TEXT 4%, IN 0%)",
+   "direction: up 70%, down 30%",
+   "mode:      text passages",
+   "passage:   [c61] Rapamycin given to mice late in life extends their lifespan. The effect was seen in males and in females.",
+   "check:     overlap: this sentence of the passage shares most words and entities with the question; the model on its own picked the same sentence (probability 76%)",
+   "note:      The knowledge graph holds nothing for this reading of the question (perturb(lifespan up)), so the text passages are searched instead.",
+   "source:    Harrison et al. 2009, Nature (not read in full). Rapamycin fed late in life extends lifespan in genetically heterogeneous mice. https://doi.org/10.1038/nature08221"
+  ]
+ },
+ {
+  "from": "natural #77",
+  "q": "What is the capital of France?",
+  "report": [
+   "Q: What is the capital of France?",
+   "A: This system only answers questions about the mTOR pathway. The question names no element of the pathway, and nothing close to it was found in the text passages.",
+   "",
+   "reading:   out-of-scope   (94% sure; OOD 94%, TEXT 6%)",
+   "mode:      out of scope"
+  ]
+ },
+ {
+  "from": "natural2 #60",
+  "q": "What's a good recipe for pancakes?",
+  "report": [
+   "Q: What's a good recipe for pancakes?",
+   "A: This system only answers questions about the mTOR pathway. The question names no element of the pathway, and nothing close to it was found in the text passages.",
+   "",
+   "reading:   out-of-scope   (100% sure; OOD 100%, TEXT 0%)",
+   "mode:      out of scope"
+  ]
+ }
+]

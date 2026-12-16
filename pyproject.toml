@@ -17,12 +17,12 @@ tormer = "tormer.__main__:main"
 where = ["src"]
 
 [project.optional-dependencies]
-dev = ["ruff==0.17.7", "mypy==2.4.1"]
+dev = ["ruff==0.17.7", "mypy==2.4.1", "pytest==9.2.0"]
 
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-src = ["src", "evaluation", "tools"]
+src = ["src", "evaluation", "tools", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B"]
@@ -35,8 +35,8 @@ ignore = [
 
 [tool.mypy]
 python_version = "3.12"
-mypy_path = "src,evaluation"
-files = ["src", "evaluation", "tools"]
+mypy_path = "src,evaluation,tests"
+files = ["src", "evaluation", "tools", "tests"]
 explicit_package_bases = true
 warn_unused_ignores = true
 warn_redundant_casts = true
@@ -53,3 +53,6 @@ check_untyped_defs = true
 module = ["tormer.training.datagen", "tormer.training.train"]
 allow_redefinition_new = true
 local_partial_types = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

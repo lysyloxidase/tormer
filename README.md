@@ -1,5 +1,7 @@
 # TORmer
 
+[![CI](https://github.com/lysyloxidase/tormer/actions/workflows/ci.yml/badge.svg)](https://github.com/lysyloxidase/tormer/actions/workflows/ci.yml)
+
 A small question-answering system about the mTOR signalling pathway, built from scratch. It has a knowledge base, a
 knowledge graph, a tokenizer and a vector database. It has a decoder-only transformer with its own training code, a
 trained search, answers from the graph (KAG) and from text passages (RAG), and a web page. Everything is plain Python
@@ -135,10 +137,19 @@ To check that a change kept every result: `python tools/make_reference.py <name>
 Development tools (ADR-001 allows them; the package itself never imports them):
 
 ```
-python -m pip install -e ".[dev]"     ruff and mypy, at the versions fixed in pyproject.toml
+python -m pip install -e ".[dev]"     ruff, mypy and pytest, at the versions fixed in pyproject.toml
 python -m ruff check                  linting
 python -m mypy                        type checking
+python -m pytest                      the tests, about 15 seconds
 ```
+
+The tests (`tests/`) check the routes of the graph and their signs, the solver's plans, the tokenizer, the search
+index, the model's forward pass, a gradient check of the training code, the rules of the engine, and the full answers
+to 50 fixed questions. `tests/data/` holds the stored results: the net sign of the route between every two entities,
+the 50 answers, and the model's scores on one input. When a change is meant to alter them, run
+`python tests/make_data.py` and read the diff of `tests/data/` before you commit. On every push, GitHub Actions runs
+ruff, mypy and pytest on Python 3.12 and 3.13, and repeats the measurements of `reference/step18`
+(`.github/workflows/ci.yml`).
 
 ## The model
 
@@ -240,3 +251,4 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 0.4c, part 1 | entities, passages, references and graph edges as dataclasses (`docs/adr/002-records.md`) |
 | roadmap 0.4c, part 2 | search states, routes, effects, mentions, search records and hits as dataclasses |
 | roadmap 0.4c, part 3 | typed logical forms, plans and answers; mypy rejects fields that a class does not declare |
+| roadmap 0.5 | 121 tests with pytest, and CI on GitHub Actions |

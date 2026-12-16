@@ -106,6 +106,12 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
   - CI on GitHub Actions: linting, types, unit tests and the fast regression tests. There is no training in CI,
     because the model is in the repository.
 - **Done when:** CI is green in under 10 minutes, and a sign deliberately flipped in kb.py makes a test fail.
+- **Status:** written on 16 December 2026: 121 tests that take about 15 seconds, with their stored results in
+  `tests/data/` (written by `tests/make_data.py`). Flipping the sign of any one of the 127 signed edges of kb.py makes
+  the test of the sign table fail; each of the 127 was tried. Flipping TSC -| Rheb makes 9 tests fail. The CI file
+  `.github/workflows/ci.yml` runs ruff, mypy and pytest on Python 3.12 and 3.13, and the measurements of
+  `reference/step18`. Run from scratch on another computer, the two jobs took about half a minute and three minutes.
+  Still to confirm: the first run on GitHub.
 
 ### 0.6 Licence and decision records (S)
 - **Do:** choose a licence for the code (for example MIT or Apache-2.0). Add a note on the knowledge base: its

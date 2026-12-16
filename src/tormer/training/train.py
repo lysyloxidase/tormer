@@ -343,19 +343,19 @@ def loop(a: argparse.Namespace, cfg: dict[str, int], P: Params, st: dict[str, An
                 f.write('%d,%.5f,%.5f,%.4f,%.6g,%.0f,%.1f\n' % (step, st['ema'], vl / vn, vc / vn, lr, speed, el))
 
 
-def check() -> None:
-    """Gradient check: the backward pass must agree with gradients measured by nudging single weights."""
-    seqs, vocab, ctx = read_bin(os.path.join(OUT, 'val.bin'))
-    seqs = [s for s in seqs if len(s[0]) < 40][:6]
+def gradient_check(seqs: list[Seq], vocab: int, ctx: int) -> tuple[float, float, int, int, float]:
+    """The backward pass against gradients measured by nudging single weights, on a tiny model whose weights are
+    larger than at the start of training (a harder test). Returns the summed loss of the batch pass, the same loss
+    computed token by token by model.py, the number of predicted tokens, the number of weights checked and the
+    largest relative difference between the two gradients."""
     cfg = {'V': vocab, 'C': ctx, 'D': 16, 'L': 2, 'H': 2, 'F': 32}
     P, rng = init_params(cfg, 3), Rng(5)
-    for m in P.values():                                 # larger weights than at the start of training: a harder test
+    for m in P.values():
         for r in m:
             r[:] = [x + 0.1 * rng.normal() for x in r]
     loss, n, _, G = group_pass(P, cfg, seqs)
     assert G is not None
     step_loss = sum(Model(cfg, P).loss(*s) * (len(s[0]) - max(s[1], 1)) for s in seqs)
-    print('loss of the batch pass %.10f, of the token-by-token pass in model.py %.10f' % (loss / n, step_loss / n))
     worst, h = 0.0, 1e-5
     for name in P:
         for _ in range(6):
@@ -373,9 +373,16 @@ def check() -> None:
             P[name][i][j] = w
             num, ana = (up - down) / (2 * h), G[name][i][j]
             worst = max(worst, abs(num - ana) / max(abs(num) + abs(ana), 1e-12))
-    print('gradient check over %d weights: largest relative difference %.2e  (%s)'
-          % (6 * len(P), worst, 'passed' if worst < 1e-5 and abs(loss - step_loss) < 1e-8 else 'FAILED'))
+    return loss, step_loss, n, 6 * len(P), worst
 
+
+def check() -> None:
+    """Gradient check (python -m tormer train --check) on short sequences of the validation data."""
+    seqs, vocab, ctx = read_bin(os.path.join(OUT, 'val.bin'))
+    loss, step_loss, n, weights, worst = gradient_check([s for s in seqs if len(s[0]) < 40][:6], vocab, ctx)
+    print('loss of the batch pass %.10f, of the token-by-token pass in model.py %.10f' % (loss / n, step_loss / n))
+    print('gradient check over %d weights: largest relative difference %.2e  (%s)'
+          % (weights, worst, 'passed' if worst < 1e-5 and abs(loss - step_loss) < 1e-8 else 'FAILED'))
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
