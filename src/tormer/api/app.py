@@ -8,16 +8,18 @@ import json
 import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
 
 from tormer.engine import OUT, Engine
+from tormer.knowledge.base import Obj
 
-ENGINE = None
+ENGINE: Engine | None = None
 EXAMPLES = ['How does insulin act on mTORC1?', 'What happens to autophagy when amino acids run out?', 'Does AMPK activate mTORC1?',
             'Which kinases phosphorylate Akt?', 'What is mTORC2 made of?', 'Why is mTORC1 found on lysosomes?', 'What does rapamycin treat?']
 MODES = {'KAG': 'answered from the knowledge graph', 'RAG': 'answered from a text passage', 'DEFINE': 'entity card', 'OOD': 'outside the pathway'}
 
 
-def view(eng, r):
+def view(eng: Engine, r: Obj) -> dict[str, Any]:
     """The result of Engine.answer as plain data for the page."""
     label = lambda i: eng.G.nodes[i].l
     v = {'q': r.q, 'text': r.text, 'mode': r.mode, 'mode_name': MODES[r.mode], 'notes': r.notes, 'ms': round(1000 * r.t_total),
@@ -44,8 +46,9 @@ def view(eng, r):
     return v
 
 
-def facts_about_this_model():
+def facts_about_this_model() -> dict[str, Any]:
     """Numbers for the foot of the page: the model, its training, and what evaluate.py measured (when it was run)."""
+    assert ENGINE is not None                            # set before the server starts
     info = {'examples': EXAMPLES, 'entities': len(ENGINE.G.nodes), 'relations': len(ENGINE.G.edges), 'passages': len(ENGINE.kb.chunks),
             'sources': len(ENGINE.kb.refs), 'model': None, 'eval': None}
     if ENGINE.model:
@@ -60,7 +63,7 @@ def facts_about_this_model():
 
 
 class Handler(BaseHTTPRequestHandler):
-    def send(self, body, kind='application/json'):
+    def send(self, body: str, kind: str = 'application/json') -> None:
         data = body.encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', kind + '; charset=utf-8')
@@ -68,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         if self.path == '/':
             self.send(PAGE, 'text/html')
         elif self.path == '/info':
@@ -76,13 +79,14 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_error(404)
 
-    def do_POST(self):
+    def do_POST(self) -> None:
         if self.path != '/ask':
             return self.send_error(404)
         q = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0)) or 0) or b'{}').get('q', '')
+        assert ENGINE is not None
         self.send(json.dumps(view(ENGINE, ENGINE.answer(q)), ensure_ascii=False))
 
-    def log_message(self, fmt, *args):                   # keep the terminal quiet
+    def log_message(self, fmt: str, *args: Any) -> None:                   # keep the terminal quiet
         pass
 
 

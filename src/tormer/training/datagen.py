@@ -11,6 +11,8 @@ import json
 import os
 import re
 import sys
+from collections.abc import Callable, Sequence
+from typing import Any, TypeVar
 
 from tormer.graph.graph import Graph
 from tormer.knowledge.base import KB, Obj, Rng, write_bin
@@ -20,11 +22,13 @@ from tormer.language.text import MARK, Lexicon, Tokenizer, is_capitalized, train
 from tormer.paths import OUT
 from tormer.reasoning.solver import Solver, is_empty
 
+T = TypeVar('T')
+
 CTX, MERGES = int(os.environ.get('TORMER_CTX', 128)), 1500
 M32 = 0xFFFFFFFF
 
 
-def fnv(s):
+def fnv(s: str) -> int:
     """A hash of a string (FNV-1a, 32 bit). It decides which answer plans are held out for testing."""
     h = 0x811C9DC5
     for ch in s:
@@ -33,7 +37,10 @@ def fnv(s):
 
 
 rng, plain_rng = Rng(7), Rng(3)
-rnd, pick, chance, shuffle = rng.rnd, rng.pick, rng.chance, rng.shuffle
+rnd: Callable[[], float] = rng.rnd            # the generator's random helpers; with_rng() swaps them for a while
+pick: Callable[..., Any] = rng.pick
+chance: Callable[[float], bool] = rng.chance
+shuffle: Callable[..., Any] = rng.shuffle
 G = Graph()
 solver, R, lex = Solver(G), Realizer(), Lexicon(KB)
 ents, by_id = KB.entities, KB.by_id
@@ -65,7 +72,7 @@ PLAIN_PERT = {1: {'np': 'activation of {X}', 'cl': '{X} {is:X} activated'},
               -1: {'np': 'inhibition of {X}', 'cl': '{X} {is:X} inhibited'}}
 
 
-def verb(sign):
+def verb(sign: int) -> list[str]:
     """A verb of the given sign (1, -1, or 0 for a neutral one). The plain verbs of a sign (activate, inhibit) come up
     about four times in ten, because people use them most; their synonyms share the rest. The extra coin has its own
     random numbers, so that the generator's other draws shift as little as possible."""
@@ -73,7 +80,7 @@ def verb(sign):
     return QG.VERBS[sign][0] if sign and plain_rng.chance(0.35) else v
 
 
-def pert(d, slot):
+def pert(d: int, slot: str) -> str:
     """How a perturbation of X in direction d is put: as a noun phrase ('np', "loss of X") or as a clause ('cl',
     "X is missing"). The plain words (activation of X, inhibition of X, X is activated, X is inhibited) come up about
     four times in ten, for the same reason as the plain verbs."""
@@ -81,7 +88,7 @@ def pert(d, slot):
     return PLAIN_PERT[d][slot] if plain_rng.chance(0.35) else p
 
 
-def expand(frame, a):
+def expand(frame: str, a: dict[str, Any]) -> str:
     """Fills the verb, perturbation and agreement slots of a frame. a = {'X':..., 'Y':..., 'sign':..., 'dir':...}."""
     s, sign = frame, a.get('sign')
     v = verb(sign if sign is not None else 1 if chance(0.5) else -1)
@@ -101,13 +108,13 @@ def expand(frame, a):
                        ('{V-}', vm[0]), ('{Ved}', v[2]), ('{Ving}', v[3]), ('{Vs}', v[1]), ('{V}', v[0])):
         s = s.replace(slot, word)
 
-    def agree(m):
+    def agree(m: re.Match[str]) -> str:
         plural = bool(a.get(m.group(2))) and is_pl(a[m.group(2)])
         return {'does': ('does', 'do'), 'is': ('is', 'are'), 'has': ('has', 'have')}[m.group(1)][plural]
     return re.sub(r'\{(does|is|has):([XY])\}', agree, s)
 
 
-def typo(w):
+def typo(w: str) -> str:
     i, r = 1 + int(rnd() * (len(w) - 2)), rnd()
     return w[:i] + w[i + 1:] if r < 0.4 else w[:i] + w[i + 1] + w[i] + w[i + 2:] if r < 0.75 else w[:i] + w[i] + w[i:]
 
@@ -117,7 +124,7 @@ MODS = {'P': [' activity', ' signaling', ' function', ' levels', ' expression'],
 NOUNS = [' protein', ' kinase', ' complex', ' gene', ' pathway']
 
 
-def ment(i, first, sc, mod):
+def ment(i: str, first: bool, sc: bool, mod: str) -> str:
     """An entity mention: article, entity marker, sometimes a capital letter or a trailing noun."""
     e = by_id[i]
     art = ('the ' if chance(0.92) else '') if e.the else 'the ' if chance(0.05) else ''
@@ -132,7 +139,7 @@ def ment(i, first, sc, mod):
     return art + m + (mod or '')
 
 
-def dress(s, a, plain=False):
+def dress(s: str, a: dict[str, Any], plain: bool = False) -> str:
     """Turns an expanded frame into the marked question: fillers, typos, prefix, suffix, case, punctuation, mentions."""
     if not plain:
         for p, words in ((0.08, QG.FILL), (0.04, QG.GENERAL)):
@@ -162,7 +169,7 @@ def dress(s, a, plain=False):
     noun = lambda i: pick(NOUNS) if class_of(i) == 'P' and chance(0.05) else ''
     starts_with_entity = re.match(r'\{([XY])\}', s)
 
-    def mention(m):
+    def mention(m: re.Match[str]) -> str:
         k = m.group(1)
         mod = (mod_y or noun(a['Y'])) if k == 'Y' else noun(a['X']) if k == 'X' else ''
         return ment(a[k], m.start() == 0, sc, mod)
@@ -172,7 +179,7 @@ def dress(s, a, plain=False):
     return s
 
 
-def third(s, a):
+def third(s: str, a: dict[str, Any]) -> str:
     """Now and then a third entity tags along ("... through mTORC1"); the logical form ignores it."""
     if not re.search(r'\{[XY]\}$', s) or not chance(0.1):
         return s
@@ -183,14 +190,14 @@ def third(s, a):
     return s + pick(QG.THIRD)
 
 
-def two(pa, pb):
+def two(pa: Sequence[str], pb: Sequence[str]) -> tuple[str, str]:
     x, y, n = pick(pa), pick(pb), 0
     while y == x and n < 20:
         y, n = pick(pb), n + 1
     return x, y
 
 
-def parse_example(intent):
+def parse_example(intent: str) -> tuple[str, dict[str, Any]]:
     """One training question for the parser: (marked question, logical form)."""
     F, P = QG.F, POOL
     lf = {'intent': intent}
@@ -293,7 +300,7 @@ OPEN_PASSIVE = 'how {is:Y} {Y} {W} by {X}'                # an open frame that i
 N_PASSIVE = 660                                          # extra effect questions in the passive (15% of 4400)
 
 
-def passive_example():
+def passive_example() -> tuple[str, dict[str, Any]]:
     """An effect question in the passive ("How is Y driven by X?"), with any verb of the grammar, of any sign."""
     P = POOL
     pa = P['actor'] if chance(0.95) else P['nonComp']
@@ -306,7 +313,7 @@ def passive_example():
 N_PASSIVE_EXTRA = 280                                    # step 17: passive phrases that are in no verb list
 
 
-def passive_extra_example():
+def passive_extra_example() -> tuple[str, dict[str, Any]]:
     """An effect question in the passive with a phrase that is in no verb list ("How is PIP3 removed by PTEN?")."""
     P = POOL
     pa = P['actor'] if chance(0.95) else P['nonComp']
@@ -316,7 +323,7 @@ def passive_extra_example():
     return dress(third(expand(fr, a), a), a), {'intent': 'EFFECT', 'x': X, 'y': Y}
 
 
-def with_rng(r, plain, f, *args):
+def with_rng(r: Rng, plain: Rng, f: Callable[..., T], *args: Any) -> T:
     """Runs f with other random numbers: whatever f draws leaves the main sequence (and so the rest of the data) as it was."""
     global rnd, pick, chance, shuffle, plain_rng
     saved = rnd, pick, chance, shuffle, plain_rng
@@ -328,7 +335,7 @@ def with_rng(r, plain, f, *args):
 
 
 # ---------- counterfactual answer plans: same shape, different facts, so the model has to read the facts ----------
-def counterfactual(p0):
+def counterfactual(p0: Obj) -> Obj:
     p = copy.deepcopy(p0)
     p.pop('opp', None)
     p.pop('paths', None)
@@ -388,12 +395,15 @@ def counterfactual(p0):
     return p
 
 
-def main(seed=7):
+def main(seed: int = 7) -> tuple[dict[str, Any], int]:
     global rng, rnd, pick, chance, shuffle, plain_rng
     rng, plain_rng = Rng(seed), Rng(3)
     rnd, pick, chance, shuffle = rng.rnd, rng.pick, rng.chance, rng.shuffle
     os.makedirs(OUT, exist_ok=True)
-    seqs, test, stats = [], {'kag': [], 'rag': [], 'parse': []}, {'tasks': {}, 'dropped': 0}
+    q: str | None
+    seqs: list[tuple[str, list[tuple[str, bool]], str | None]] = []
+    test: dict[str, list[Any]] = {'kag': [], 'rag': [], 'parse': []}
+    stats: dict[str, Any] = {'tasks': {}, 'dropped': 0}
     add = lambda task, parts, answer: seqs.append((task, parts, answer))    # parts: [(string, read as a question?)]
 
     # (1) parsing
@@ -449,7 +459,7 @@ def main(seed=7):
     KFR2 = ['is it true that {K}', 'why {K}', '{K} - why', 'how come {K}', '{K}', 'does the text say that {K}', 'so {K}']
     rag = []
     for pid, ptext, body, n in passages:
-        sents = []
+        sents: list[Obj] = []
         for t in split_sents(body):
             sg = lex.segment(t, False)
             sents.append(Obj(t=t, ents=list(dict.fromkeys(v for k, v, _, _ in sg if k == 'ent')),
@@ -457,10 +467,12 @@ def main(seed=7):
         first_with = lambda es: next((s for s in sents if all(e in s.ents for e in es)), None)  # noqa: B023 used in this loop only
         for _ in range(n):
             S = pick(sents)
-            r, q, target = rnd(), None, S
+            r = rnd()
+            q = None
+            target: Obj | None = S
             if r < 0.22 and len(S.ents) >= 2:            # a question about two entities of the sentence
                 X, Y = shuffle(S.ents[:])[:2]
-                a = {'X': X, 'Y': Y, 'sign': pick([1, -1, 0])}
+                a: dict[str, Any] = {'X': X, 'Y': Y, 'sign': pick([1, -1, 0])}
                 rr = rnd()
                 fr = pick(QG.F['TEXT2']) if rr < 0.4 else pick(QG.F['EFFECT']) if rr < 0.7 else pick(QG.F['YESNO']['v']) if rr < 0.85 else pick(QG.F['YESNO'][0])
                 q, target = dress(expand(fr, a), a), first_with([X, Y])
@@ -507,9 +519,10 @@ def main(seed=7):
         add('lm', [('⟦<lm>⟧', False), (R.plain(R.clause(e, start=True, mech=True) + '.'), False)], None)
 
     # ---------- tokenizer: byte-pair encoding learned from the words of all training strings ----------
-    wf, chars = {}, set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'")
+    wf: dict[str, int] = {}
+    chars = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'")
 
-    def count_text(s, query, weight):
+    def count_text(s: str, query: bool, weight: int) -> None:
         for part in MARK.split(s):
             if not part or part[0] == '⟦':
                 continue
@@ -528,59 +541,62 @@ def main(seed=7):
     for t in test['parse']:                              # weight 0: test questions do not shape the tokenizer
         count_text(t['q'], True, 0)
     print('training the tokenizer on %d different words ...' % len(wf), flush=True)
-    definition = {'merges': train_bpe([(w, f) for w, f in wf.items() if f > 0], MERGES), 'sites': SITE_LIST, 'chars': sorted(chars)}
+    definition: dict[str, Any] = {'merges': train_bpe([(w, f) for w, f in wf.items() if f > 0], MERGES), 'sites': SITE_LIST, 'chars': sorted(chars)}
     with open(os.path.join(OUT, 'tokenizer.json'), 'w', encoding='utf-8') as f:
         json.dump(definition, f, ensure_ascii=False)
     tok = Tokenizer(KB, definition)
     S = tok.S
 
     # ---------- encode, split, write ----------
-    enc = []
+    enc: list[tuple[str, list[int], int]] = []
     for task, parts, answer in seqs:
-        a = []
+        ids = []
         for s, query in parts:
-            a += tok.encode_marked(s, query)
+            ids += tok.encode_marked(s, query)
         if task == 'rag':
-            a.append(S['<a>'])                           # (answer plans already end with <a>)
-        astart = 1 if task == 'lm' else len(a)           # the loss is computed from this position on
+            ids.append(S['<a>'])                           # (answer plans already end with <a>)
+        astart = 1 if task == 'lm' else len(ids)           # the loss is computed from this position on
         if answer:
-            a += tok.encode(answer, False) if task == 'rag' else tok.encode_marked(answer, False)
-        a.append(S['<eos>'])
-        if len(a) > CTX:
+            ids += tok.encode(answer, False) if task == 'rag' else tok.encode_marked(answer, False)
+        ids.append(S['<eos>'])
+        if len(ids) > CTX:
             stats['dropped'] += 1
             continue
-        enc.append((task, a, astart))
+        enc.append((task, ids, astart))
         st = stats['tasks'].setdefault(task, {'n': 0, 'tokens': 0, 'maxLen': 0})
-        st['n'], st['tokens'], st['maxLen'] = st['n'] + 1, st['tokens'] + len(a), max(st['maxLen'], len(a))
+        st['n'], st['tokens'], st['maxLen'] = st['n'] + 1, st['tokens'] + len(ids), max(st['maxLen'], len(ids))
     shuffle(enc)
     n_val = int(len(enc) * 0.025 + 0.5)
     train = enc[n_val:]
     for qs, r_ins in ((passive, p_rng), (extra, e_rng)):  # the added questions, at random places of the training part
         for q, lf in qs:
-            a = [S['<parse>']] + tok.encode_marked(q, True) + [S['<lf>']]
-            a, astart = a + tok.encode_marked(R.lf(Obj(lf)), False) + [S['<eos>']], len(a)
-            if len(a) > CTX:
+            ids = [S['<parse>']] + tok.encode_marked(q, True) + [S['<lf>']]
+            ids, astart = ids + tok.encode_marked(R.lf(Obj(lf)), False) + [S['<eos>']], len(ids)
+            if len(ids) > CTX:
                 stats['dropped'] += 1
                 continue
-            train.insert(int(r_ins.rnd() * (len(train) + 1)), ('parse', a, astart))
+            train.insert(int(r_ins.rnd() * (len(train) + 1)), ('parse', ids, astart))
             st = stats['tasks']['parse']
-            st['n'], st['tokens'], st['maxLen'] = st['n'] + 1, st['tokens'] + len(a), max(st['maxLen'], len(a))
+            st['n'], st['tokens'], st['maxLen'] = st['n'] + 1, st['tokens'] + len(ids), max(st['maxLen'], len(ids))
     enc = enc[:n_val] + train
     for name, part in (('val.bin', enc[:n_val]), ('train.bin', enc[n_val:])):
         write_bin(os.path.join(OUT, name), part, len(tok.vocab), CTX)
     with open(os.path.join(OUT, 'test.json'), 'w', encoding='utf-8') as f:
         json.dump(test, f, ensure_ascii=False)
-    count = lambda o: (len(o) if o and isinstance(o[0], str) else sum(count(x) for x in o)) if isinstance(o, list) else sum(count(x) for x in o.values())
+    def count(o: Any) -> int:
+        return (len(o) if o and isinstance(o[0], str) else sum(count(x) for x in o)) if isinstance(o, list) else sum(count(x) for x in o.values())
+
     stats.update(vocab=len(tok.vocab), ctx=CTX, merges=len(definition['merges']), words=len(wf), sequences=len(enc), train=len(enc) - n_val,
-                 val=n_val, tokens=sum(len(a) for _, a, _ in enc), plans=n_plan, heldOut={k: len(v) for k, v in test.items()},
+                 val=n_val, tokens=sum(len(ids) for _, ids, _ in enc), plans=n_plan, heldOut={k: len(v) for k, v in test.items()},
                  sites=len(SITE_LIST), frames=count([QG.F, QG.PERT, QG.PERT_Y, QG.PERT_0, QG.OPEN1, QG.OPEN2, QG.STATE, QG.THIRD, QG.PASSIVE]))
     with open(os.path.join(OUT, 'datagen.json'), 'w', encoding='utf-8') as f:
         json.dump(stats, f, indent=1)
-    seen, sample = {}, []
-    for task, a, astart in enc:
+    seen: dict[str, int] = {}
+    sample: list[str] = []
+    for task, ids, astart in enc:
         seen[task] = seen.get(task, 0) + 1
         if seen[task] <= 14:
-            sample.append('[%s] %s  =>  %s' % (task, tok.decode(a[:astart], special=True), tok.decode(a[astart:], special=True)))
+            sample.append('[%s] %s  =>  %s' % (task, tok.decode(ids[:astart], special=True), tok.decode(ids[astart:], special=True)))
     with open(os.path.join(OUT, 'samples.txt'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(sorted(sample)) + '\n')
 

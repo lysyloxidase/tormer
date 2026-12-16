@@ -18,6 +18,7 @@ STATE    phrases for states such as hypoxia          THIRD   a third entity tagg
 PRE, SUF, FILL, GENERAL   prefixes, suffixes, filler words, general English words (noise)
 OODF, OODW, OOD0          out-of-scope questions
 """
+from typing import Any
 
 VERBS = {
     0: [
@@ -192,7 +193,7 @@ PERT_0 = [
     'which processes are affected by {NP}',
 ]
 
-F = {
+F: dict[str, Any] = {
     'EFFECT': [
         'how {does:X} {X} {V0} {Y}', 'how {does:X} {X} act on {Y}', 'how {is:Y} {Y} {V0ed} by {X}',
         'how exactly {does:X} {X} {V0} {Y}', 'in what way {does:X} {X} {V0} {Y}',

@@ -15,10 +15,12 @@ import signal
 import time
 from math import cos, exp, log, pi, sqrt, sumprod, tanh
 from multiprocessing import Pool
+from multiprocessing.pool import Pool as ProcessPool
 from operator import add, mul
+from typing import Any
 
 from tormer.knowledge.base import Rng, read_bin
-from tormer.model.model import EPS, GELU_C, Model, init_params, n_params, replace, save
+from tormer.model.model import EPS, GELU_C, Mat, Model, Params, init_params, n_params, replace, save
 from tormer.paths import OUT
 
 SHARDS = 12                            # a batch is always cut into 12 groups, whatever the number of processes
@@ -27,28 +29,32 @@ B1, B2, WD = 0.9, 0.98, 0.01
 
 
 # ---------- building blocks: each has a forward function and the matching backward function ----------
-def lin(X, W):
+Seq = tuple[list[int], int]                              # (tokens, where the answer starts)
+Pass = tuple[float, int, int, Params | None]             # (loss sum, tokens, sequences, gradients)
+
+
+def lin(X: Mat, W: Mat) -> Mat:
     """Y = X W^T: every row of X (one token) times every row of W."""
     return [[sumprod(x, w) for w in W] for x in X]
 
 
-def lin_back(dY, W):
+def lin_back(dY: Mat, W: Mat) -> Mat:
     """Gradient with respect to the input of lin: dX = dY W."""
     cols = list(zip(*W))
     return [[sumprod(d, c) for c in cols] for d in dY]
 
 
-def grad_w(dY, X):
+def grad_w(dY: Mat, X: Mat) -> Mat:
     """Gradient with respect to the matrix of lin: dW = dY^T X, summed over all tokens."""
     cols = list(zip(*X))
     return [[sumprod(d, c) for c in cols] for d in zip(*dY)]
 
 
-def add_rows(A, B):
+def add_rows(A: Mat, B: Mat) -> Mat:
     return [list(map(add, a, b)) for a, b in zip(A, B)]
 
 
-def ln_fwd(X, gb):
+def ln_fwd(X: Mat, gb: Mat) -> tuple[Mat, list[tuple[list[float], float]]]:
     g, b, n, Y, cache = gb[0], gb[1], len(gb[0]), [], []
     for x in X:
         m = sum(x) / n
@@ -60,7 +66,7 @@ def ln_fwd(X, gb):
     return Y, cache
 
 
-def ln_back(dY, cache, gb):
+def ln_back(dY: Mat, cache: list[tuple[list[float], float]], gb: Mat) -> tuple[Mat, Mat]:
     g, n, dX = gb[0], len(gb[0]), []
     for d, (xh, r) in zip(dY, cache):
         dh = list(map(mul, d, g))
@@ -70,7 +76,7 @@ def ln_back(dY, cache, gb):
     return dX, [[sumprod(d, h) for d, h in zip(dcols, zip(*[c[0] for c in cache]))], [sum(d) for d in dcols]]
 
 
-def gelu_fwd(Hm):
+def gelu_fwd(Hm: Mat) -> tuple[Mat, Mat]:
     A, dA = [], []
     for h in Hm:
         th = [tanh(GELU_C * (x + 0.044715 * x * x * x)) for x in h]
@@ -79,11 +85,13 @@ def gelu_fwd(Hm):
     return A, dA
 
 
-def att_fwd(QKV, spans, D, H):
+def att_fwd(QKV: Mat, spans: list[tuple[int, int]], D: int, H: int) -> tuple[Mat, list[Mat]]:
     """Causal self-attention. QKV: one row per token = query | key | value. spans: (first row, length) of every sequence.
     Returns the output rows and, for the backward pass, the attention weights of every (sequence, head)."""
     dh = D // H
-    scale, Y, weights = 1.0 / sqrt(dh), [[] for _ in QKV], []
+    scale = 1.0 / sqrt(dh)
+    Y: Mat = [[] for _ in QKV]
+    weights: list[Mat] = []
     for o, T in spans:
         rows = QKV[o:o + T]
         for h in range(H):
@@ -105,12 +113,15 @@ def att_fwd(QKV, spans, D, H):
     return Y, weights
 
 
-def att_back(dY, QKV, weights, spans, D, H):
+def att_back(dY: Mat, QKV: Mat, weights: list[Mat], spans: list[tuple[int, int]], D: int, H: int) -> Mat:
     dh = D // H
-    scale, dQKV, it = 1.0 / sqrt(dh), [None] * len(QKV), iter(weights)
+    scale, it = 1.0 / sqrt(dh), iter(weights)
+    dQKV: list[Any] = [None] * len(QKV)                  # every row is filled below
     for o, T in spans:
         rows, zeros = QKV[o:o + T], [0.0] * T
-        dq, dk, dv = [[] for _ in range(T)], [[] for _ in range(T)], [[] for _ in range(T)]
+        dq: Mat = [[] for _ in range(T)]
+        dk: Mat = [[] for _ in range(T)]
+        dv: Mat = [[] for _ in range(T)]
         for h in range(H):
             lo, Ps = h * dh, next(it)
             q = [r[lo:lo + dh] for r in rows]
@@ -136,11 +147,14 @@ def att_back(dY, QKV, weights, spans, D, H):
 
 
 # ---------- one pass over a group of sequences ----------
-def group_pass(P, cfg, seqs, backward=True):
+def group_pass(P: Params, cfg: dict[str, int], seqs: list[Seq], backward: bool = True) -> Pass:
     """Forward pass and (if wanted) backward pass over a group of sequences (tokens, start of the answer).
     Returns (sum of the losses, number of predicted tokens, number of correct ones, gradients)."""
     D, L, H, wte, wpe = cfg['D'], cfg['L'], cfg['H'], P['wte'], P['wpe']
-    toks, pos, spans, targets = [], [], [], []
+    toks: list[int] = []
+    pos: list[int] = []
+    spans: list[tuple[int, int]] = []
+    targets: list[tuple[int, int]] = []              # (row, the token it should predict)
     for s, astart in seqs:                               # token t predicts token t + 1; only the answer part counts
         o, T = len(toks), len(s) - 1
         toks += s[:-1]
@@ -199,22 +213,23 @@ def group_pass(P, cfg, seqs, backward=True):
     return loss, len(targets), correct, G
 
 
-def start_worker():
+def start_worker() -> None:
     """Runs once in every worker process. No garbage collector (there are no reference cycles here, it would only cost
     time), and Ctrl+C is left to the main process, which then stops cleanly."""
     gc.disable()
     signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
-def work(task):
+def work(task: tuple[bytes, dict[str, int], list[Seq], bool]) -> Pass:
     """Runs in a worker process: one group of sequences."""
     blob, cfg, seqs, backward = task
     return group_pass(pickle.loads(blob), cfg, seqs, backward)
 
 
-def split(seqs, n=SHARDS):
+def split(seqs: list[Seq], n: int = SHARDS) -> list[list[Seq]]:
     """Cuts a batch into n groups with about the same number of tokens (longest sequences first)."""
-    groups, load = [[] for _ in range(n)], [0] * n
+    groups: list[list[Seq]] = [[] for _ in range(n)]
+    load = [0] * n
     for s in sorted(seqs, key=lambda s: -len(s[0])):
         i = load.index(min(load))
         groups[i].append(s)
@@ -222,7 +237,7 @@ def split(seqs, n=SHARDS):
     return [g for g in groups if g]
 
 
-def run(pool, P, cfg, seqs, backward):
+def run(pool: ProcessPool | None, P: Params, cfg: dict[str, int], seqs: list[Seq], backward: bool) -> Pass:
     """One pass over a batch, in parallel. The groups are summed in a fixed order, so the result does not depend
     on the number of processes."""
     blob = pickle.dumps(P, protocol=pickle.HIGHEST_PROTOCOL)
@@ -236,7 +251,7 @@ def run(pool, P, cfg, seqs, backward):
     return loss, n, correct, G
 
 
-def learning_rate(step, steps, lr0):
+def learning_rate(step: int, steps: int, lr0: float) -> float:
     """Linear warm-up, then a cosine decay to 8% of the peak."""
     warm = steps // 10 + 1 if steps < 1500 else 150
     if step <= warm:
@@ -244,7 +259,7 @@ def learning_rate(step, steps, lr0):
     return lr0 * (0.08 + 0.92 * 0.5 * (1.0 + cos(pi * (step - warm) / max(steps - warm, 1))))
 
 
-def adamw(P, G, M, V, step, lr, scale):
+def adamw(P: Params, G: Params, M: Params, V: Params, step: int, lr: float, scale: float) -> None:
     """One AdamW update. scale turns the summed gradient into the (clipped) mean gradient."""
     c1, c2 = 1.0 - B1 ** step, 1.0 - B2 ** step
     a, rc2 = lr / c1, 1.0 / sqrt(c2)
@@ -259,7 +274,7 @@ def adamw(P, G, M, V, step, lr, scale):
 
 
 # ---------- the training loop ----------
-def train(a):
+def train(a: argparse.Namespace) -> None:
     train_seqs, vocab, ctx = read_bin(os.path.join(OUT, 'train.bin'))
     val_seqs = read_bin(os.path.join(OUT, 'val.bin'))[0][:a.val]
     model_path, state_path, log_path = (os.path.join(OUT, a.name + ext) for ext in ('.json', '.state.pickle', '.log.csv'))
@@ -290,7 +305,8 @@ def train(a):
     print('done: %s' % model_path)
 
 
-def loop(a, cfg, P, st, train_seqs, val_seqs, pool, model_path, state_path, log_path):
+def loop(a: argparse.Namespace, cfg: dict[str, int], P: Params, st: dict[str, Any], train_seqs: list[Seq], val_seqs: list[Seq],
+         pool: ProcessPool | None, model_path: str, state_path: str, log_path: str) -> None:
     every, t0, seen0 = a.every, time.time(), st['seen']
     for step in range(st['step'] + 1, a.steps + 1):
         batch, n_tok = [], 0
@@ -303,6 +319,7 @@ def loop(a, cfg, P, st, train_seqs, val_seqs, pool, model_path, state_path, log_
             batch.append(s)
             n_tok += len(s[0])
         loss, n, _, G = run(pool, P, cfg, batch, True)
+        assert G is not None                             # a backward pass returns gradients
         norm = sqrt(sum(sumprod(r, r) for m in G.values() for r in m)) / n
         lr = learning_rate(step, a.steps, a.lr)
         adamw(P, G, st['M'], st['V'], step, lr, (1.0 / norm if norm > 1.0 else 1.0) / n)       # clip the gradient at norm 1
@@ -326,7 +343,7 @@ def loop(a, cfg, P, st, train_seqs, val_seqs, pool, model_path, state_path, log_
                 f.write('%d,%.5f,%.5f,%.4f,%.6g,%.0f,%.1f\n' % (step, st['ema'], vl / vn, vc / vn, lr, speed, el))
 
 
-def check():
+def check() -> None:
     """Gradient check: the backward pass must agree with gradients measured by nudging single weights."""
     seqs, vocab, ctx = read_bin(os.path.join(OUT, 'val.bin'))
     seqs = [s for s in seqs if len(s[0]) < 40][:6]
@@ -336,6 +353,7 @@ def check():
         for r in m:
             r[:] = [x + 0.1 * rng.normal() for x in r]
     loss, n, _, G = group_pass(P, cfg, seqs)
+    assert G is not None
     step_loss = sum(Model(cfg, P).loss(*s) * (len(s[0]) - max(s[1], 1)) for s in seqs)
     print('loss of the batch pass %.10f, of the token-by-token pass in model.py %.10f' % (loss / n, step_loss / n))
     worst, h = 0.0, 1e-5

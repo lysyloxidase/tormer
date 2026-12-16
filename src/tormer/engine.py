@@ -12,7 +12,9 @@ import json
 import os
 import re
 import time
+from collections.abc import Callable, Iterable, Sequence
 from math import exp
+from typing import Any, Literal, overload
 
 from tormer.graph.graph import Graph, arrow
 from tormer.knowledge.base import KB, Obj
@@ -34,7 +36,7 @@ split_sents = lambda t: [s for s in re.split(r'(?<=[.!?])\s+', t) if s]
 cap = lambda s: s[0].upper() + s[1:]
 
 
-def edit_dist(a, b, limit):
+def edit_dist(a: str, b: str, limit: int) -> int:
     """Edit distance with swaps of neighbours (Damerau-Levenshtein); gives up above the limit."""
     if abs(len(a) - len(b)) > limit:
         return limit + 1
@@ -52,7 +54,7 @@ def edit_dist(a, b, limit):
     return prev[-1]
 
 
-def sign_seq(text):
+def sign_seq(text: str) -> str:
     """What a sentence claims about signs: Y/N for a leading yes/no, then + or - for every signed verb, in order."""
     first = re.match(r'(yes|no)\b', text, re.I)
     return ('' if not first else first.group(1)[0].upper()) + ''.join('+' if w in POS_WORDS else '-' if w in NEG_WORDS else ''
@@ -60,8 +62,9 @@ def sign_seq(text):
 
 
 class Engine:
-    def __init__(self, model=None, tok_def=None, kb=KB, min_conf=0.5, sign_sure=0.7, boost=(0.001, 0.002), card_penalty=0.001,
-                 learned=True, why_text=True, wording=True, by_what=True):
+    def __init__(self, model: tm.Model | None = None, tok_def: dict[str, Any] | None = None, kb: type[KB] = KB, min_conf: float = 0.5,
+                 sign_sure: float = 0.7, boost: tuple[float, float] = (0.001, 0.002), card_penalty: float = 0.001,
+                 learned: bool = True, why_text: bool = True, wording: bool = True, by_what: bool = True) -> None:
         if tok_def is None:
             with open(os.path.join(OUT, 'tokenizer.json'), encoding='utf-8') as f:
                 tok_def = json.load(f)
@@ -85,9 +88,10 @@ class Engine:
         self.vdb.learned = Retriever.load(self.tok, recs) if learned else None    # step 16: out/retriever.json, if trained
         self.rec_by_id = {r.id: r for r in recs}
         # --- cross index graph <-> text: a relation is "supported" by a passage in which one sentence names both entities ---
-        self.edge_chunks, self.chunk_edges = {}, {}
+        self.edge_chunks: dict[int, list[str]] = {}              # relation -> passages
+        self.chunk_edges: dict[str, list[int]] = {}              # passage -> relations
         for r in recs:
-            es = {}
+            es: dict[int, int] = {}
             for s in split_sents(r.text):
                 named = {v for k, v, _, _ in self.lex.segment(s) if k == 'ent'}
                 es.update((e.i, 1) for e in self.G.edges if e.s in named and e.o in named)
@@ -102,7 +106,7 @@ class Engine:
         self.always = {i for ph in fixed for i in self.tok.encode(ph) if self.tok.is_ent(i)}
 
     @classmethod
-    def load(cls, path=None, **kw):
+    def load(cls, path: str | None = None, **kw: Any) -> 'Engine':
         """Engine with the trained model from out/model.json (or without a model when the file is missing)."""
         path = path or os.path.join(OUT, 'model.json')
         if not os.path.exists(path):
@@ -111,12 +115,14 @@ class Engine:
         return cls(tm.Model(cfg, P), **kw)
 
     # ---------- 1. entity linking ----------
-    def fuzzy(self, w):
+    def fuzzy(self, w: str) -> tuple[str, str] | None:
         """A word that is not in the corpus may be an inflected or misspelt entity name: the name with an ending ("insulins"),
         or, for words of seven letters and more, one edit away with the same first letter ("rapamycine")."""
         if len(w) < 5 or w in self.corpus_words or w in STOP:
             return None
-        best, bd, tie = None, 99, False
+        best: tuple[str, str] | None = None
+        bd: float = 99
+        tie = False
         for k in self.fuzzy_keys:
             cp = 0
             while cp < len(w) and cp < len(k) and w[cp] == k[cp]:
@@ -134,7 +140,7 @@ class Engine:
                 tie = True
         return None if tie else best
 
-    def link(self, q):
+    def link(self, q: str) -> list[Obj]:
         """The entities a question mentions: exact names and synonyms, plus approximate matches."""
         ments = []
         for kind, v, pos, n in self.lex.segment(q, True):
@@ -146,7 +152,7 @@ class Engine:
                     ments.append(Obj(id=m[0], pos=pos, len=n, surface=v, fuzzy=True, via=m[1]))
         return ments
 
-    def encode_question(self, q, ments):
+    def encode_question(self, q: str, ments: list[Obj]) -> list[int]:
         """The question as tokens; approximate matches become entity tokens too."""
         s, at = '', 0
         for m in ments:
@@ -156,12 +162,13 @@ class Engine:
         return self.tok.encode_marked(s + q[at:], True)
 
     # ---------- 2. semantic parsing: the transformer writes the logical form, token by token, inside a grammar ----------
-    def direction_words(self, q, ments, x):
+    def direction_words(self, q: str, ments: list[Obj], x: str) -> dict[int, str]:
         """The directions that the grammar's perturbation phrases give to entity x in question q, and the phrases."""
         text = q
         for k, m in sorted(enumerate(ments), key=lambda t: -t[1].pos):
             text = text[:m.pos] + ' §%d§ ' % k + text[m.pos + m.len:]
-        text, found = flat(text), {}
+        text = flat(text)
+        found: dict[int, str] = {}
         for rx, d, states_only, phrase in self.wording:
             if states_only and self.G.nodes[x].t != 'state':
                 continue
@@ -170,22 +177,33 @@ class Engine:
                     found.setdefault(d, phrase)
         return found
 
-    def parse(self, q_ids, ments, q=None):
+    def parse(self, q_ids: list[int], ments: list[Obj], q: str | None = None) -> Obj:
         """At every step only tokens that the grammar allows can be chosen: an intent first, then its arguments. Entity
         arguments must be entities that the question mentions. The probability the unconstrained model gave to each chosen
         token is kept; a low value means the model wanted to say something the grammar forbids, or was unsure."""
         tok, S, m = self.tok, self.S, self.model
+        assert m is not None                                     # reading a question needs the model
         ents = list(dict.fromkeys(x.id for x in ments))
         kind = lambda i: self.G.nodes[i].t
         st, scores = m.read([S['<parse>']] + q_ids[:self.max_len - 12] + [S['<lf>']])
-        probs, out, last, signs = [], [], [], None
+        probs: list[float] = []
+        out: list[int] = []
+        last: list[tuple[float, int]] = []
+        signs: dict[str, float] | None = None
 
-        def pick(allowed):
+        def pick(allowed: Sequence[int]) -> list[tuple[float, int]]:
+            assert scores is not None
             mx = max(scores)
             z = sum(exp(v - mx) for v in scores)
             return sorted(((exp(scores[i] - mx) / z, i) for i in allowed), key=lambda t: -t[0])
 
-        def take(allowed, optional=False):
+        @overload
+        def take(allowed: list[int], optional: Literal[False] = False) -> int: ...
+
+        @overload
+        def take(allowed: list[int], optional: Literal[True]) -> int | None: ...
+
+        def take(allowed: list[int], optional: bool = False) -> int | None:
             nonlocal scores
             last[:] = pick(allowed + ([S['<eos>']] if optional else []))      # the options of this step, best first
             p, i = last[0]
@@ -256,14 +274,14 @@ class Engine:
         return Obj(lf=lf, conf=min(probs), p_intent=p_intent, alts=alts, out=out, signs=signs,
                    by_what=by_what if by_what != intent else None)
 
-    def sign_text(self, lf, signs):
+    def sign_text(self, lf: Obj, signs: dict[str, float]) -> str:
         """The two readings the model weighed: two lists (IN, OUT) or two directions (PERTURB), with their probabilities."""
         if lf.intent == 'PERTURB':
             return 'up %d%%, down %d%%' % (round(100 * signs['<up>']), round(100 * signs['<down>']))
         a, b = round(100 * signs.get('<+>', 0)), round(100 * signs.get('<->', 0))
         return ('activators %d%%, inhibitors %d%%' if lf.intent == 'IN' else 'what it activates %d%%, what it inhibits %d%%') % (a, b)
 
-    def lf_text(self, lf):
+    def lf_text(self, lf: Obj) -> str:
         L = lambda i: self.G.nodes[i].l if i else ''
         it, x, y = lf.intent, L(lf.x), L(lf.y)
         return {'EFFECT': 'effect(%s on %s)' % (x, y),
@@ -276,22 +294,22 @@ class Engine:
                 'DIS': 'disease(%s)' % x, 'DEFINE': 'define(%s)' % x, 'TEXT': 'look-up-in-text', 'OOD': 'out-of-scope'}[it]
 
     # ---------- 3. wording an answer plan: entities and phosphosites may only come from the prompt ----------
-    def mask_for(self, prompt_ids):
+    def mask_for(self, prompt_ids: list[int]) -> Callable[[list[float], list[int]], None]:
         tok, S = self.tok, self.S
         allow = self.always | {i for i in prompt_ids if tok.is_ent(i) or tok.is_site(i)}
         banned = [v for v in range(tok.n_special) if v not in (S['<cap>'], S['<eos>'])]
         banned += [v for v in range(tok.ent_lo, tok.site_hi) if v not in allow]
 
-        def mask(scores, out):
+        def mask(scores: list[float], out: list[int]) -> None:
             for v in banned:
                 scores[v] = NEG_INF
         return mask
 
-    def signature(self, ids):
+    def signature(self, ids: Sequence[int]) -> str:
         """What an answer claims, stripped of wording: the entities and sites in order, and the sequence of signed verbs."""
         return ','.join(str(i) for i in ids if self.tok.is_ent(i) or self.tok.is_site(i)) + '|' + sign_seq(self.tok.decode(ids))
 
-    def verify_kag(self, gen, plan):
+    def verify_kag(self, gen: list[int], plan: Obj) -> Obj:
         variants = [self.tok.encode_marked(v) for v in self.real.variants(plan)]
         ref = self.tok.decode(variants[0])
         if gen in variants:
@@ -302,21 +320,23 @@ class Engine:
                    detail="the model's sentence did not carry the facts of the plan; the planner's sentence is shown instead")
 
     # ---------- 4. reading a passage: which sentence answers the question? ----------
-    def choose_sentence(self, prompt_ids, sents):
+    def choose_sentence(self, prompt_ids: list[int], sents: list[str]) -> tuple[int, float]:
         """The transformer's own choice. It may only write one of the passage's sentences: decoding runs inside a prefix
         tree of the candidates, the model decides at every branching point, and as soon as one candidate is left the
         choice is made. Returns (index of the sentence, probability the model gave it)."""
         cands = [self.tok.encode(s) for s in sents]
+        assert self.model is not None
         st, scores = self.model.read(prompt_ids)
         alive, n, conf = list(range(len(cands))), 0, 1.0
         while len(alive) > 1 and st['n'] < self.model.C:
-            options = {}
+            options: dict[int, list[int]] = {}
             for i in alive:
                 options.setdefault(cands[i][n] if n < len(cands[i]) else self.S['<eos>'], []).append(i)
             if len(options) > 1:
+                assert scores is not None
                 mx = max(scores)
                 z = sum(exp(v - mx) for v in scores)
-                nxt = max(options, key=lambda t: scores[t])
+                nxt = max(options, key=scores.__getitem__)
                 conf *= exp(scores[nxt] - mx) / z
             else:
                 nxt = next(iter(options))
@@ -327,13 +347,13 @@ class Engine:
                 scores = self.model.step(nxt, st)
         return alive[0], conf
 
-    def overlap(self, sents, q):
+    def overlap(self, sents: list[str], q: str) -> list[int]:
         """For every sentence: the number of word stems it shares with the question, plus two for every shared entity."""
-        qw, qe = self.emb.terms(q, True)
-        qw, qe = {stem(w) for w in qw}, set(qe)
+        words, ents = self.emb.terms(q, True)
+        qw, qe = {stem(w) for w in words}, set(ents)
         return [sum(stem(w) in qw for w in self.emb.terms(s)[0]) + 2 * sum(e in qe for e in self.emb.terms(s)[1]) for s in sents]
 
-    def pick_sentence(self, sents, q, prompt):
+    def pick_sentence(self, sents: list[str], q: str, prompt: list[int]) -> tuple[int, Obj]:
         """The answering sentence of a passage: the one that shares most with the question (the first one on a tie).
         This simple rule was measured to read better than the small transformer, so the rule decides; the model's own
         choice is computed too and reported next to it. Returns (index, how it was chosen)."""
@@ -347,7 +367,7 @@ class Engine:
         return i, how
 
     # ---------- 5. retrieval: vector index + BM25, then two graph-aware boosts ----------
-    def retrieve(self, q, ments, k=5):
+    def retrieve(self, q: str, ments: list[Obj], k: int = 5) -> list[Obj]:
         seeds = list(dict.fromkeys(m.id for m in ments))
         ppr = self.G.ppr(seeds) if seeds else None
         hits = self.vdb.search(q, 12)
@@ -360,11 +380,11 @@ class Engine:
                                                  # that wants a definition is answered from the card anyway (DEFINE)
         return sorted(hits, key=lambda h: -h.final)[:k]
 
-    def sources_for(self, keys):
+    def sources_for(self, keys: Iterable[str]) -> list[Obj]:
         return [self.refs[k] for k in dict.fromkeys(keys) if k in self.refs]
 
     # ---------- 6. the whole pipeline ----------
-    def answer(self, question):
+    def answer(self, question: str) -> Obj:
         t0, tok, S = time.time(), self.tok, self.S
         q = re.sub(r'\s+', ' ', re.sub('[⟦⟧]', ' ', str(question))).strip()[:400]
         ments = self.link(q)
@@ -422,6 +442,7 @@ class Engine:
             r.text = ('This system only answers questions about the mTOR pathway. The question names no element of the pathway, '
                       'and nothing close to it was found in the text passages.')
         else:
+            assert top is not None                               # the search always finds something
             r.mode, r.passage = 'RAG', top.rec
             card = top.rec.kind == 'card'
             sents = split_sents(top.rec.text[top.rec.text.index(': ') + 2:] if card else top.rec.text)
@@ -436,7 +457,7 @@ class Engine:
         r.t_total = time.time() - t0
         return r
 
-    def both_lists(self, r, lf, plan):
+    def both_lists(self, r: Obj, lf: Obj, plan: Obj) -> Obj:
         """A list question whose sign the model was not sure of: both lists, each as long as it is on its own (the plan
         for all regulators together keeps only the six strongest of both kinds), and a note that says so."""
         key = 'y' if lf.intent == 'IN' else 'x'
@@ -452,14 +473,14 @@ class Engine:
                           if len(found) == 1 else ''))
         return plan
 
-    def both_ways(self, r, lf, plan):
+    def both_ways(self, r: Obj, lf: Obj, plan: Obj) -> Obj:
         """A perturbation whose direction the model was not sure of: what raising X does, and what lowering it does."""
         plan.twin = self.solver.solve(Obj(lf, dir=-lf.dir))
         r.notes.append('The model was not sure whether the question is about raising or lowering %s (%s), so both are described.'
                        % (self.G.nodes[lf.x].l, self.sign_text(lf, r.parse.signs)))
         return plan
 
-    def answer_kag(self, r, lf, plan, t0):
+    def answer_kag(self, r: Obj, lf: Obj, plan: Obj, t0: float) -> Obj:
         tok = self.tok
         r.mode, r.lf, r.plan = 'KAG', lf, plan
         r.pre, r.post = self.real.notes(plan)
@@ -483,7 +504,7 @@ class Engine:
         r.text = ' '.join(r.pre + [r.body] + r.post)
         used = list(dict.fromkeys(plan.used + [e.i for e in (plan.opp.edges if plan.opp else [])] + (plan.twin.used if plan.twin else [])))
         r.sources = self.sources_for([k for i in used for k in self.G.edges[i].refs])
-        cover = {}
+        cover: dict[str, int] = {}
         for i in plan.used:
             for c in self.edge_chunks.get(i, []):
                 cover[c] = cover.get(c, 0) + 1
@@ -491,23 +512,24 @@ class Engine:
         r.t_total = time.time() - t0
         return r
 
-    def complete(self, prefix, temperature=0.7, max_new=40, seed=1):
+    def complete(self, prefix: str, temperature: float = 0.7, max_new: int = 40, seed: int = 1) -> str:
         """Plain language modelling: the model continues a text about the pathway."""
         from tormer.knowledge.base import Rng
+        assert self.model is not None
         ids = [self.S['<lm>']] + self.tok.encode(prefix, True)
         ban = [v for v in range(self.tok.n_special) if v not in (self.S['<cap>'], self.S['<eos>'])]
 
-        def mask(scores, out):
+        def mask(scores: list[float], out: list[int]) -> None:
             for v in ban:
                 scores[v] = NEG_INF
         return self.tok.decode(ids[1:] + self.model.generate(ids, self.S['<eos>'], max_new, mask, temperature, Rng(seed)))
 
-    def source_line(self, s):
+    def source_line(self, s: Obj) -> str:
         """One source as text. Papers of which only the abstract or the title was read are marked."""
         mark = '' if s.read.startswith('full text') else ' (not read in full)'
         return '%s %d, %s%s. %s. https://doi.org/%s' % (s.first, s.year, s.journal, mark, s.title, s.doi)
 
-    def report(self, r):
+    def report(self, r: Obj) -> str:
         """The answer with everything that led to it, as plain text."""
         lines = ['Q: ' + r.q, 'A: ' + r.text, '']
         if r.ments:

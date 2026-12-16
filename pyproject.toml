@@ -42,9 +42,14 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 
 [[tool.mypy.overrides]]
-# modules whose functions are all typed (roadmap 0.4b); the list grows module by module
-module = ["tormer", "tormer.__main__", "tormer.paths", "tormer.knowledge.*", "tormer.graph.*", "tormer.reasoning.*",
-          "tormer.language.text", "tormer.language.realizer", "tormer.retrieval.*", "tormer.model.*"]
+# every function of the package is typed (roadmap 0.4b)
+module = ["tormer", "tormer.*"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+# the data generator and the training script reuse short names for new values, section by section
+module = ["tormer.training.datagen", "tormer.training.train"]
+allow_redefinition_new = true
+local_partial_types = true
