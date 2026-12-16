@@ -9,11 +9,11 @@ Run:  python -m tormer.reasoning.solver
 """
 from collections.abc import Sequence
 
-from tormer.graph.graph import Graph, signed
+from tormer.graph.graph import Edge, Graph, signed
 from tormer.knowledge.base import Obj
 
 
-def top(edges: Sequence[Obj], n: int = 6) -> list[Obj]:
+def top(edges: Sequence[Edge], n: int = 6) -> list[Edge]:
     return sorted(edges, key=lambda e: (e.cond, -e.w, e.i))[:n]
 
 

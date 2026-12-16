@@ -5,9 +5,10 @@ and personalized PageRank.
 Run:  python -m tormer.graph.graph
 """
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import Any
 
-from tormer.knowledge.base import KB, Obj
+from tormer.knowledge.base import KB, Entity, Obj
 
 State = tuple[str, int, int, int]                   # (node, net sign, passed mTORC1?, class)
 
@@ -17,34 +18,53 @@ COND_PEN, LIFT_COST, MAX_HOPS, FB_MAX_HOPS, OPP_MARGIN = 2.5, 1.3, 8, 6, 4
 CORE = 'mTORC1'
 
 
-def signed(e: Obj) -> bool:
+@dataclass(slots=True)
+class Edge:
+    """A relation of the graph: kind 'reg' (a signed regulation, with mechanism) or a structural one (part, loc, treat,
+    cause). i is its place in kb.EDGES; w its weight (3 canonical, 2 default, 1 weak); fb marks a feedback edge."""
+    i: int
+    s: str
+    o: str
+    w: int
+    site: str | None
+    note: str | None
+    refs: list[str]
+    cond: bool
+    sum: bool
+    fb: int
+    kind: str
+    sign: int
+    mech: str | None
+
+
+def signed(e: Edge) -> bool:
     return e.kind == 'reg' and e.sign != 0
 
 
 class Graph:
     def __init__(self, kb: type[KB] = KB) -> None:
-        self.nodes: dict[str, Obj] = {e.id: e for e in kb.entities}
-        self.edges: list[Obj] = []
-        self.out: dict[str, list[Obj]] = {i: [] for i in self.nodes}
-        self.inn: dict[str, list[Obj]] = {i: [] for i in self.nodes}
+        self.nodes: dict[str, Entity] = {e.id: e for e in kb.entities}
+        self.edges: list[Edge] = []
+        self.out: dict[str, list[Edge]] = {i: [] for i in self.nodes}
+        self.inn: dict[str, list[Edge]] = {i: [] for i in self.nodes}
         self.cache: dict[str, dict[str, dict[int, Obj | None]]] = {}
         for i, (s, rel, o, op) in enumerate(kb.edges):
             if s not in self.nodes or o not in self.nodes:
                 raise ValueError('unknown entity in relation: %s -> %s' % (s, o))
-            e = Obj(i=i, s=s, o=o, w=op.get('w', 2), site=op.get('site'), note=op.get('note'), refs=op.get('refs', []),
-                    cond=bool(op.get('cond')), sum=bool(op.get('sum')), fb=op.get('fb', 0))
             if rel in STRUCT:
-                e.update(kind=rel, sign=0, mech=None)
+                kind, sign, mech = rel, 0, None
             else:
-                e.update(kind='reg', sign={'+': 1, '-': -1}.get(rel[0], 0), mech=rel[1:] or None)
+                kind, sign, mech = 'reg', {'+': 1, '-': -1}.get(rel[0], 0), rel[1:] or None
+            e = Edge(i=i, s=s, o=o, w=op.get('w', 2), site=op.get('site'), note=op.get('note'), refs=op.get('refs', []),
+                     cond=bool(op.get('cond')), sum=bool(op.get('sum')), fb=op.get('fb', 0), kind=kind, sign=sign, mech=mech)
             self.edges.append(e)
             self.out[s].append(e)
             self.inn[o].append(e)
 
-    def out_e(self, node: str, f: Callable[[Obj], Any] | None = None) -> list[Obj]:
+    def out_e(self, node: str, f: Callable[[Edge], Any] | None = None) -> list[Edge]:
         return [e for e in self.out.get(node, []) if f is None or f(e)]
 
-    def in_e(self, node: str, f: Callable[[Obj], Any] | None = None) -> list[Obj]:
+    def in_e(self, node: str, f: Callable[[Edge], Any] | None = None) -> list[Edge]:
         return [e for e in self.inn.get(node, []) if f is None or f(e)]
 
     def complexes_of(self, node: str) -> list[str]:
@@ -53,9 +73,9 @@ class Graph:
     def parts_of(self, node: str) -> list[str]:
         return [e.s for e in self.in_e(node, lambda e: e.kind == 'part')]
 
-    def steps(self, node: str) -> list[tuple[Obj, int, float]]:
+    def steps(self, node: str) -> list[tuple[Edge, int, float]]:
         """Edges along which regulation travels: signed relations, plus the step from a component to its complex."""
-        res: list[tuple[Obj, int, float]] = []
+        res: list[tuple[Edge, int, float]] = []
         for e in self.out[node]:
             if signed(e):
                 res.append((e, e.sign, 1 + PEN[e.w] + (COND_PEN if e.cond else 0)))
@@ -95,8 +115,8 @@ class Graph:
             if u.hops >= MAX_HOPS:
                 continue
             for e, sign, cost in self.steps(u.node):
-                v = e.o
-                if on_path(u, v):
+                nxt = e.o
+                if on_path(u, nxt):
                     continue
                 is_fb = e.fb == 1 or (e.fb == 2 and u.core == 1)
                 if is_fb and u.cls == 2:                         # at most one feedback edge per route
@@ -104,9 +124,9 @@ class Graph:
                 cls = 2 if is_fb else max(u.cls, 1 if e.cond else 0)
                 if cls == 2 and u.hops + 1 > FB_MAX_HOPS:        # feedback routes are kept short
                     continue
-                nv = Obj(node=v, sign=u.sign * sign, core=u.core or int(v == CORE), cls=cls, cost=u.cost + cost,
+                nv = Obj(node=nxt, sign=u.sign * sign, core=u.core or int(nxt == CORE), cls=cls, cost=u.cost + cost,
                          hops=u.hops + 1, prev=u, via=e)
-                k = (v, nv.sign, nv.core, cls)
+                k = (nxt, nv.sign, nv.core, cls)
                 if k not in dist or nv.cost < dist[k].cost - 1e-9:
                     dist[k] = nv
                     done.discard(k)
@@ -131,7 +151,7 @@ class Graph:
         def route(st: Obj | None) -> Obj | None:
             if not st:
                 return None
-            edges: list[Obj] = []
+            edges: list[Edge] = []
             s = st
             while s.prev:
                 edges.insert(0, s.via)
@@ -178,7 +198,7 @@ class Graph:
         res.sort(key=lambda t: (t.pen, t.cost))                  # canonical routes first, then short ones
         return res
 
-    def lift_target(self, node: str) -> Obj | None:
+    def lift_target(self, node: str) -> Edge | None:
         """If an entity has no regulators of its own but belongs to a complex that has some: the edge to that complex."""
         if self.in_e(node, signed):
             return None
@@ -209,7 +229,7 @@ class Graph:
         return dict(zip(ids, p))
 
 
-def arrow(edges: Sequence[Obj], nodes: dict[str, Obj], marks: tuple[str, str, str] = (' -> ', ' -| ', ' -- ')) -> str:
+def arrow(edges: Sequence[Edge], nodes: dict[str, Entity], marks: tuple[str, str, str] = (' -> ', ' -| ', ' -- ')) -> str:
     """A route in pathway notation: insulin -> Akt -| TSC complex -| Rheb -> mTORC1."""
     s = nodes[edges[0].s].l
     for e in edges:

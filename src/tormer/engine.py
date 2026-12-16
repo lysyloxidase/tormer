@@ -17,7 +17,7 @@ from math import exp
 from typing import Any, Literal, overload
 
 from tormer.graph.graph import Graph, arrow
-from tormer.knowledge.base import KB, Obj
+from tormer.knowledge.base import KB, Obj, Ref
 from tormer.language.realizer import NEG_WORDS, POS_WORDS, Realizer
 from tormer.language.text import INTENTS, Tokenizer, norm
 from tormer.model import model as tm
@@ -380,7 +380,7 @@ class Engine:
                                                  # that wants a definition is answered from the card anyway (DEFINE)
         return sorted(hits, key=lambda h: -h.final)[:k]
 
-    def sources_for(self, keys: Iterable[str]) -> list[Obj]:
+    def sources_for(self, keys: Iterable[str]) -> list[Ref]:
         return [self.refs[k] for k in dict.fromkeys(keys) if k in self.refs]
 
     # ---------- 6. the whole pipeline ----------

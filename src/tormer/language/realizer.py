@@ -8,7 +8,7 @@ Run:  python -m tormer.language.realizer
 import re
 from collections.abc import Sequence
 
-from tormer.graph.graph import arrow
+from tormer.graph.graph import Edge, arrow
 from tormer.knowledge.base import KB, Obj
 
 VERBS = {'P': ['activates', 'activate', 'inhibits', 'inhibit'],            # proteins and complexes
@@ -64,8 +64,8 @@ class Realizer:
             return o.vm[0]
         return PVERBS[self.cls(obj)][0 if sign > 0 else 1]
 
-    def neutral(self, e: Obj, pl: bool) -> str:
-        return NEUTRAL.get(e.mech, ['acts on', 'act on'])[int(pl)]
+    def neutral(self, e: Edge, pl: bool) -> str:
+        return NEUTRAL.get(e.mech or '', ['acts on', 'act on'])[int(pl)]
 
     def list(self, items: Sequence[str]) -> str:
         return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1] if items else ''
@@ -83,7 +83,7 @@ class Realizer:
             return self.E(name.id) + ' ' + m.group(2)
         return 'on %s at %s' % (self.E(name.id), m.group(2))
 
-    def clause(self, e: Obj, start: bool = False, subj: bool = True, plural: bool | None = None, mech: bool = False) -> str:
+    def clause(self, e: Edge, start: bool = False, subj: bool = True, plural: bool | None = None, mech: bool = False) -> str:
         """One fact as a clause. start: sentence-initial subject; subj=False: no subject (after "which"); mech: add the mechanism."""
         pl = self.pl(e.s) if plural is None else plural
         sub = self.np(e.s, start) + ' ' if subj else ''
@@ -104,14 +104,14 @@ class Realizer:
                 s += ' ' + re.sub('^on ', 'of ', self.site_phrase(e.site)) if e.mech == 'phos' else ' (' + self.site_phrase(e.site, True) + ')'
         return s
 
-    def chain(self, edges: Sequence[Obj], start: bool) -> str:
+    def chain(self, edges: Sequence[Edge], start: bool) -> str:
         """A route as one sentence: "X inhibits A, which activates B, which ..."."""
         s = self.clause(edges[0], start=start)
         for prev, e in zip(edges, edges[1:]):
             s += ', which ' + self.clause(e, subj=False, plural=self.pl(prev.o))
         return s
 
-    def arrow(self, edges: Sequence[Obj]) -> str:
+    def arrow(self, edges: Sequence[Edge]) -> str:
         return arrow(edges, self.by_id, ARROWS)
 
     def pert_np(self, x: str, direction: int, start: bool = False) -> str:
@@ -129,7 +129,7 @@ class Realizer:
         return cap('activation of ' if up else 'inhibition of ') + self.np(x)
 
     # ---------- the prompt: what the transformer reads ----------
-    def fact(self, e: Obj) -> str:
+    def fact(self, e: Edge) -> str:
         if e.kind != 'reg':
             return self.E(e.s) + '⟦<%s>⟧' % ('loc@' if e.kind == 'loc' else e.kind) + self.E(e.o)
         return (self.E(e.s) + SIGN_TOK[e.sign] + ('⟦m:%s⟧' % e.mech if e.mech else '') + self.E(e.o)
@@ -182,7 +182,7 @@ class Realizer:
             return '%s %s %s, but not directly. The route: %s.' % (self.np(x, True), vb, self.np(y), self.chain(p.facts, False)) + flags
         return '%s indirectly %s %s. %s.' % (self.np(x, True), vb, self.np(y), self.chain(p.facts, True)) + flags
 
-    def grouped(self, x: str, facts: Sequence[Obj], v: int) -> str:
+    def grouped(self, x: str, facts: Sequence[Edge], v: int) -> str:
         """Groups list facts by the verb phrase they share: "X activates A and B. It inhibits C."."""
         pl = self.pl(x)
         groups: dict[str, list[str]] = {}

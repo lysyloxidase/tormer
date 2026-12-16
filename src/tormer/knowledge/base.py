@@ -8,6 +8,7 @@ import math
 import sys
 from array import array
 from collections.abc import MutableSequence, Sequence
+from dataclasses import dataclass
 from typing import Any, TypeVar
 
 if sys.version_info < (3, 12):
@@ -31,11 +32,54 @@ class Obj(dict):
         self[name] = value
 
 
+@dataclass(slots=True)
+class Entity:
+    """A node of the knowledge graph, as written in kb.ENTITIES (the fields are explained at the top of kb.py)."""
+    id: str
+    l: str                                   # label
+    t: str                                   # type
+    k: str                                   # what kind of thing it is, in words
+    d: str                                   # description
+    al: list[str] | None = None              # other names
+    qal: list[str] | None = None             # names accepted in questions only
+    c: int | None = None                     # common noun
+    pl: int | None = None                    # plural noun
+    the: int | None = None                   # takes the definite article
+    cs: int | None = None                    # this exact spelling is required
+    lp: str | None = None                    # location phrase of a compartment
+    vp: list[str] | None = None              # verbs used when something raises this entity
+    vm: list[str] | None = None              # ... and lowers it
+
+
+@dataclass(slots=True)
+class Chunk:
+    """A short passage written for this project (kb.CHUNKS)."""
+    id: str
+    sec: str
+    refs: list[str]
+    t: str
+
+
+@dataclass(slots=True)
+class Ref:
+    """A source paper (kb.REFS); read says how it was read: full text, abstract or title only."""
+    key: str
+    year: int
+    journal: str
+    read: str
+    pmid: str
+    doi: str
+    title: str
+    first: str | None = None
+    pmc: str | None = None
+    notice: str | None = None
+
+
 class KB:
-    entities = [Obj(e) for e in kb.ENTITIES]
+    entities = [Entity(**e) for e in kb.ENTITIES]
     edges = kb.EDGES            # (subject, relation, object, options)
-    chunks = [Obj(c) for c in kb.CHUNKS]
-    refs = [Obj(r) for r in kb.REFS]
+    chunks = [Chunk(**c) for c in kb.CHUNKS]
+    refs = [Ref(**r) for r in kb.REFS]
     mech = kb.MECH
     type_names = kb.TYPE_NAMES
     by_id = {e.id: e for e in entities}
@@ -116,7 +160,7 @@ def check() -> list[str]:
             bad.append('duplicate entity id: ' + e.id)
         ids.add(e.id)
         for field in ('l', 't', 'd'):
-            if not e[field]:
+            if not getattr(e, field):
                 bad.append('entity %s has no %s' % (e.id, field))
         for name in [e.l] + (e.al or []) + (e.qal or []):
             other = names.setdefault(name.lower(), e.id)

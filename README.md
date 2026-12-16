@@ -237,3 +237,4 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 0.4b, part 1 | type hints in knowledge, graph, reasoning, language/text and the commands; mypy strict there |
 | roadmap 0.4b, part 2 | type hints in the realizer, the search and the model |
 | roadmap 0.4b, part 3 | type hints in the training code, the engine and the page; mypy strict for the whole package |
+| roadmap 0.4c, part 1 | entities, passages, references and graph edges as dataclasses (`docs/adr/002-records.md`) |

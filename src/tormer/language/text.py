@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from tormer.knowledge.base import KB as KnowledgeBase
-from tormer.knowledge.base import Obj
+from tormer.knowledge.base import Entity
 
 Segment = tuple[str, str, int, int]                    # (kind, value, position, length)
 
@@ -44,7 +44,7 @@ class Lexicon:
         self.ents, self.by_id = KB.entities, KB.by_id
         self.map: dict[str, list[dict[str, Any]]] = {}
 
-        def add(surface: str, e: Obj, question_only: bool) -> None:
+        def add(surface: str, e: Entity, question_only: bool) -> None:
             forms, low = self.map.setdefault(norm(surface), []), surface.lower()
             if not any(m['id'] == e.id and m['low'] == low for m in forms):
                 forms.append({'id': e.id, 'q': question_only, 'cs': surface if e.cs else None, 'low': low})

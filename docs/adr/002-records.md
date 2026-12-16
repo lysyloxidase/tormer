@@ -1,0 +1,38 @@
+# ADR-002: records, dataclasses where the shape is fixed and dicts where the data travel
+
+- **Status:** accepted, 16 December 2026
+- **Roadmap item:** 0.4c
+
+## Context
+
+Every record in TORmer was an `Obj`: a dict whose entries can be read with a dot, where a missing entry reads as
+None. mypy cannot check its fields, so a misspelt field name passes every check and reads as None.
+
+## Decision
+
+1. **Records with a fixed set of fields become slotted dataclasses.** These are the knowledge base's entities,
+   passages and references (`Entity`, `Chunk`, `Ref`) and the graph's edges (`Edge`), followed by the graph's search
+   states and routes, the entity mentions in a question and the search records and hits. A misspelt field is then an
+   error, both for mypy and at run time.
+2. **Logical forms, answer plans and answers stay dicts.** Three things depend on them being dicts:
+   - they are written to JSON (`test.json`, the web page). The data generator picks the held-out questions by hashing
+     a logical form's JSON, so the keys and their order must stay exactly as they are;
+   - they are copied with changes (`Obj(lf, filter=0)`);
+   - their optional fields read as None when absent.
+
+   They will get typed subclasses of `Obj` (`LogicalForm`, `Plan`, `Answer`) that declare their fields for mypy and
+   change nothing at run time.
+
+## Consequences
+
+- The outputs stay identical. `tools/make_reference.py` checks this, together with the files that the data generator
+  writes.
+- The fixed records no longer have dict methods. `base.check` now reads fields with `getattr`, and one check script
+  that read `entity.get('pl')` now reads `entity.pl`.
+
+## Alternatives considered
+
+- **Dataclasses everywhere:** rejected. This would need a JSON conversion that reproduces the key order and leaves out
+  absent fields. Unless that conversion were exact, it would change which questions are held out.
+- **TypedDict:** rejected. It types the keys of a dict but does not allow reading them with a dot, which the whole code
+  base does.

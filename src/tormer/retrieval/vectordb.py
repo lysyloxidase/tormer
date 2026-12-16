@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from math import log, sqrt, sumprod
 from typing import TYPE_CHECKING
 
-from tormer.knowledge.base import KB, Obj, Rng
+from tormer.knowledge.base import KB, Entity, Obj, Rng
 from tormer.language.text import Lexicon, Tokenizer, norm
 from tormer.model.model import Model
 
@@ -251,7 +251,7 @@ class VectorDB:
         return sorted(fused.values(), key=lambda o: -o.rrf)[:k]
 
 
-def card_text(e: Obj) -> str:
+def card_text(e: Entity) -> str:
     return (e.l[0].upper() + e.l[1:] if e.c else e.l) + ': ' + e.d
 
 

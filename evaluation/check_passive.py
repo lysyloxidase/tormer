@@ -37,7 +37,7 @@ def reading(eng, q):
 def main():
     eng = Engine.load()
     G, ps = eng.G, pairs(eng.G)
-    be = lambda y: 'are' if G.nodes[y].get('pl') else 'is'
+    be = lambda y: 'are' if G.nodes[y].pl else 'is'
     name = lambda i: G.nodes[i].l
     print('"How is Y <verb> by X?" for %d pairs X -> Y of the graph; right = effect of X on Y' % len(ps))
     print('  %-12s %6s   other readings' % ('verb', 'right'))
