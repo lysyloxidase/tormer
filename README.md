@@ -66,6 +66,10 @@ These rules sit on top of the model, and each one leaves a note in the answer:
 - a question that starts with "by what", "by which" or "by whom" is read only as a list of regulators, the kinases
   of something, or a text question (step 18).
 
+Why each rule is there, what it was measured to do and where it fails is in the decision records: reading in
+`docs/adr/003-reading.md`, the check of the model's sentences in `004`, the rules above in `005`, search in `006`,
+and the data versions that were not adopted in `007`.
+
 ## Files
 
 ```
@@ -94,8 +98,11 @@ evaluation/
   natural*.py               questions written by hand, each with the reading it should get
 tools/make_reference.py     saves every measurement as a reference, and compares two references
 reference/step18/           the measurements of the state after step 18, with the training log and data counts
-docs/adr/                   decision records
+docs/adr/                   decision records (ADR-001 to ADR-007)
+tests/                      the tests (pytest) and the stored results they compare with (tests/data/)
+.github/workflows/ci.yml    CI: ruff, mypy, pytest and the reference measurements, on every push
 out/                        generated: tokenizer, data, model.json, retriever.json, eval.json
+LICENSE                     MIT
 ```
 
 ## Running it
@@ -252,3 +259,11 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 0.4c, part 2 | search states, routes, effects, mentions, search records and hits as dataclasses |
 | roadmap 0.4c, part 3 | typed logical forms, plans and answers; mypy rejects fields that a class does not declare |
 | roadmap 0.5 | 121 tests with pytest, and CI on GitHub Actions |
+| roadmap 0.6 | MIT licence; decision records for the reading, the checks, the rules, the search and data F and F2 |
+
+## Licence
+
+The code, the knowledge base and the trained files in `out/` are released under the MIT licence (`LICENSE`). The 74
+passages in `kb.py` were written for this project, and each one names the papers its statements rest on. The 102
+references are citations: first author, year, journal, title, PMID and DOI, so that every source can be found. The
+papers themselves are not part of the project and stay under their publishers' terms.

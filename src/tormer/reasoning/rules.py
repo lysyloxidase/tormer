@@ -3,6 +3,8 @@
   WHY               a question that asks for a reason ("why", "how come") is answered from the text (step 17)
   BY_WHAT           "By what is Y activated?" asks for regulators, the kinases of something, or the text (step 18)
   wording_patterns  the grammar's perturbation phrases, each with its direction ("loss of {X}": down) (step 18)
+
+Why they exist, what they were measured to do and where they fail: docs/adr/005-reading-rules.md.
 """
 import re
 

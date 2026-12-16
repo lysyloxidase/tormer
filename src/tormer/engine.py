@@ -130,6 +130,18 @@ def sign_seq(text: str) -> str:
 
 
 class Engine:
+    """The pipeline described at the top of this module. Each threshold and switch below has a decision record that
+    says why it is there and what it was measured to do (docs/adr/):
+        min_conf      a reading less sure than this is answered from the text            003-reading.md
+        sign_sure     a sign or direction less sure than this gives both of them         005-reading-rules.md
+        why_text      a question that asks why is answered from the text (step 17)       005-reading-rules.md
+        wording       the grammar's phrases decide the direction (step 18)               005-reading-rules.md
+        by_what       "by what" questions read only as regulators, kinases or text (18)  005-reading-rules.md
+        boost         search bonus for shared entities and closeness in the graph        006-search.md
+        card_penalty  search penalty for entity cards (step 14)                          006-search.md
+        learned       the trained search as a third ranking (step 16)                    006-search.md
+    The check of the model's sentences and the rule that picks a passage's sentence: 004-checked-sentences.md."""
+
     def __init__(self, model: tm.Model | None = None, tok_def: dict[str, Any] | None = None, kb: type[KB] = KB, min_conf: float = 0.5,
                  sign_sure: float = 0.7, boost: tuple[float, float] = (0.001, 0.002), card_penalty: float = 0.001,
                  learned: bool = True, why_text: bool = True, wording: bool = True, by_what: bool = True) -> None:
@@ -185,7 +197,7 @@ class Engine:
     # ---------- 1. entity linking ----------
     def fuzzy(self, w: str) -> tuple[str, str] | None:
         """A word that is not in the corpus may be an inflected or misspelt entity name: the name with an ending ("insulins"),
-        or, for words of seven letters and more, one edit away with the same first letter ("rapamycine")."""
+        or, for words of seven letters and more, one edit away with the same first letter ("rapamycine"). ADR-003."""
         if len(w) < 5 or w in self.corpus_words or w in STOP:
             return None
         best: tuple[str, str] | None = None
@@ -248,7 +260,8 @@ class Engine:
     def parse(self, q_ids: list[int], ments: list[Mention], q: str | None = None) -> Reading:
         """At every step only tokens that the grammar allows can be chosen: an intent first, then its arguments. Entity
         arguments must be entities that the question mentions. The probability the unconstrained model gave to each chosen
-        token is kept; a low value means the model wanted to say something the grammar forbids, or was unsure."""
+        token is kept; a low value means the model wanted to say something the grammar forbids, or was unsure. ADR-003;
+        the rules of step 18 inside it (wording, by what): ADR-005."""
         tok, S, m = self.tok, self.S, self.model
         assert m is not None                                     # reading a question needs the model
         ents = list(dict.fromkeys(x.id for x in ments))
@@ -378,6 +391,8 @@ class Engine:
         return ','.join(str(i) for i in ids if self.tok.is_ent(i) or self.tok.is_site(i)) + '|' + sign_seq(self.tok.decode(ids))
 
     def verify_kag(self, gen: list[int], plan: Plan) -> Check:
+        """The model's sentence passes if it equals one of the planner's, or carries the same entities, sites and signs in
+        the same order; otherwise the planner's sentence is shown. ADR-004."""
         variants = [self.tok.encode_marked(v) for v in self.real.variants(plan)]
         ref = self.tok.decode(variants[0])
         if gen in variants:
@@ -424,7 +439,7 @@ class Engine:
     def pick_sentence(self, sents: list[str], q: str, prompt: list[int]) -> tuple[int, Check]:
         """The answering sentence of a passage: the one that shares most with the question (the first one on a tie).
         This simple rule was measured to read better than the small transformer, so the rule decides; the model's own
-        choice is computed too and reported next to it. Returns (index, how it was chosen)."""
+        choice is computed too and reported next to it. Returns (index, how it was chosen). ADR-004."""
         score = self.overlap(sents, q)
         i = score.index(max(score))
         how = Check(ok=True, status='overlap', detail='this sentence of the passage shares most words and entities with the question')
@@ -434,7 +449,7 @@ class Engine:
             how.model_pick = sents[j]
         return i, how
 
-    # ---------- 5. retrieval: vector index + BM25, then two graph-aware boosts ----------
+    # ---------- 5. retrieval: vector index + BM25, then two graph-aware boosts (ADR-006) ----------
     def retrieve(self, q: str, ments: list[Mention], k: int = 5) -> list[Hit]:
         seeds = list(dict.fromkeys(m.id for m in ments))
         ppr = self.G.ppr(seeds) if seeds else None
@@ -465,21 +480,21 @@ class Engine:
                               conf=0, p_intent=0, alts=[], out=[])
         lf = r.parse.lf
         r.t_parse = time.time() - t0
-        if self.model and lf.intent not in ('TEXT', 'OOD') and r.parse.p_intent < self.min_conf:
+        if self.model and lf.intent not in ('TEXT', 'OOD') and r.parse.p_intent < self.min_conf:      # ADR-003
             r.notes.append('The reading of the question was uncertain (%d%% for "%s"), so the answer is taken from the text passages '
                            'instead of the graph.' % (round(r.parse.p_intent * 100), self.lf_text(lf)))
             lf = LogicalForm(intent='TEXT')
         if self.why_text and lf.intent not in ('TEXT', 'OOD') and WHY.search(q):
             # Step 17: in the training data every question that asks "why" is a question for the text, but on a long one
             # with a perturbation in it the model does not always see that. The graph says what happens; why it happens
-            # is in the passages.
+            # is in the passages. ADR-005.
             r.notes.append('A question that asks why is answered from the text passages (the model read it as "%s").'
                            % self.lf_text(lf))
             lf = LogicalForm(intent='TEXT')
         signs = r.parse.signs or {}                      # how sure the model was of the sign or the direction
         if lf.intent in ('IN', 'OUT') and lf.filter and signs['<+>' if lf.filter > 0 else '<->'] < self.sign_sure:
             # "What activates Y?" and "What inhibits Y?" differ in one word; when the model was not sure which one it read,
-            # both lists are given: a wider answer is better than the opposite one
+            # both lists are given: a wider answer is better than the opposite one (fix A, ADR-005)
             lf, r.broadened = LogicalForm(lf, filter=0), True
         if r.parse.by_what:
             r.notes.append('A question that starts with "by what", "by which" or "by whom" asks for the regulators of '
@@ -491,6 +506,7 @@ class Engine:
                                % (lf.wording, self.sign_text(lf, signs)))
         elif lf.intent == 'PERTURB' and signs['<up>' if lf.dir > 0 else '<down>'] < self.sign_sure:
             r.broadened = True                           # the same for "X is activated" and "X is inhibited": both directions
+                                                         # (fix C, ADR-005)
         if lf.intent in GRAPH_INTENTS:
             plan = self.solver.solve(lf)
             if r.broadened:
@@ -507,7 +523,7 @@ class Engine:
             r.mode, r.passage = 'DEFINE', self.rec_by_id['card:' + lf.x]
             r.text = '%s (%s). %s' % (cap(e.l) if e.c else e.l, e.k, e.d)
             r.sources = self.sources_for([k for i in self.chunk_edges.get(r.passage.id, []) for k in self.G.edges[i].refs][:8])
-        elif (not top or top.vec < 0.25) and (lf.intent == 'OOD' or not ments) or (lf.intent == 'OOD' and not ments):
+        elif (not top or top.vec < 0.25) and (lf.intent == 'OOD' or not ments) or (lf.intent == 'OOD' and not ments):  # ADR-003
             r.mode = 'OOD'
             r.text = ('This system only answers questions about the mTOR pathway. The question names no element of the pathway, '
                       'and nothing close to it was found in the text passages.')

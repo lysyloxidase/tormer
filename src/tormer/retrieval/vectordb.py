@@ -1,5 +1,6 @@
 """TORmer, step 4: the vector database. Hybrid embeddings, an HNSW index written from scratch,
-exhaustive search as the reference, BM25 keyword search and rank fusion.
+exhaustive search as the reference, BM25 keyword search and rank fusion. The decisions and their measurements:
+docs/adr/006-search.md.
 
 Run:  python -m tormer.retrieval.vectordb
 """

@@ -20,7 +20,7 @@ that is measured and when it counts as done.
 4. **Model changes need several runs.** Two runs of the same recipe differed by 32 of 40 questions in one family. Judge
    any change to the model or the data on at least 5 seeds, and report the median and the range. Accept only an effect
    larger than the baseline's range.
-5. **Dependencies (ADR-001, to be confirmed).** The part that answers questions stays pure Python with the standard
+5. **Dependencies (ADR-001).** The part that answers questions stays pure Python with the standard
    library. Outside code is allowed only for four things: development tools (ruff, mypy, pytest, CI), a second training
    backend, comparisons with other systems, and data imported offline as versioned snapshots.
 6. **Privacy.** Nothing stores the text of users' questions by default.
@@ -111,7 +111,7 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
   the test of the sign table fail; each of the 127 was tried. Flipping TSC -| Rheb makes 9 tests fail. The CI file
   `.github/workflows/ci.yml` runs ruff, mypy and pytest on Python 3.12 and 3.13, and the measurements of
   `reference/step18`. Run from scratch on another computer, the two jobs took about half a minute and three minutes.
-  Still to confirm: the first run on GitHub.
+  The first run on GitHub, for commit 080dd0e, was green; every job there has a limit of 10 minutes.
 
 ### 0.6 Licence and decision records (S)
 - **Do:** choose a licence for the code (for example MIT or Apache-2.0). Add a note on the knowledge base: its
@@ -123,6 +123,11 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
   - the card penalty and the trained search;
   - data versions F and F2, and why they were rejected.
 - **Done when:** every rule in the engine points to its record.
+- **Status:** done on 16 December 2026. The licence is MIT (`LICENSE`, and `license` in pyproject.toml); README.md has
+  a section on it with the note on the knowledge base. The records are ADR-003 (reading), ADR-004 (the checked
+  sentences), ADR-005 (the rules on top of the reading, fixes A and C included), ADR-006 (search) and ADR-007 (data F
+  and F2). The docstring of `Engine` lists every threshold and switch with its record, the rules point to their records
+  where they act, and `tests/test_records.py` fails if a switch has no record or a record named in the code is missing.
 
 ## Phase 1: measure before building
 

@@ -11,6 +11,7 @@ all the others (a softmax over every record, with a temperature). The embeddings
 (out/model.json), scaled by how rare each token is among the records, so train the transformer first.
 
 The result is a third ranking, fused with the vectors and BM25 as before (vectordb.py, reciprocal rank fusion).
+What it helps with and what it does not: docs/adr/006-search.md.
 
 Train:  python -m tormer retriever                 (writes out/retriever.json; about 3 minutes)
         python -m tormer retriever --steps 300     (a short run to see that everything works)
