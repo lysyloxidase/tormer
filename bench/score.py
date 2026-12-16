@@ -1,6 +1,6 @@
 """TORmer, roadmap 1.1: the independent benchmark and its scorer.
 
-bench/questions.json holds 150 questions written from two review papers (bench/README.md says how). Each one has key
+bench/questions.json holds 160 questions written from two review papers (bench/README.md says how). Each one has key
 facts that a right answer must state, its kind (graph, text or outside the knowledge base), a difficulty and its
 part (dev or test). This script answers every question with the engine and scores the answers:
 
@@ -10,6 +10,7 @@ part (dev or test). This script answers every question with the engine and score
 
 Run:  python bench/score.py               counts for both parts, and each development question in detail
       python bench/score.py --reveal      the test questions in detail too: once, at the very end (rule 3 of ROADMAP.md)
+      python bench/score.py --reader both who reads the questions: model (the default), symbolic or both (roadmap 1.2)
 """
 import hashlib
 import json
@@ -222,9 +223,12 @@ def report(rows: list[dict], items: dict[str, dict], show: set[str], m: Matcher)
 
 
 def main() -> None:
-    eng = Engine.load()
+    reader = sys.argv[sys.argv.index('--reader') + 1] if '--reader' in sys.argv[:-1] else 'model'
+    eng = Engine.load(reader=reader)
     if eng.model is None:
         raise SystemExit('There is no trained model in out/model.json.')
+    if reader != 'model':
+        print('reader: %s\n' % reader)
     m = Matcher()
     sup = Support(m)
     items = load()

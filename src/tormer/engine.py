@@ -1,11 +1,13 @@
 """TORmer, step 10: the engine. It joins all the parts into one pipeline:
 
     question -> entity linking -> the transformer reads the question into a logical form (inside a grammar)
+                                  (or the grammar alone reads it: Engine(reader=...), roadmap 1.2)
       graph question:  solver -> facts -> the transformer words the answer -> the wording is checked     (KAG)
       text question:   vector database -> best passage -> the transformer picks the answering sentence   (RAG)
 
 Run:  python -m tormer ask                                   ask questions in the terminal
       python -m tormer ask "How does insulin act on mTORC1?"  one question, with everything that led to the answer
+      python -m tormer ask --reader both "..."                 who reads the question: model (the default), symbolic, both
       python -m tormer ask --complete "Rapamycin binds"       let the model continue a text
 """
 import json
@@ -19,6 +21,7 @@ from typing import Any, Literal, overload
 
 from tormer.graph.graph import Graph, arrow
 from tormer.knowledge.base import KB, Obj, Ref
+from tormer.language.reader import SymbolicReader
 from tormer.language.realizer import NEG_WORDS, POS_WORDS, Realizer
 from tormer.language.text import INTENTS, Tokenizer, norm
 from tormer.model import model as tm
@@ -46,7 +49,9 @@ class Reading:
     """The parser's reading of a question: the logical form, the lowest probability among the tokens it chose (conf),
     the probability of the intent (p_intent), the likeliest intents (alts), the chosen tokens (out), how sure the model
     was of each sign or direction (signs; IN, OUT and PERTURB) and, when a "by what" question was read differently
-    from what the model alone preferred, that intent (by_what)."""
+    from what the model alone preferred, that intent (by_what). Who read it (by): the model, the grammar alone, or
+    nobody (no model, or no single frame of the grammar fits; the logical form is then a stand-in). What the grammar
+    found, when the engine asked it (grammar): its logical forms, each with the frames that give it (ADR-008)."""
     lf: LogicalForm
     conf: float
     p_intent: float
@@ -54,6 +59,8 @@ class Reading:
     out: list[int]
     signs: dict[str, float] | None = None
     by_what: str | None = None
+    by: str = 'model'
+    grammar: list[tuple[LogicalForm, list[str]]] | None = None
 
 
 @dataclass(slots=True)
@@ -140,11 +147,15 @@ class Engine:
         boost         search bonus for shared entities and closeness in the graph        006-search.md
         card_penalty  search penalty for entity cards (step 14)                          006-search.md
         learned       the trained search as a third ranking (step 16)                    006-search.md
+        reader        who reads the question: model, symbolic (the grammar) or both      008-symbolic-reader.md
     The check of the model's sentences and the rule that picks a passage's sentence: 004-checked-sentences.md."""
 
     def __init__(self, model: tm.Model | None = None, tok_def: dict[str, Any] | None = None, kb: type[KB] = KB, min_conf: float = 0.5,
                  sign_sure: float = 0.7, boost: tuple[float, float] = (0.001, 0.002), card_penalty: float = 0.001,
-                 learned: bool = True, why_text: bool = True, wording: bool = True, by_what: bool = True) -> None:
+                 learned: bool = True, why_text: bool = True, wording: bool = True, by_what: bool = True,
+                 reader: str = 'model') -> None:
+        if reader not in ('model', 'symbolic', 'both'):
+            raise ValueError('reader must be model, symbolic or both, not %r' % reader)
         if tok_def is None:
             with open(os.path.join(OUT, 'tokenizer.json'), encoding='utf-8') as f:
                 tok_def = json.load(f)
@@ -153,6 +164,7 @@ class Engine:
         self.wording, self.by_what = wording_patterns() if wording else [], by_what
         self.tok = Tokenizer(kb, tok_def)
         self.lex, self.S = self.tok.lex, self.tok.S
+        self.reader, self.symbolic = reader, SymbolicReader(kb, self.lex) if reader != 'model' else None
         self.G = Graph(kb)
         self.solver, self.real = Solver(self.G), Realizer(kb)
         self.refs = {r.key: r for r in kb.refs}
@@ -355,6 +367,33 @@ class Engine:
         return Reading(lf=lf, conf=min(probs), p_intent=p_intent, alts=alts, out=out, signs=signs,
                        by_what=by_what if by_what != intent else None)
 
+    def read(self, q: str, ments: list[Mention], q_ids: list[int]) -> Reading:
+        """Reads a question with the reader that the switch names (ADR-008): the model; the grammar alone; or both, the
+        grammar when exactly one logical form fits and the model otherwise."""
+        if self.reader != 'model' and self.symbolic is None:
+            self.symbolic = SymbolicReader(self.kb, self.lex)
+        found = self.symbolic.read(q, [(m.pos, m.len, m.id, m.fuzzy) for m in ments]) if self.reader != 'model' and self.symbolic else None
+        if found is not None and len(found) == 1:
+            lf = found[0][0]
+            return Reading(lf=lf, conf=1.0, p_intent=1.0, alts=[(lf.intent, 1.0)], out=[], signs=self.sure_signs(lf),
+                           by='grammar', grammar=found)
+        if self.model and self.reader != 'symbolic':
+            r = self.parse(q_ids, ments, q)
+            r.grammar = found
+            return r
+        stand_in = LogicalForm(intent='DEFINE', x=ments[0].id) if ments and self.reader == 'model' else LogicalForm(intent='TEXT')
+        alts = [(lf.intent, 1 / len(found)) for lf, _ in found] if found else []
+        return Reading(lf=stand_in, conf=0, p_intent=0, alts=alts, out=[], by='nobody', grammar=found)
+
+    @staticmethod
+    def sure_signs(lf: LogicalForm) -> dict[str, float] | None:
+        """The signs of a reading that nobody doubts (the grammar's), in the form the model's signs have."""
+        if lf.intent == 'PERTURB':
+            return {'<up>': float(lf.dir > 0), '<down>': float(lf.dir < 0)}
+        if lf.intent in ('IN', 'OUT'):
+            return {'<+>': float(lf.filter == 1), '<->': float(lf.filter == -1)}
+        return None
+
     def sign_text(self, lf: LogicalForm, signs: dict[str, float]) -> str:
         """The two readings the model weighed: two lists (IN, OUT) or two directions (PERTURB), with their probabilities."""
         if lf.intent == 'PERTURB':
@@ -473,12 +512,13 @@ class Engine:
         ments = self.link(q)
         q_ids = self.encode_question(q, ments)
         r = Answer(q=q, ments=ments, notes=[], pre=[], post=[], sources=[], hits=[])
-        if self.model:
-            r.parse = self.parse(q_ids, ments, q)
-        else:                                            # without a model only two readings are possible
-            r.parse = Reading(lf=LogicalForm(intent='DEFINE', x=ments[0].id) if ments else LogicalForm(intent='TEXT'),
-                              conf=0, p_intent=0, alts=[], out=[])
-        lf = r.parse.lf
+        r.parse = self.read(q, ments, q_ids)
+        lf, found = r.parse.lf, r.parse.grammar
+        if found is not None and len(found) != 1:        # the grammar alone could not read it (ADR-008)
+            ways = '; '.join(self.lf_text(g) for g, _ in found)
+            r.notes.append(('No frame of the grammar fits the question' if not found else
+                            'The grammar reads the question in %d ways (%s)' % (len(found), ways)) +
+                           (', so the answer is taken from the text passages.' if r.parse.by == 'nobody' else ', so the model read it.'))
         r.t_parse = time.time() - t0
         if self.model and lf.intent not in ('TEXT', 'OOD') and r.parse.p_intent < self.min_conf:      # ADR-003
             r.notes.append('The reading of the question was uncertain (%d%% for "%s"), so the answer is taken from the text passages '
@@ -488,8 +528,8 @@ class Engine:
             # Step 17: in the training data every question that asks "why" is a question for the text, but on a long one
             # with a perturbation in it the model does not always see that. The graph says what happens; why it happens
             # is in the passages. ADR-005.
-            r.notes.append('A question that asks why is answered from the text passages (the model read it as "%s").'
-                           % self.lf_text(lf))
+            r.notes.append('A question that asks why is answered from the text passages (the %s read it as "%s").'
+                           % ('grammar' if r.parse.by == 'grammar' else 'model', self.lf_text(lf)))
             lf = LogicalForm(intent='TEXT')
         signs = r.parse.signs or {}                      # how sure the model was of the sign or the direction
         if lf.intent in ('IN', 'OUT') and lf.filter and signs['<+>' if lf.filter > 0 else '<->'] < self.sign_sure:
@@ -621,7 +661,9 @@ class Engine:
         lines = ['Q: ' + r.q, 'A: ' + r.text, '']
         if r.ments:
             lines.append('entities:  ' + ', '.join('%s%s' % (self.G.nodes[m.id].l, ' (from "%s")' % m.surface if m.fuzzy else '') for m in r.ments))
-        if self.model:
+        if r.parse.by == 'grammar' and r.parse.grammar:
+            lines.append('reading:   %s   (by the grammar: "%s")' % (self.lf_text(r.parse.lf), r.parse.grammar[0][1][0]))
+        elif self.model and r.parse.by == 'model':
             lines.append('reading:   %s   (%d%% sure; %s)' % (self.lf_text(r.parse.lf), round(r.parse.p_intent * 100),
                          ', '.join('%s %d%%' % (it, round(p * 100)) for it, p in r.parse.alts[:3])))
             if r.parse.signs:
@@ -646,8 +688,11 @@ class Engine:
 
 if __name__ == '__main__':
     import sys
-    eng = Engine.load()
     args = sys.argv[1:]
+    kw = {}
+    if args[:1] == ['--reader'] and len(args) > 1:       # python -m tormer ask --reader symbolic "question"
+        kw['reader'], args = args[1], args[2:]
+    eng = Engine.load(**kw)
     if not eng.model:
         print('(no trained model in out/model.json yet: templates and word overlap answer)\n')
     if args[:1] == ['--complete']:                       # python -m tormer ask --complete "Rapamycin binds"

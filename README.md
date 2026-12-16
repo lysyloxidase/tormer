@@ -82,6 +82,7 @@ src/tormer/
   reasoning/rules.py        the rules applied while a question is read: why, wording, by what
   language/text.py          normalisation, entity linker, tokenizer (one token per entity and site, BPE for the rest)
   language/grammar.py       the question grammar that the training questions are built from (no code)
+  language/reader.py        the symbolic reader: the grammar alone reads a question (roadmap 1.2)
   language/realizer.py      answer plan -> prompt for the model, and reference sentences
   retrieval/vectordb.py     hybrid embeddings, HNSW index, BM25, rank fusion
   retrieval/retriever.py    the trained search, a third ranking for text questions
@@ -94,11 +95,11 @@ src/tormer/
   __main__.py               the commands: python -m tormer ...
 evaluation/
   evaluate.py               the main measurement
-  check_*.py                focused checks: signs, passive, search, text questions, wording
+  check_*.py                focused checks: signs, passive, search, text questions, wording, the two readers
   natural*.py               questions written by hand, each with the reading it should get
 tools/make_reference.py     saves every measurement as a reference, and compares two references
 reference/step18/           the measurements of the state after step 18, with the training log and data counts
-docs/adr/                   decision records (ADR-001 to ADR-007)
+docs/adr/                   decision records (ADR-001 to ADR-008)
 tests/                      the tests (pytest) and the stored results they compare with (tests/data/)
 bench/                      the benchmark: 160 questions from two review papers, frozen, and their scorer
 .github/workflows/ci.yml    CI: ruff, mypy, pytest and the reference measurements, on every push
@@ -121,6 +122,7 @@ Everyday use, from the project folder:
 python -m tormer app                                       then open http://127.0.0.1:8000 (Ctrl+C stops it)
 python -m tormer ask "How does insulin act on mTORC1?"     one question, with everything that led to the answer
 python -m tormer ask                                       ask questions in the terminal
+python -m tormer ask --reader both "Is AMPK a regulator of mTORC1?"   the grammar reads first (model, symbolic, both)
 ```
 
 `python -m tormer` lists all commands. If the folder with Python's scripts is on your PATH, `tormer app` works too.
@@ -152,8 +154,8 @@ python -m pytest                      the tests, about 15 seconds
 ```
 
 The tests (`tests/`) check the routes of the graph and their signs, the solver's plans, the tokenizer, the search
-index, the model's forward pass, a gradient check of the training code, the rules of the engine, and the full answers
-to 50 fixed questions. `tests/data/` holds the stored results: the net sign of the route between every two entities,
+index, the model's forward pass, a gradient check of the training code, the rules of the engine, the symbolic reader
+against the generator, and the full answers to 50 fixed questions. `tests/data/` holds the stored results: the net sign of the route between every two entities,
 the 50 answers, and the model's scores on one input. When a change is meant to alter them, run
 `python tests/make_data.py` and read the diff of `tests/data/` before you commit. On every push, GitHub Actions runs
 ruff, mypy and pytest on Python 3.12 and 3.13, and repeats the measurements of `reference/step18`
@@ -200,11 +202,13 @@ The numbers above stay honest only under this discipline:
 - **The model's own sentence** fails the check for 15 of 409 answer plans. The planner's reference sentence is then
   shown instead.
 - **The knowledge** rests mostly on abstracts (98 of 102 papers), so a fact can be out of date or miss its conditions.
+- **Two words of the grammar become names.** The approximate name matching turns "regulator" into Ragulator and
+  "acting" into actin, so "Is AMPK a regulator of mTORC1?" is read as the complexes of AMPK (found in roadmap 1.2).
 
 ## Next steps
 
-These are planned and change only the engine: no new data and no training. Each comes from a miss on natural6, which
-is development material now:
+These are planned and change only the engine: no new data and no training. The first five come from misses on
+natural6, which is development material now; the sixth from the symbolic reader (roadmap 1.2):
 
 1. **"By what", passive.** The model tends to read "By whom is the TSC complex switched off?" backwards, as what
    the TSC complex switches off, often with 80 to 100%. Once that reading is excluded, the regulators and the text each keep below
@@ -218,6 +222,8 @@ is development material now:
    parts of whole-question frames ("in X-deficient cells", "in cells lacking X").
 5. **The read-out.** When a perturbation question names exactly one other entity, that entity is the read-out. This
    holds for all 38 such development questions.
+6. **The grammar's own words are not names.** Approximate name matching should skip the words of the grammar
+   ("regulator", "acting"); found by the symbolic reader (roadmap 1.2).
 
 After that: check on development material, write `natural7.py`, measure, and reveal.
 
@@ -261,6 +267,8 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 0.4c, part 3 | typed logical forms, plans and answers; mypy rejects fields that a class does not declare |
 | roadmap 0.5 | 121 tests with pytest, and CI on GitHub Actions |
 | roadmap 0.6 | MIT licence; decision records for the reading, the checks, the rules, the search and data F and F2 |
+| roadmap 1.1, part 1 | the benchmark: 160 questions from two reviews, frozen, and its scorer (`bench/`) |
+| roadmap 1.2 | the symbolic reader and the switch `reader` (model, symbolic, both); hypothesis H1 measured on one run |
 
 ## Licence
 

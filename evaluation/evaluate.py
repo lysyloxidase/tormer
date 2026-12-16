@@ -40,6 +40,17 @@ def same(a, b):
     return all((a.get(k) or d) == (b.get(k) or d) for k, d in FIELDS)
 
 
+def read_right(it, lf):
+    """Whether a hand-written question was read right: a question for the text must be read as one (or as one of the
+    other readings it accepts), a question outside the pathway as OOD, any other as its logical form or an accepted one."""
+    gold = [it['lf']] + it.get('alt', [])
+    if it['lf']['intent'] == 'TEXT':
+        return lf.intent == 'TEXT' or any(same(g, lf) for g in gold[1:])
+    if it['lf']['intent'] == 'OOD':
+        return lf.intent == 'OOD'
+    return any(same(g, lf) for g in gold)
+
+
 def every(items, n):
     """At most about n items, evenly spread."""
     step = -(-len(items) // n)
@@ -78,14 +89,14 @@ def one(task):
     if kind == 'natural':                                # a hand-written question, through the whole pipeline
         r, gold = eng.answer(it['q']), [it['lf']] + it.get('alt', [])
         lf = r.parse.lf
+        parse_ok = read_right(it, lf)
         if it['lf']['intent'] == 'TEXT':
-            parse_ok, route_ok = lf.intent == 'TEXT', r.mode == 'RAG' and r.passage.id in it['lf']['chunk']
-            if not parse_ok and any(same(g, lf) for g in gold[1:]):      # a reading for the graph that answers it too
-                parse_ok, route_ok = True, r.mode in ('KAG', 'DEFINE') and any(same(g, r.lf) for g in gold[1:])
+            route_ok = r.mode == 'RAG' and r.passage.id in it['lf']['chunk']
+            if lf.intent != 'TEXT' and parse_ok:                        # a reading for the graph that answers it too
+                route_ok = r.mode in ('KAG', 'DEFINE') and any(same(g, r.lf) for g in gold[1:])
         elif it['lf']['intent'] == 'OOD':
-            parse_ok, route_ok = lf.intent == 'OOD', r.mode == 'OOD'
+            route_ok = r.mode == 'OOD'
         else:
-            parse_ok = any(same(g, lf) for g in gold)
             route_ok = parse_ok and r.mode in ('KAG', 'DEFINE') and any(same(g, r.lf) for g in gold)
         # unsure of the sign or the direction, the engine gave both lists or both directions: not the exact answer,
         # but one that contains it

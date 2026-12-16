@@ -167,6 +167,25 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
 - **Measure:** the reading on natural*.py and on the benchmark, split into phrasings inside and outside the grammar.
 - **Accept H1 if:** the transformer wins outside the grammar by more than the seed range. Until item 2.2 provides the
   range, report one run.
+- **Status:** measured on 16 December 2026, one run (`docs/adr/008-symbolic-reader.md`). `src/tormer/language/reader.py`
+  reads a question with the grammar alone; `Engine(reader=...)` picks model, symbolic or both; the default stays the
+  model, so no answer changed. `python evaluation/check_reader.py --bench` measures:
+  - the reader covers the grammar: of 24,000 new generated questions without typos and unrelated words, it reads
+    23,964 as the generator labelled them and none wrongly; the other 36 carry two labels in the generator itself;
+  - inside the grammar are 630 of 700 held-out generated questions, 183 of 304 hand-written ones and 30 of 160
+    benchmark questions;
+  - inside: the model reads 183 of the 183 hand-written questions right, the grammar 182; held-out generated: the
+    grammar 630 of 630, the model 617;
+  - outside: the model reads 94 of 121 hand-written questions right, where the grammar can only send them to the text
+    (right for 57). Benchmark answers, development graph questions outside the grammar: 19 of 28 right with the model,
+    13 with the grammar; test, counts only: 22 and 12 of 44;
+  - `both` equals the model on hand-written and benchmark questions and gains 13 held-out generated ones.
+
+  H1 holds in this run (37 more of 121 outside the grammar); it is accepted once item 2.2 gives the seed range. Two
+  findings: the grammar gives the same words two logical forms in two places ("is there a drug for <disease>", and a
+  state named alone as the cause), and the engine's approximate matching turns two words of the grammar into names
+  ("regulator" into Ragulator, "acting" into actin), so that "Is AMPK a regulator of mTORC1?" is misread. That fix
+  changes answers, so it joins item 1.5.
 
 ### 1.3 Ablations (M)
 - **Do:** add engine switches that turn off one part at a time: the rules of steps 17 and 18, the trained search, the
@@ -187,7 +206,7 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
 
 ### 1.5 The five engine fixes from natural6 (M)
 - **Do:** the five fixes listed under *Next steps* in README.md, then a fresh test `natural7.py` written after the
-  freeze.
+  freeze. Item 1.2 added a sixth: no approximate name matches for the grammar's own words ("regulator", "acting").
 - **Accept if:** development material improves without losses, and natural7 counts beat the step-18 engine, measured
   with a switch like `--before-step18`.
 
