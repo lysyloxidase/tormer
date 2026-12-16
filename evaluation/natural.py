@@ -4,7 +4,7 @@ tune things), even numbers are the held-back half (look at them once, at the end
 lf = the expected reading; alt = other readings that are also accepted.
 """
 
-NATURAL = [
+NATURAL: list[dict] = [
     {'q': 'How does rapamycin influence autophagy?', 'lf': {'intent': 'EFFECT', 'x': 'rapamycin', 'y': 'autophagy'}, 'n': 1, 'split': 'dev'},
     {'q': 'What is the effect of insulin on mTORC1?', 'lf': {'intent': 'EFFECT', 'x': 'insulin', 'y': 'mTORC1'}, 'n': 2, 'split': 'test'},
     {'q': 'How does AMPK act on mTORC1?', 'lf': {'intent': 'EFFECT', 'x': 'AMPK', 'y': 'mTORC1'}, 'n': 3, 'split': 'dev'},

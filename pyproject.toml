@@ -15,3 +15,28 @@ tormer = "tormer.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.optional-dependencies]
+dev = ["ruff==0.17.7", "mypy==2.4.1"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "evaluation", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B"]
+ignore = [
+    "E501",   # long lines: the data tables of kb.py and grammar.py, and comments aligned in columns
+    "E731",   # small named lambdas are part of the style
+    "E741",   # l is a layer index
+    "B905",   # zip() without strict=: the lengths are equal by construction, and strict= would change behaviour
+]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src,evaluation"
+files = ["src", "evaluation", "tools"]
+explicit_package_bases = true
+warn_unused_ignores = true
+warn_redundant_casts = true

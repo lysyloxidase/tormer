@@ -9,18 +9,18 @@ Run:  python -m tormer train --check              gradient check on a tiny model
 """
 import argparse
 import gc
-import json
 import os
 import pickle
 import signal
 import time
-from math import sumprod, sqrt, exp, tanh, log, cos, pi
+from math import cos, exp, log, pi, sqrt, sumprod, tanh
 from multiprocessing import Pool
 from operator import add, mul
-from tormer.knowledge.base import Rng, read_bin
-from tormer.model.model import init_params, n_params, save, replace, Model, EPS, GELU_C
 
+from tormer.knowledge.base import Rng, read_bin
+from tormer.model.model import EPS, GELU_C, Model, init_params, n_params, replace, save
 from tormer.paths import OUT
+
 SHARDS = 12                            # a batch is always cut into 12 groups, whatever the number of processes
 DECAY = ('qkv', 'wo', 'w1', 'w2')      # weight decay only on these matrices
 B1, B2, WD = 0.9, 0.98, 0.01

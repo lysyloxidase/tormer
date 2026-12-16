@@ -7,7 +7,7 @@ got wrong only with --reveal, which you use once, at the very end.
 lf = the expected reading; alt = other readings that are also accepted.
 """
 
-NATURAL2 = [
+NATURAL2: list[dict] = [
     # how one element acts on another
     {'q': 'How does LKB1 influence mTORC1 signaling?', 'lf': {'intent': 'EFFECT', 'x': 'LKB1', 'y': 'mTORC1'}},
     {'q': 'Explain the effect of PTEN on Akt activity.', 'lf': {'intent': 'EFFECT', 'x': 'PTEN', 'y': 'Akt'}},

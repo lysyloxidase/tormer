@@ -11,14 +11,15 @@ import json
 import os
 import re
 import sys
+
+from tormer.graph.graph import Graph
 from tormer.knowledge.base import KB, Obj, Rng, write_bin
 from tormer.language import grammar as QG
-from tormer.language.text import Lexicon, Tokenizer, train_bpe, is_capitalized, MARK
-from tormer.graph.graph import Graph
-from tormer.reasoning.solver import Solver, is_empty
 from tormer.language.realizer import Realizer
-
+from tormer.language.text import MARK, Lexicon, Tokenizer, is_capitalized, train_bpe
 from tormer.paths import OUT
+from tormer.reasoning.solver import Solver, is_empty
+
 CTX, MERGES = int(os.environ.get('TORMER_CTX', 128)), 1500
 M32 = 0xFFFFFFFF
 
@@ -51,7 +52,7 @@ frame_words = set(re.findall('[a-z]+', dump([QG.F, QG.PERT, QG.PERT_Y, QG.PERT_0
                                                 QG.PASSIVE, QG.PASSIVE_EXTRA]).lower()))
 CONTENT = sorted(w for w in set(re.findall(r'\b[a-z][a-z-]{4,}\b', ' '.join([c.t for c in KB.chunks] + [e.d for e in ents]), re.A))
                  if w not in frame_words and w not in lex.map)
-SITES = {}                                               # phosphorylation sites named in the graph and in the passages
+SITES: dict[str, int] = {}                               # phosphorylation sites named in the graph and in the passages
 for e in G.edges:
     SITES.update((m, 1) for m in re.findall(r'(?:Ser|Thr|Tyr)\d+', e.site or '', re.A))
 for c in KB.chunks:
@@ -453,7 +454,7 @@ def main(seed=7):
             sg = lex.segment(t, False)
             sents.append(Obj(t=t, ents=list(dict.fromkeys(v for k, v, _, _ in sg if k == 'ent')),
                              items=[(k, v) for k, v, _, _ in sg if k == 'ent' or (k in ('word', 'site') and len(v) >= 4 and v.lower() not in STOPW)]))
-        first_with = lambda es: next((s for s in sents if all(e in s.ents for e in es)), None)
+        first_with = lambda es: next((s for s in sents if all(e in s.ents for e in es)), None)  # noqa: B023 used in this loop only
         for _ in range(n):
             S = pick(sents)
             r, q, target = rnd(), None, S
@@ -517,7 +518,7 @@ def main(seed=7):
                     w = v.lower() if is_capitalized(v) else v
                     wf[w] = wf.get(w, 0) + weight
                     chars.update(w)
-    for task, parts, answer in seqs:
+    for _task, parts, answer in seqs:
         for s, query in parts:
             count_text(s, query, 1)
         if answer:

@@ -13,7 +13,7 @@ evaluate.py --final reports how many come out right; which ones only with --reve
 lf = the expected reading; alt = other readings that are also accepted.
 """
 
-NATURAL5 = [
+NATURAL5: list[dict] = [
     # questions that ask why
     {'q': 'Why does phosphorylated Lipin1 no longer block SREBP?', 'lf': {'intent': 'TEXT', 'chunk': ['c43']}},
     {'q': 'Why does Rheb remain active once insulin has acted on the TSC complex?', 'lf': {'intent': 'TEXT', 'chunk': ['c15']}},

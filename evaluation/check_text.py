@@ -13,8 +13,9 @@ Families of questions built from pairs X -> Y of the graph (up to 40 each); for 
 Run:  python evaluation/check_text.py
 """
 from collections import Counter
-from tormer.engine import Engine
+
 from evaluate import same
+from tormer.engine import Engine
 
 N = 40
 

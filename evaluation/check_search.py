@@ -16,13 +16,14 @@ Run:  python evaluation/check_search.py              (counts only)
 import json
 import os
 import sys
-from tormer.knowledge.base import Rng, read_bin
-from tormer.engine import Engine, OUT
+
 from natural import NATURAL
 from natural2 import NATURAL2
 from natural3 import NATURAL3
 from natural4 import NATURAL4
 from natural5 import NATURAL5
+from tormer.engine import OUT, Engine
+from tormer.knowledge.base import Rng, read_bin
 
 
 def training_questions(eng, n=1500):

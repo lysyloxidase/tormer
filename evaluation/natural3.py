@@ -4,7 +4,7 @@ the training data and on the hand-written sets, which are development material),
 check_search.py reports how many of them get a right passage first; --reveal lists the others.
 """
 
-NATURAL3 = [
+NATURAL3: list[dict] = [
     {'q': "Why can't rapamycin on its own block mTOR?", 'chunk': ['c02']},
     {'q': 'How do PRAS40 and insulin relate?', 'chunk': ['c06']},
     {'q': 'Why does mTOR activity keep itself going through DEPTOR?', 'chunk': ['c07']},

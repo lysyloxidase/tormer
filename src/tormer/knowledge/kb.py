@@ -30,7 +30,7 @@ REFS      the source papers (key, first = author label, year, journal, pmid, doi
           notice = a correction or erratum registered by the publisher (none of them was opened).
 """
 
-ENTITIES = [
+ENTITIES: list[dict] = [
     {'id': 'mTOR', 'l': 'mTOR', 't': 'protein', 'k': 'kinase', 'al': ['MTOR', 'FRAP1', 'RAFT1'], 'qal': ['mechanistic target of rapamycin', 'mammalian target of rapamycin', 'mTOR kinase', 'TOR'],
      'd': 'A serine/threonine kinase of the PIKK family. It is the catalytic core of two complexes, mTORC1 and mTORC2.'},
     {'id': 'mTORC1', 'l': 'mTORC1', 't': 'complex', 'k': 'protein complex', 'al': ['mTOR complex 1', 'TORC1', 'mTORC-1'], 'qal': ['complex 1'],
@@ -441,7 +441,7 @@ EDGES = [
     ('FLCN', 'cause', 'BHD', {'refs': ['nickerson2002']}),
 ]
 
-CHUNKS = [
+CHUNKS: list[dict] = [
     {'id': 'c01', 'sec': 'Basics', 'refs': ['saxton2017'],
      't': 'mTOR is a serine/threonine kinase of the PIKK family. In the cell it exists in two distinct complexes, mTORC1 and mTORC2. They differ in composition, regulation, substrates and sensitivity to rapamycin.'},
     {'id': 'c02', 'sec': 'Basics', 'refs': ['sabatini1994', 'brown1994'],
@@ -592,7 +592,7 @@ CHUNKS = [
      't': 'LKB1 is a tumor suppressor and an activator of AMPK. Cells without LKB1 cannot activate AMPK in response to energy stress.'},
 ]
 
-REFS = [
+REFS: list[dict] = [
     {'key': 'sabatini1994', 'first': 'Sabatini et al.', 'year': 1994, 'journal': 'Cell', 'read': 'abstract',
      'pmid': '7518356', 'doi': '10.1016/0092-8674(94)90570-3', 'title': 'RAFT1: a mammalian protein that binds to FKBP12 in a rapamycin-dependent fashion and is homologous to yeast TORs'},
     {'key': 'brown1994', 'first': 'Brown et al.', 'year': 1994, 'journal': 'Nature', 'read': 'abstract',

@@ -11,7 +11,7 @@ evaluate.py --final reports how many come out right; which ones only with --reve
 lf = the expected reading; alt = other readings that are also accepted.
 """
 
-NATURAL6 = [
+NATURAL6: list[dict] = [
     # the direction of a perturbation
     {'q': 'What happens to S6K1 phosphorylation in cells treated with Torin1?', 'lf': {'intent': 'PERTURB', 'x': 'Torin1', 'dir': 1, 'y': 'S6K1'}},
     {'q': 'What are the consequences of everolimus treatment for 4E-BP1?', 'lf': {'intent': 'PERTURB', 'x': 'everolimus', 'dir': 1, 'y': '4EBP1'}},

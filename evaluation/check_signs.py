@@ -10,8 +10,9 @@ the choice comes out right and how sure the model was of it.
 Run:  python evaluation/check_signs.py
 """
 from math import exp
-from tormer.knowledge.base import Obj
+
 from tormer.engine import Engine
+from tormer.knowledge.base import Obj
 from tormer.reasoning.solver import is_empty
 
 NAMES = {'<+>': 'activators', '<->': 'inhibitors', '<up>': 'up', '<down>': 'down'}

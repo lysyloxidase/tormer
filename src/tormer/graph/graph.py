@@ -206,7 +206,7 @@ def arrow(edges, nodes, marks=(' -> ', ' -| ', ' -- ')):
 
 if __name__ == '__main__':
     G = Graph()
-    kinds = {}
+    kinds: dict[str, int] = {}
     for e in G.edges:
         k = e.kind if e.kind != 'reg' else 'activation' if e.sign > 0 else 'inhibition' if e.sign < 0 else 'neutral'
         kinds[k] = kinds.get(k, 0) + 1

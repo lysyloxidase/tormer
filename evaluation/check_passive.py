@@ -10,6 +10,7 @@ by X?" is a question for the text in the training data, and "How is Y affected b
 Run:  python evaluation/check_passive.py
 """
 from collections import Counter
+
 from tormer.engine import Engine
 
 VERBS = ['controlled', 'regulated', 'affected', 'shaped',          # neutral verbs of the grammar

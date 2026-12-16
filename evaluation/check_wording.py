@@ -13,8 +13,9 @@ For families of questions built from the graph (up to 40 each), the readings of 
 Run:  python evaluation/check_wording.py
 """
 from collections import Counter
-from tormer.engine import Engine
+
 from evaluate import same
+from tormer.engine import Engine
 
 N = 40
 

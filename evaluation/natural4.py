@@ -11,7 +11,7 @@ check_search.py does the same for the passages of #41-60 and the questions for t
 lf = the expected reading; alt = other readings that are also accepted.
 """
 
-NATURAL4 = [
+NATURAL4: list[dict] = [
     # effect questions in the passive
     {'q': 'How is S6K1 activated by mTORC1?', 'lf': {'intent': 'EFFECT', 'x': 'mTORC1', 'y': 'S6K1'}},
     {'q': 'How is autophagy held in check by mTORC1?', 'lf': {'intent': 'EFFECT', 'x': 'mTORC1', 'y': 'autophagy'}},

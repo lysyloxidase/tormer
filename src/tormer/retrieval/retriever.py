@@ -22,11 +22,12 @@ import os
 import sys
 import time
 from math import exp, log, sqrt, sumprod
+
 from tormer.knowledge.base import KB, Rng, read_bin
 from tormer.language.text import Tokenizer
+from tormer.paths import OUT
 from tormer.retrieval.vectordb import records
 
-from tormer.paths import OUT
 PATH = os.path.join(OUT, 'retriever.json')
 
 

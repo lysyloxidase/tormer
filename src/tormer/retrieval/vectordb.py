@@ -4,7 +4,8 @@ exhaustive search as the reference, BM25 keyword search and rank fusion.
 Run:  python -m tormer.retrieval.vectordb
 """
 import heapq
-from math import sumprod, sqrt, log
+from math import log, sqrt, sumprod
+
 from tormer.knowledge.base import KB, Obj, Rng
 from tormer.language.text import norm
 
@@ -243,6 +244,7 @@ def records(kb=KB):
 
 if __name__ == '__main__':
     import time
+
     from tormer.language.text import Lexicon
     emb, recs = Embedder(Lexicon(KB)), records()
     emb.fit([r.itext or r.text for r in recs])

@@ -8,7 +8,8 @@ import json
 import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from tormer.engine import Engine, OUT
+
+from tormer.engine import OUT, Engine
 
 ENGINE = None
 EXAMPLES = ['How does insulin act on mTORC1?', 'What happens to autophagy when amino acids run out?', 'Does AMPK activate mTORC1?',

@@ -19,8 +19,9 @@ Run:  python -m tormer.model.model
 import json
 import os
 import time
-from math import sumprod, sqrt, exp, tanh, log
+from math import exp, log, sqrt, sumprod, tanh
 from operator import add
+
 from tormer.knowledge.base import Rng
 
 EPS = 1e-5

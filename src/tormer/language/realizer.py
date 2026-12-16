@@ -6,8 +6,9 @@ Strings carry markers: ⟦E:id⟧ is an entity token, ⟦<cap>⟧ capitalises th
 Run:  python -m tormer.language.realizer
 """
 import re
-from tormer.knowledge.base import KB, Obj
+
 from tormer.graph.graph import arrow
+from tormer.knowledge.base import KB, Obj
 
 VERBS = {'P': ['activates', 'activate', 'inhibits', 'inhibit'],            # proteins and complexes
          'PR': ['promotes', 'promote', 'suppresses', 'suppress'],          # processes

@@ -117,7 +117,7 @@ def train_bpe(word_freq, n_merges):
             break
         a, b = best.split('\x01')
         merges.append((a, b))
-        for s, f in words:
+        for s, _f in words:
             i = 0
             while i + 1 < len(s):
                 if s[i] == a and s[i + 1] == b:
@@ -270,7 +270,8 @@ if __name__ == '__main__':
     print('question:', q)
     print('segments:', ' | '.join('%s:%s' % (k, v) for k, v, _, _ in lex.segment(q, True)))
     # a small tokenizer trained on the passages only (the real one is trained in datagen.py, on all training text)
-    freq, sites = {}, set()
+    freq: dict[str, int] = {}
+    sites: set[str] = set()
     for c in KB.chunks:
         for kind, v, _, _ in lex.segment(c.t):
             if kind == 'site':

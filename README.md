@@ -73,6 +73,7 @@ src/tormer/
   knowledge/base.py         loads and checks the knowledge base; shared helpers
   graph/graph.py            the graph: signed routes, feedback loops, how a perturbation spreads, PageRank
   reasoning/solver.py       runs a logical form on the graph and returns an answer plan
+  reasoning/rules.py        the rules applied while a question is read: why, wording, by what
   language/text.py          normalisation, entity linker, tokenizer (one token per entity and site, BPE for the rest)
   language/grammar.py       the question grammar that the training questions are built from (no code)
   language/realizer.py      answer plan -> prompt for the model, and reference sentences
@@ -130,6 +131,14 @@ data and seed, training repeats a run exactly on the same computer.
 
 To check that a change kept every result: `python tools/make_reference.py <name>`, then
 `python tools/make_reference.py --compare step18 <name>`.
+
+Development tools (ADR-001 allows them; the package itself never imports them):
+
+```
+python -m pip install -e ".[dev]"     ruff and mypy, at the versions fixed in pyproject.toml
+python -m ruff check                  linting
+python -m mypy                        type checking
+```
 
 ## The model
 
@@ -224,3 +233,4 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | 17 | "why" questions go to the text; passive phrases outside the verb lists (data G); test natural5 |
 | 18 | direction from the grammar's phrases, the "by what" rule (engine only); test natural6 |
 | roadmap 0.1-0.3 | the decision on dependencies, a reference of every measurement, the package layout |
+| roadmap 0.4a | ruff and mypy; the reading rules moved to `reasoning/rules.py` |

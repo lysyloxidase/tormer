@@ -18,13 +18,14 @@ import signal
 import sys
 import time
 from multiprocessing import Pool
-from tormer.knowledge.base import Obj
-from tormer.engine import Engine, OUT, split_sents
+
 from natural import NATURAL
 from natural2 import NATURAL2
 from natural4 import NATURAL4
 from natural5 import NATURAL5
 from natural6 import NATURAL6
+from tormer.engine import OUT, Engine, split_sents
+from tormer.knowledge.base import Obj
 
 FIELDS = (('intent', ''), ('x', ''), ('y', ''), ('claim', 0), ('dir', 0), ('filter', 0), ('type', ''))
 ENGINE = None

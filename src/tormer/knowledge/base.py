@@ -7,11 +7,12 @@ Run:  python -m tormer.knowledge.base
 import math
 import sys
 from array import array
+from typing import Any
 
 if sys.version_info < (3, 12):
     sys.exit('TORmer needs Python 3.12 or newer (it uses math.sumprod). This is Python %d.%d.' % sys.version_info[:2])
 try:                                   # never let a console that lacks a character (an arrow, a Greek letter) stop a script
-    sys.stdout.reconfigure(errors='replace')
+    sys.stdout.reconfigure(errors='replace')  # type: ignore[union-attr]
 except Exception:
     pass
 from tormer.knowledge import kb
@@ -19,8 +20,12 @@ from tormer.knowledge import kb
 
 class Obj(dict):
     """A dict whose entries can be read as attributes (e.label). A missing entry reads as None."""
-    __getattr__ = dict.get
-    __setattr__ = dict.__setitem__
+
+    def __getattr__(self, name: str) -> Any:
+        return self.get(name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        self[name] = value
 
 
 class KB:
@@ -127,10 +132,12 @@ def check():
 
 
 if __name__ == '__main__':
-    types, rels, depth = {}, {}, {}
+    types: dict[str, int] = {}
+    rels: dict[str, int] = {}
+    depth: dict[str, int] = {}
     for e in KB.entities:
         types[e.t] = types.get(e.t, 0) + 1
-    for s, rel, o, op in KB.edges:
+    for _s, rel, _o, _op in KB.edges:
         kind = rel if rel in ('part', 'loc', 'treat', 'cause') else {'+': 'activation', '-': 'inhibition', '0': 'neutral'}[rel[0]]
         rels[kind] = rels.get(kind, 0) + 1
     for r in KB.refs:

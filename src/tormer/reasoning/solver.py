@@ -7,8 +7,8 @@ Logical forms:  EFFECT x y | YESNO x y claim | PERTURB x dir [y] | OUT x [filter
 
 Run:  python -m tormer.reasoning.solver
 """
-from tormer.knowledge.base import Obj
 from tormer.graph.graph import Graph, signed
+from tormer.knowledge.base import Obj
 
 
 def top(edges, n=6):
@@ -140,7 +140,7 @@ class Solver:
                 if x == y or t(y) == 'compartment':
                     continue
                 lift = G.lift_target(y)
-                if not G.out_e(x, lambda e: e.o == y) and y not in reach and not (lift and lift.o in reach):
+                if not G.out_e(x, lambda e: e.o == y) and y not in reach and not (lift and lift.o in reach):  # noqa: B023
                     continue
                 out.append(Obj(intent='EFFECT', x=x, y=y))
                 out += [Obj(intent='YESNO', x=x, y=y, claim=c) for c in (1, -1, 0)]
@@ -179,7 +179,7 @@ if __name__ == '__main__':
     G = Graph()
     S = Solver(G)
     lfs = S.enumerate()
-    count = {}
+    count: dict[str, int] = {}
     for lf in lfs:
         count[lf.intent] = count.get(lf.intent, 0) + 1
     print('%d logical forms: %s' % (len(lfs), ', '.join('%s %d' % kv for kv in count.items())))

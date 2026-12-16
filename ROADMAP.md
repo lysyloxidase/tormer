@@ -70,12 +70,20 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
 - **Status:** done on 16 December 2026. Besides the six measurements, the data that `datagen` writes, the weights of
   the trained search and a short training run came out identical, also with Windows' way of starting processes.
 
-### 0.4 Types and linting (M)
-- **Do:** add type hints to public functions, and replace `Obj` with dataclasses (Entity, Edge, LogicalForm, Plan,
-  Answer). Move the engine's rules (why, wording, by what) into `reasoning/rules.py`. Add ruff for linting and formatting, and mypy, lenient at first and stricter module by module. Pydantic is
-  not used: the dataclasses and the checks in `base.py` already validate the data, and rule 5 keeps the core free of
+### 0.4 Types and linting (M), in three parts
+- **0.4a, tools.** Add ruff (linting only; the hand-aligned style stays, so no automatic formatting) and mypy, in
+  lenient mode, as development tools: `python -m pip install -e ".[dev]"`. Fix what they find. Move the engine's
+  rules (why, wording, by what) into `reasoning/rules.py`.
+  **Status:** done on 16 December 2026. Ruff passes with the rules E, W, F, I and B; mypy passes on 39 files; rule 2
+  holds, and so do the data that datagen writes and a short training run.
+- **0.4b, type hints.** Add type hints to the public functions, module by module, and make mypy stricter for each
+  module that is done (`disallow_untyped_defs` in a per-module section).
+- **0.4c, dataclasses.** Replace `Obj` with dataclasses: Entity, Edge, LogicalForm, Plan, Answer. Pydantic is not
+  used: the dataclasses and the checks in `base.py` already validate the data, and rule 5 keeps the core free of
   libraries.
-- **Done when:** ruff and mypy pass, and rule 2 holds.
+- **Done when:** ruff and mypy pass in their strict settings for every module, and rule 2 holds.
+- **Note:** the tools are installed into the same Python as the project. A separate environment (`.venv`) comes with
+  PyTorch in item 2.1, where keeping a large library apart matters.
 
 ### 0.5 Tests and CI (M)
 - **Do:** write tests with pytest, a development tool.
