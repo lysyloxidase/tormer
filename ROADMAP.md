@@ -193,6 +193,17 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
 - **Measure:** answer correctness on the benchmark and on natural*.py with each part turned off.
 - **Done when:** there is a table of what each part contributes, with the seed range for the parts that depend on the
   model.
+- **Status:** measured on 16 December 2026, one run (`docs/adr/009-ablations.md`, `python evaluation/ablate.py`). New
+  switches `check`, `graph` and `text`, all on by default, so no answer changed. What each part contributes, in right
+  routes on the 304 hand-written questions and in right graph answers on the benchmark (development, test):
+  - the graph: 210 routes (212 lost, 2 gained); 10 and 27 answers;
+  - the text: 54 routes; 7 and 7 answers. Without it TORmer abstains on 3 of 8 and 11 of 16 questions outside its
+    knowledge, against none with it;
+  - the transformer's reading, against the grammar alone: 42 routes; 6 and 10 answers;
+  - the rules of steps 17 and 18: 20 routes (22 lost, 2 gained), and no answer on the benchmark;
+  - the trained search and the plan check: about one benchmark answer each.
+
+  Still open: the range across seeds for the parts that depend on the model (item 2.2).
 
 ### 1.4 Baselines (M)
 - **Do:**
@@ -207,6 +218,8 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
 ### 1.5 The five engine fixes from natural6 (M)
 - **Do:** the five fixes listed under *Next steps* in README.md, then a fresh test `natural7.py` written after the
   freeze. Item 1.2 added a sixth: no approximate name matches for the grammar's own words ("regulator", "acting").
+  Items 1.1 and 1.3 added a seventh: text answers that miss the key fact (a card shown without the entity's name, one
+  sentence of a passage).
 - **Accept if:** development material improves without losses, and natural7 counts beat the step-18 engine, measured
   with a switch like `--before-step18`.
 

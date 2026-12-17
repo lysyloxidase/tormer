@@ -15,7 +15,8 @@ from tormer.engine import OUT, Answer, Engine
 ENGINE: Engine | None = None
 EXAMPLES = ['How does insulin act on mTORC1?', 'What happens to autophagy when amino acids run out?', 'Does AMPK activate mTORC1?',
             'Which kinases phosphorylate Akt?', 'What is mTORC2 made of?', 'Why is mTORC1 found on lysosomes?', 'What does rapamycin treat?']
-MODES = {'KAG': 'answered from the knowledge graph', 'RAG': 'answered from a text passage', 'DEFINE': 'entity card', 'OOD': 'outside the pathway'}
+MODES = {'KAG': 'answered from the knowledge graph', 'RAG': 'answered from a text passage', 'DEFINE': 'entity card', 'OOD': 'outside the pathway',
+         'NONE': 'no answer'}
 
 
 def view(eng: Engine, r: Answer) -> dict[str, Any]:

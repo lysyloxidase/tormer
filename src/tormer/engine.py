@@ -148,12 +148,15 @@ class Engine:
         card_penalty  search penalty for entity cards (step 14)                          006-search.md
         learned       the trained search as a third ranking (step 16)                    006-search.md
         reader        who reads the question: model, symbolic (the grammar) or both      008-symbolic-reader.md
+        check         a model sentence that fails the plan check is replaced (ablation)  009-ablations.md
+        graph         answers from the knowledge graph (off: text passages only)         009-ablations.md
+        text          answers from the text passages (off: the graph only)               009-ablations.md
     The check of the model's sentences and the rule that picks a passage's sentence: 004-checked-sentences.md."""
 
     def __init__(self, model: tm.Model | None = None, tok_def: dict[str, Any] | None = None, kb: type[KB] = KB, min_conf: float = 0.5,
                  sign_sure: float = 0.7, boost: tuple[float, float] = (0.001, 0.002), card_penalty: float = 0.001,
                  learned: bool = True, why_text: bool = True, wording: bool = True, by_what: bool = True,
-                 reader: str = 'model') -> None:
+                 reader: str = 'model', check: bool = True, graph: bool = True, text: bool = True) -> None:
         if reader not in ('model', 'symbolic', 'both'):
             raise ValueError('reader must be model, symbolic or both, not %r' % reader)
         if tok_def is None:
@@ -165,6 +168,7 @@ class Engine:
         self.tok = Tokenizer(kb, tok_def)
         self.lex, self.S = self.tok.lex, self.tok.S
         self.reader, self.symbolic = reader, SymbolicReader(kb, self.lex) if reader != 'model' else None
+        self.check, self.graph, self.text = check, graph, text
         self.G = Graph(kb)
         self.solver, self.real = Solver(self.G), Realizer(kb)
         self.refs = {r.key: r for r in kb.refs}
@@ -547,7 +551,9 @@ class Engine:
         elif lf.intent == 'PERTURB' and signs['<up>' if lf.dir > 0 else '<down>'] < self.sign_sure:
             r.broadened = True                           # the same for "X is activated" and "X is inhibited": both directions
                                                          # (fix C, ADR-005)
-        if lf.intent in GRAPH_INTENTS:
+        if lf.intent in GRAPH_INTENTS and not self.graph:
+            r.notes.append('Answers from the knowledge graph are switched off, so the text passages are searched.')
+        elif lf.intent in GRAPH_INTENTS:
             plan = self.solver.solve(lf)
             if r.broadened:
                 plan = self.both_ways(r, lf, plan) if lf.intent == 'PERTURB' else self.both_lists(r, lf, plan)
@@ -567,6 +573,9 @@ class Engine:
             r.mode = 'OOD'
             r.text = ('This system only answers questions about the mTOR pathway. The question names no element of the pathway, '
                       'and nothing close to it was found in the text passages.')
+        elif not self.text:
+            r.mode = 'NONE'
+            r.text = 'The knowledge graph holds no answer to this question, and answers from the text passages are switched off.'
         else:
             assert top is not None                               # the search always finds something
             r.mode, r.passage = 'RAG', top.rec
@@ -621,7 +630,9 @@ class Engine:
             r.raw = tok.decode(gen)
             r.verify = self.verify_kag(gen, plan)
             assert r.verify.ref is not None                  # a graph answer's check holds the planner's sentence
-            r.body = r.raw if r.verify.ok else r.verify.ref
+            r.body = r.raw if r.verify.ok or not self.check else r.verify.ref
+            if not r.verify.ok and not self.check:
+                r.notes.append("The plan check is switched off, so the model's sentence is shown although the check rejected it.")
         else:
             why = ('no model: the planner wrote the sentence' if not self.model else
                    'the engine gave both %s, so the planner wrote the sentence' % ('directions' if lf.intent == 'PERTURB' else 'lists')
@@ -668,7 +679,8 @@ class Engine:
                          ', '.join('%s %d%%' % (it, round(p * 100)) for it, p in r.parse.alts[:3])))
             if r.parse.signs:
                 lines.append(('direction: ' if r.parse.lf.intent == 'PERTURB' else 'sign:      ') + self.sign_text(r.parse.lf, r.parse.signs))
-        lines.append('mode:      ' + {'KAG': 'knowledge graph', 'RAG': 'text passages', 'DEFINE': 'entity card', 'OOD': 'out of scope'}[r.mode])
+        lines.append('mode:      ' + {'KAG': 'knowledge graph', 'RAG': 'text passages', 'DEFINE': 'entity card', 'OOD': 'out of scope',
+                                     'NONE': 'no answer'}[r.mode])
         if r.mode == 'KAG':
             for e in r.plan.facts:
                 lines.append('fact:      %s%s   [%s]' % (arrow([e], self.G.nodes), ' at ' + e.site if e.site else '', ', '.join(e.refs)))

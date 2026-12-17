@@ -51,6 +51,30 @@ def read_right(it, lf):
     return any(same(g, lf) for g in gold)
 
 
+def natural_score(eng, it):
+    """A hand-written question through the whole pipeline: whether it was read right, and whether the answer took the
+    right route (the graph plan of the right reading, or the right passage)."""
+    r, gold = eng.answer(it['q']), [it['lf']] + it.get('alt', [])
+    lf = r.parse.lf
+    parse_ok = read_right(it, lf)
+    if it['lf']['intent'] == 'TEXT':
+        route_ok = r.mode == 'RAG' and r.passage.id in it['lf']['chunk']
+        if lf.intent != 'TEXT' and parse_ok:                        # a reading for the graph that answers it too
+            route_ok = r.mode in ('KAG', 'DEFINE') and any(same(g, r.lf) for g in gold[1:])
+    elif it['lf']['intent'] == 'OOD':
+        route_ok = r.mode == 'OOD'
+    else:
+        route_ok = parse_ok and r.mode in ('KAG', 'DEFINE') and any(same(g, r.lf) for g in gold)
+    # unsure of the sign or the direction, the engine gave both lists or both directions: not the exact answer,
+    # but one that contains it
+    both = bool(r.broadened) and r.mode == 'KAG' and any(same(g, LogicalForm(r.lf, filter=g.get('filter'), dir=g.get('dir'))) for g in gold)
+    route_ok = route_ok and not r.broadened
+    fail = None if parse_ok and route_ok else '#%d %s  ->  %s (%d%%, %s%s)' % (
+        it['n'], it['q'], eng.lf_text(lf), round(100 * r.parse.p_intent), r.mode,
+        ', both %s given' % ('directions' if lf.intent == 'PERTURB' else 'lists') if both else '')
+    return {'n': 1, 'parse': parse_ok, 'route': route_ok, 'both': both, 'checked': bool(r.verify and r.verify.ok), 'fail': fail}
+
+
 def every(items, n):
     """At most about n items, evenly spread."""
     step = -(-len(items) // n)
@@ -87,26 +111,7 @@ def one(task):
         hits = [h.rec.id for h in eng.retrieve(q, eng.link(q), 3)]
         return dict(res, r_n=1, top1=hits[:1] == [it['pid']], top3=it['pid'] in hits)
     if kind == 'natural':                                # a hand-written question, through the whole pipeline
-        r, gold = eng.answer(it['q']), [it['lf']] + it.get('alt', [])
-        lf = r.parse.lf
-        parse_ok = read_right(it, lf)
-        if it['lf']['intent'] == 'TEXT':
-            route_ok = r.mode == 'RAG' and r.passage.id in it['lf']['chunk']
-            if lf.intent != 'TEXT' and parse_ok:                        # a reading for the graph that answers it too
-                route_ok = r.mode in ('KAG', 'DEFINE') and any(same(g, r.lf) for g in gold[1:])
-        elif it['lf']['intent'] == 'OOD':
-            route_ok = r.mode == 'OOD'
-        else:
-            route_ok = parse_ok and r.mode in ('KAG', 'DEFINE') and any(same(g, r.lf) for g in gold)
-        # unsure of the sign or the direction, the engine gave both lists or both directions: not the exact answer,
-        # but one that contains it
-        both = bool(r.broadened) and r.mode == 'KAG' and any(same(g, LogicalForm(r.lf, filter=g.get('filter'), dir=g.get('dir'))) for g in gold)
-        route_ok = route_ok and not r.broadened
-        fail = None if parse_ok and route_ok else '#%d %s  ->  %s (%d%%, %s%s)' % (
-            it['n'], it['q'], eng.lf_text(lf), round(100 * r.parse.p_intent), r.mode,
-            ', both %s given' % ('directions' if lf.intent == 'PERTURB' else 'lists') if both else '')
-        return {'n': 1, 'parse': parse_ok, 'route': route_ok, 'both': both, 'checked': bool(r.verify and r.verify.ok), 'fail': fail}
-
+        return natural_score(eng, it)
 
 def total(results):
     out = {}

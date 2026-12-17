@@ -96,10 +96,11 @@ src/tormer/
 evaluation/
   evaluate.py               the main measurement
   check_*.py                focused checks: signs, passive, search, text questions, wording, the two readers
+  ablate.py                 what each part contributes: every part turned off in turn (roadmap 1.3)
   natural*.py               questions written by hand, each with the reading it should get
 tools/make_reference.py     saves every measurement as a reference, and compares two references
 reference/step18/           the measurements of the state after step 18, with the training log and data counts
-docs/adr/                   decision records (ADR-001 to ADR-008)
+docs/adr/                   decision records (ADR-001 to ADR-009)
 tests/                      the tests (pytest) and the stored results they compare with (tests/data/)
 bench/                      the benchmark: 160 questions from two review papers, frozen, and their scorer
 .github/workflows/ci.yml    CI: ruff, mypy, pytest and the reference measurements, on every push
@@ -202,13 +203,16 @@ The numbers above stay honest only under this discipline:
 - **The model's own sentence** fails the check for 15 of 409 answer plans. The planner's reference sentence is then
   shown instead.
 - **The knowledge** rests mostly on abstracts (98 of 102 papers), so a fact can be out of date or miss its conditions.
+- **TORmer never abstains.** A question outside its knowledge is answered from the nearest passage. With answers from
+  the passages switched off, it abstains on 14 of the 24 such benchmark questions (roadmap 1.1 and 1.3).
 - **Two words of the grammar become names.** The approximate name matching turns "regulator" into Ragulator and
   "acting" into actin, so "Is AMPK a regulator of mTORC1?" is read as the complexes of AMPK (found in roadmap 1.2).
 
 ## Next steps
 
 These are planned and change only the engine: no new data and no training. The first five come from misses on
-natural6, which is development material now; the sixth from the symbolic reader (roadmap 1.2):
+natural6, which is development material now; the sixth from the symbolic reader (roadmap 1.2); the seventh from the
+benchmark (roadmap 1.1 and 1.3):
 
 1. **"By what", passive.** The model tends to read "By whom is the TSC complex switched off?" backwards, as what
    the TSC complex switches off, often with 80 to 100%. Once that reading is excluded, the regulators and the text each keep below
@@ -224,6 +228,9 @@ natural6, which is development material now; the sixth from the symbolic reader 
    holds for all 38 such development questions.
 6. **The grammar's own words are not names.** Approximate name matching should skip the words of the grammar
    ("regulator", "acting"); found by the symbolic reader (roadmap 1.2).
+7. **Text answers that miss the key fact.** An entity card is shown without the entity's name, and a passage answer
+   is one sentence, which often misses the fact. Without the transformer, the whole card answers 3 more development
+   text questions of the benchmark (roadmap 1.3).
 
 After that: check on development material, write `natural7.py`, measure, and reveal.
 
@@ -269,6 +276,7 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 0.6 | MIT licence; decision records for the reading, the checks, the rules, the search and data F and F2 |
 | roadmap 1.1, part 1 | the benchmark: 160 questions from two reviews, frozen, and its scorer (`bench/`) |
 | roadmap 1.2 | the symbolic reader and the switch `reader` (model, symbolic, both); hypothesis H1 measured on one run |
+| roadmap 1.3 | switches `check`, `graph` and `text`; the ablation table (`evaluation/ablate.py`), one run |
 
 ## Licence
 
