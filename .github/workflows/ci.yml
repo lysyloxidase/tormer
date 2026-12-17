@@ -1,5 +1,6 @@
 # Roadmap 0.5: on every push to main and every pull request, linting, type checking and the tests, and the
-# measurements of reference/step18 repeated with the model of the repository. No training: the model is in out/.
+# measurements of reference/step18 repeated with the model of the repository, and (roadmap 2.1) the PyTorch
+# training backend against train.py on the processor. No full training: the model is in out/.
 name: CI
 
 on:
@@ -49,3 +50,22 @@ jobs:
         run: python -m tormer datagen
       - run: python tools/make_reference.py ci
       - run: python tools/make_reference.py --compare step18 ci
+
+  torch:
+    name: the PyTorch training backend against train.py (float64, processor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -e ".[dev]"
+      - name: PyTorch, the build for the processor (roadmap 2.1; not a dependency of the package)
+        run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: write the training data that the tests read (out/train.bin and out/val.bin)
+        run: python -m tormer datagen
+      - run: python -m mypy
+      - run: python -m pytest tests/test_train_torch.py

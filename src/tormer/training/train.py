@@ -251,6 +251,22 @@ def run(pool: ProcessPool | None, P: Params, cfg: dict[str, int], seqs: list[Seq
     return loss, n, correct, G
 
 
+def next_batch(st: dict[str, Any], train_seqs: list[Seq], tokens: int) -> tuple[list[Seq], int]:
+    """A batch: the next sequences of the shuffled data until the token budget is reached; the data are shuffled again
+    when they run out. st holds the order (perm), the place in it (pos) and the generator (rng). train_torch.py takes
+    its batches from here too, so both backends see the data in the same order."""
+    batch, n_tok = [], 0
+    while n_tok < tokens:
+        if st['pos'] >= len(st['perm']):
+            st['rng'].shuffle(st['perm'])
+            st['pos'] = 0
+        s = train_seqs[st['perm'][st['pos']]]
+        st['pos'] += 1
+        batch.append(s)
+        n_tok += len(s[0])
+    return batch, n_tok
+
+
 def learning_rate(step: int, steps: int, lr0: float) -> float:
     """Linear warm-up, then a cosine decay to 8% of the peak."""
     warm = steps // 10 + 1 if steps < 1500 else 150
@@ -309,15 +325,7 @@ def loop(a: argparse.Namespace, cfg: dict[str, int], P: Params, st: dict[str, An
          pool: ProcessPool | None, model_path: str, state_path: str, log_path: str) -> None:
     every, t0, seen0 = a.every, time.time(), st['seen']
     for step in range(st['step'] + 1, a.steps + 1):
-        batch, n_tok = [], 0
-        while n_tok < a.tokens:                          # a batch: random sequences until the token budget is reached
-            if st['pos'] >= len(st['perm']):
-                st['rng'].shuffle(st['perm'])
-                st['pos'] = 0
-            s = train_seqs[st['perm'][st['pos']]]
-            st['pos'] += 1
-            batch.append(s)
-            n_tok += len(s[0])
+        batch, n_tok = next_batch(st, train_seqs, a.tokens)
         loss, n, _, G = run(pool, P, cfg, batch, True)
         assert G is not None                             # a backward pass returns gradients
         norm = sqrt(sum(sumprod(r, r) for m in G.values() for r in m)) / n

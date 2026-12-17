@@ -89,6 +89,7 @@ src/tormer/
   model/model.py            the transformer: decoder-only, layer norm before each block, shared embeddings
   training/datagen.py       tokenizer and training data for four tasks: parse, kag, rag, lm
   training/train.py         training by hand: forward and backward pass, AdamW, several processes
+  training/train_torch.py   the same training in PyTorch, for the graphics card (roadmap 2.1; PyTorch installed by hand)
   engine.py                 the whole pipeline
   api/app.py                the web page, a small local server
   paths.py                  where the generated files live (out/)
@@ -100,7 +101,7 @@ evaluation/
   natural*.py               questions written by hand, each with the reading it should get
 tools/make_reference.py     saves every measurement as a reference, and compares two references
 reference/step18/           the measurements of the state after step 18, with the training log and data counts
-docs/adr/                   decision records (ADR-001 to ADR-009)
+docs/adr/                   decision records (ADR-001 to ADR-010)
 tests/                      the tests (pytest) and the stored results they compare with (tests/data/)
 bench/                      the benchmark: 160 questions from two review papers, frozen, and their scorer
 .github/workflows/ci.yml    CI: ruff, mypy, pytest and the reference measurements, on every push
@@ -135,12 +136,17 @@ python -m tormer.knowledge.base     each part checks itself; likewise tormer.gra
 python -m tormer datagen            tokenizer and data -> out/ (59,534 sequences, 1,803,303 tokens)
 python -m tormer train --check      gradient check on a tiny model
 python -m tormer train              about 90 minutes; python -m tormer train --resume continues an interrupted run
+python -m tormer train_torch        the same in PyTorch, on the graphics card; train_torch --check compares it with train.py
 python -m tormer retriever          about 3 minutes
 python evaluation/evaluate.py --final
 ```
 
 Keep a copy of `out/`, above all `model.json` and `retriever.json`: a training run takes 90 minutes. With the same
 data and seed, training repeats a run exactly on the same computer.
+
+`train_torch` needs PyTorch, which TORmer does not install (ADR-010). For an NVIDIA graphics card, take the pip
+command from https://pytorch.org/get-started/locally/ (Stable, your system, Pip, Python, the newest CUDA your driver
+supports); `torch` is the only package needed, not torchvision or torchaudio.
 
 To check that a change kept every result: `python tools/make_reference.py <name>`, then
 `python tools/make_reference.py --compare step18 <name>`.
@@ -156,11 +162,12 @@ python -m pytest                      the tests, about 15 seconds
 
 The tests (`tests/`) check the routes of the graph and their signs, the solver's plans, the tokenizer, the search
 index, the model's forward pass, a gradient check of the training code, the rules of the engine, the symbolic reader
-against the generator, and the full answers to 50 fixed questions. `tests/data/` holds the stored results: the net sign of the route between every two entities,
-the 50 answers, and the model's scores on one input. When a change is meant to alter them, run
+against the generator, the PyTorch trainer against train.py (when PyTorch is installed), and the full answers to 50
+fixed questions. `tests/data/` holds the stored results: the net sign of the route between every two entities, the 50
+answers, the model's scores on one input, and what train.py printed in two training runs. When a change is meant to alter them, run
 `python tests/make_data.py` and read the diff of `tests/data/` before you commit. On every push, GitHub Actions runs
-ruff, mypy and pytest on Python 3.12 and 3.13, and repeats the measurements of `reference/step18`
-(`.github/workflows/ci.yml`).
+ruff, mypy and pytest on Python 3.12 and 3.13, repeats the measurements of `reference/step18`, and checks the PyTorch
+trainer against train.py on the processor (`.github/workflows/ci.yml`).
 
 ## The model
 
@@ -277,6 +284,7 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 1.1, part 1 | the benchmark: 160 questions from two reviews, frozen, and its scorer (`bench/`) |
 | roadmap 1.2 | the symbolic reader and the switch `reader` (model, symbolic, both); hypothesis H1 measured on one run |
 | roadmap 1.3 | switches `check`, `graph` and `text`; the ablation table (`evaluation/ablate.py`), one run |
+| roadmap 2.1, part 1 | the PyTorch training backend, the same run as train.py in float64 up to step 1,180 |
 
 ## Licence
 

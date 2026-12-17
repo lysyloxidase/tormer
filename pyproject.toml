@@ -51,6 +51,11 @@ disallow_incomplete_defs = true
 check_untyped_defs = true
 
 [[tool.mypy.overrides]]
+# PyTorch is installed only for the second training backend (ADR-001, roadmap 2.1); without it, its types are unknown
+module = ["torch", "torch.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 # the data generator and the training script reuse short names for new values, section by section
 module = ["tormer.training.datagen", "tormer.training.train"]
 allow_redefinition_new = true

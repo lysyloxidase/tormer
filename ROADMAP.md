@@ -236,6 +236,19 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
     first few hundred steps must be identical, as they were with the compiled copy up to step 400.
   - Then float32 on CUDA: the loss curve and the evaluate numbers must stay within the range of the pure-Python runs.
 - **Done when:** a 2,000-step run takes minutes on the RTX 3060 and both validations pass.
+- **Status:** started on 17 December 2026, before items 1.4 and 1.5: items 1.2 and 1.3 wait for the range across seeds
+  of item 2.2, and items 1.4 and 1.5 need no training. `src/tormer/training/train_torch.py`
+  (`docs/adr/010-torch-backend.md`); `python -m tormer train_torch --check`.
+  - Validation 1 passed (float64 on the processor, PyTorch 2.16). One step agrees with train.py to rounding: the loss
+    is the same, the gradients differ by 8e-16 and the weights after AdamW by 4e-15. A whole run of seed 2 prints the
+    same lines as train.py up to step 1,180 of 2,000; then the fourth decimal drifts, and the run ends at a validation
+    loss of 0.1985 against 0.1986, with an accuracy of 0.937 in both.
+  - The pure-Python runs of the recipe on data G, the yardstick for validation 2: seed 1, validation loss 0.1441 and
+    accuracy 0.953; seed 2, 0.1986 and 0.937; seed 3, 0.1394 and 0.953. Seeds 1 and 2 also differ in evaluate.py:
+    wording plans with altered facts pass the check 336 against 118 times of 366, held-out readings are exact 676
+    against 668 times, and hand-written questions take the right route 284 against 272 times.
+  - Still to do: validation 2, in float32 on the RTX 3060: the speed, and losses and evaluate numbers within the range
+    of the pure-Python runs.
 
 ### 2.2 Several seeds and run records (S)
 - **Do:** write a run record `out/runs/<id>.json` for every run: the code commit, the configuration, the data

@@ -6,6 +6,7 @@
   app [--port 8001]       the web page at http://127.0.0.1:8000 (stop with Ctrl+C)
   datagen [seed]          the tokenizer and the training data, written to out/
   train [--resume]        train the transformer (about 90 minutes); train --check checks the gradients first
+  train_torch             the same training in PyTorch, on the graphics card (minutes); train_torch --check first
   retriever               train the search (about 3 minutes)
 
 Each part also checks itself, for example:  python -m tormer.knowledge.base,  python -m tormer.graph.graph
@@ -15,7 +16,7 @@ import runpy
 import sys
 
 COMMANDS = {'ask': 'tormer.engine', 'app': 'tormer.api.app', 'datagen': 'tormer.training.datagen',
-            'train': 'tormer.training.train', 'retriever': 'tormer.retrieval.retriever'}
+            'train': 'tormer.training.train', 'train_torch': 'tormer.training.train_torch', 'retriever': 'tormer.retrieval.retriever'}
 
 
 def main() -> None:
