@@ -24,7 +24,7 @@ from tormer.model.model import EPS, GELU_C, Mat, Model, Params, init_params, n_p
 from tormer.paths import OUT
 
 SHARDS = 12                            # a batch is always cut into 12 groups, whatever the number of processes
-DECAY = ('qkv', 'wo', 'w1', 'w2')      # weight decay only on these matrices
+DECAY = ('qkv', 'wo', 'w1', 'w2', 'w3')   # weight decay only on these matrices (w3: SwiGLU, train_torch only)
 B1, B2, WD = 0.9, 0.98, 0.01
 
 

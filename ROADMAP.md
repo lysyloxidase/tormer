@@ -333,20 +333,42 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
   - **Next, by the rule above:** 4,000 steps gets seeds 11 to 20,
     `python tools/seeds.py 11-20 --recipe steps4000 --steps 4000`. It becomes the baseline of item 2.4 unless 3 or more
     of these seeds fail, as often as with the base recipe.
+- **Done on 18 December 2026.** Seeds 11 to 20 fail none either (commit bc76406), so 4,000 steps is the baseline of
+  item 2.4 (`steps4000` in `tools/seeds.py`). Over its 20 seeds: validation loss 0.0746 (0.0666 to 0.1161), held-out
+  readings exact 688 (668 to 692), plans with altered facts 342 (214 to 352), right answer routes 284 (272 to 288).
+  Seeds 11 to 20 look like seeds 1 to 10 (plans with altered facts: medians 341 and 344, Mann–Whitney p = 0.60).
+  - **A quarter of the seeds stay weak.** Seeds 2, 7, 8, 12 and 19 (5 of 20; 95 % interval 9 to 49 %) pass 214 to 266
+    plans with altered facts, the other 15 pass 335 to 352, and no seed falls in between. The weak seeds also end with
+    a higher validation loss (0.0955 to 0.1161 against 0.0666 to 0.0828) and fewer right routes (272 to 283 against 282
+    to 288).
+  - **The split shows early.** From step 600 on, the five highest validation losses are always those of these five
+    seeds: at step 600 they are 1.14 to 1.23 times the median, the others 0.90 to 1.07. At step 200 nothing tells them
+    apart. So a run decides between steps 200 and 600 whether it learns to take the facts from the plan well.
+  - `out/model.json` stays the model of step 18 (train.py, seed 1, 2,000 steps) until item 2.4 has settled the
+    architecture; then it is trained again with the final recipe.
 
 ### 2.4 Architecture experiments (M)
 - **Do:** try RoPE instead of learned positions, RMSNorm instead of LayerNorm, and SwiGLU instead of the GELU
-  feed-forward block, at the same parameter count. Test each one alone against the baseline, with 10 seeds each.
+  feed-forward block, at the same parameter count. Where a switch moves the count by more than 0.5 %, the
+  feed-forward width changes to keep it: RoPE drops the 8,192 position embeddings (F = 149), SwiGLU has three matrices
+  (F = 85), RMSNorm drops 448 biases and keeps F = 128. Test each one alone against the baseline (`steps4000`), with
+  10 seeds each: `python tools/seeds.py 1-10 --recipe rope`, and likewise `rms` and `swiglu`.
 - **Hypothesis H3**, one for each component: a lower validation loss and a better reading of rare phrasings
   (check_wording's "model alone" column, natural*.py) at equal parameters.
 - **Accept if:** compared seed by seed with the baseline (seeds 1 to 10 of both), the validation loss is lower on at
   least 9 of the 10 seeds (sign test, p = 0.021 or less), more seeds read the hand-written questions better than worse,
-  and no number of `tools/seeds.py --summary` is worse on 9 or more of the 10 seeds. Item 2.3 showed why the median
-  against the baseline's range does not work: the same weak seeds set the range in every recipe, so a change that helps
-  every seed can leave the median inside the range. An accepted component is then added to model.py (pure Python), so
-  that the engine can use it.
+  and no number of `tools/seeds.py --summary` but the minutes of training is worse on 9 or more of the 10 seeds.
+  `python tools/seeds.py --compare steps4000 rope` applies the rule. Item 2.3 showed why the median against the
+  baseline's range does not work: the same weak seeds set the range in every recipe, so a change that helps every seed
+  can leave the median inside the range. model.py runs all three variants already (they must run in the engine to be
+  measured), so an accepted component only becomes the default of train_torch.py.
 - **Not planned:** GQA. It saves key and value memory at long contexts; with 4 heads and 128 tokens there is nothing
   to measure.
+- **Status:** started on 18 December 2026. The three switches are in model.py and train_torch.py
+  (docs/adr/011-architecture-switches.md), off unless a run turns them on. For the base and every variant, the batched
+  pass of PyTorch and the token-by-token pass of model.py give the same loss to rounding. `tools/seeds.py` knows the
+  recipes `rope`, `rms` and `swiglu` (4,000 steps each) and compares a recipe with the baseline seed by seed
+  (`--compare`). The minutes of training are left out of the rule: a variant may cost time without being worse.
 
 ## Phase 3: knowledge
 

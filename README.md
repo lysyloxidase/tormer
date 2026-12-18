@@ -140,6 +140,8 @@ python -m tormer train --check      gradient check on a tiny model
 python -m tormer train              about 90 minutes; python -m tormer train --resume continues an interrupted run
 python -m tormer train_torch        the same in PyTorch, on the graphics card; train_torch --check compares it with train.py
 python tools/seeds.py 1-10          ten seeds with train_torch, each measured and recorded in out/runs/ (roadmap 2.2)
+python tools/seeds.py 1-10 --recipe rope     the same for a recipe of roadmap 2.3 or 2.4 (rope, rms, swiglu, ...)
+python tools/seeds.py --compare steps4000 rope   a recipe against the baseline, seed by seed (roadmap 2.4)
 python -m tormer retriever          about 3 minutes
 python evaluation/evaluate.py --final
 ```
@@ -213,9 +215,11 @@ The numbers above stay honest only under this discipline:
 - **The model's own sentence** fails the check for 15 of 409 answer plans. The planner's reference sentence is then
   shown instead.
 - **The knowledge** rests mostly on abstracts (98 of 102 papers), so a fact can be out of date or miss its conditions.
-- **3 training runs in 10 fail.** With seeds 2, 7 and 8 the model mostly writes what it remembers instead of what the
-  plan says: 114 to 134 of 366 plans with altered facts pass the check, against 279 or more. `out/model.json` is seed
-  1, a good one (roadmap 2.2; item 2.3 looks into it).
+- **A quarter of the training runs are weak.** With the recipe of step 18 (2,000 steps), 3 runs in 10 fail: the model
+  mostly writes what it remembers instead of what the plan says (114 to 134 of 366 plans with altered facts pass the
+  check, against 279 or more). With 4,000 steps none of 20 fails, but 5 of 20 seeds still lag behind (214 to 266
+  against 335 to 352), and the split shows by step 600 (roadmap 2.2 and 2.3). `out/model.json` is seed 1 of step 18,
+  a good one.
 - **TORmer never abstains.** A question outside its knowledge is answered from the nearest passage. With answers from
   the passages switched off, it abstains on 14 of the 24 such benchmark questions (roadmap 1.1 and 1.3).
 - **Two words of the grammar become names.** The approximate name matching turns "regulator" into Ragulator and
@@ -292,6 +296,8 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 1.3 | switches `check`, `graph` and `text`; the ablation table (`evaluation/ablate.py`), one run |
 | roadmap 2.1, part 1 | the PyTorch training backend, the same run as train.py in float64 up to step 1,180 |
 | roadmap 2.1 and 2.2 | 10 seeds on record, each trained in under a minute on the graphics card; 3 of 10 fail |
+| roadmap 2.3 | 4,000 steps: no seed fails in 20, every seed of 10 better than with 2,000; the baseline of item 2.4 |
+| roadmap 2.4, part 1 | switches for RoPE, RMSNorm and SwiGLU in model.py and train_torch.py; `seeds.py --compare` |
 
 ## Licence
 

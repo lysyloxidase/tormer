@@ -10,8 +10,11 @@ in pure Python. PyTorch is used here and nowhere else (ADR-001: a second trainin
 Run:  python -m tormer train_torch --check              against train.py, float64 on the processor (a few minutes)
       python -m tormer train_torch                      a full run: out/torch.json, on the graphics card if there is one
       python -m tormer train_torch --seed 2 --name torch2
+      python -m tormer train_torch --rope --steps 4000 --name rope1      an architecture variant (roadmap 2.4)
 Options as in train.py (--steps, --tokens, --lr, --width, --layers, --heads, --seed, --val, --every, --name), and
 --device cpu or cuda, --double (float64 instead of float32). There is no --resume: a run takes minutes.
+--rope, --rms and --swiglu switch on the variants of the architecture (model.py, docs/adr/011-architecture-switches.md). New components are trained
+with this backend only (ADR-010); model.py runs them when the engine answers.
 """
 import argparse
 import json
@@ -24,7 +27,7 @@ from multiprocessing import Pool
 from typing import Any
 
 from tormer.knowledge.base import Rng, read_bin
-from tormer.model.model import EPS, GELU_C, Params, init_params, save
+from tormer.model.model import ARCH, EPS, GELU_C, Params, arch_name, ffn_width, init_params, rope_tables, save
 from tormer.paths import OUT, ROOT
 from tormer.training import train as T
 
@@ -41,6 +44,11 @@ def layer_norm(x: torch.Tensor, gb: torch.Tensor) -> torch.Tensor:
     return c * (1.0 / torch.sqrt((c * c).mean(-1, keepdim=True) + EPS)) * gb[0] + gb[1]
 
 
+def rms_norm(x: torch.Tensor, g: torch.Tensor) -> torch.Tensor:
+    """As model.rms_norm: mean square 1 over the last axis, then the gain (the norm's only row)."""
+    return x * (1.0 / torch.sqrt((x * x).mean(-1, keepdim=True) + EPS)) * g[0]
+
+
 def gelu(h: torch.Tensor) -> torch.Tensor:
     return 0.5 * h * (1.0 + torch.tanh(GELU_C * (h + 0.044715 * h * h * h)))
 
@@ -55,6 +63,18 @@ class Net:
         self.W = {k: torch.tensor(m, dtype=dtype, device=device, requires_grad=True) for k, m in P.items()}
         self.m = {k: torch.zeros_like(w) for k, w in self.W.items()}
         self.v = {k: torch.zeros_like(w) for k, w in self.W.items()}
+        self.rope, self.rms, self.swiglu = (bool(cfg.get(k)) for k in ARCH)
+        self.norm: Callable[[torch.Tensor, torch.Tensor], torch.Tensor] = rms_norm if self.rms else layer_norm
+        if self.rope:
+            self.cos, self.sin = (torch.tensor(t, dtype=dtype, device=device) for t in rope_tables(cfg['C'], cfg['D'] // cfg['H']))
+
+    def rotate(self, z: torch.Tensor) -> torch.Tensor:
+        """model.Model.rotate for all heads and positions at once: z is batch x heads x positions x dh."""
+        B, H, width, dh = z.shape
+        pairs = z.reshape(B, H, width, dh // 2, 2)
+        a, b = pairs[..., 0], pairs[..., 1]
+        c, s = self.cos[:width], self.sin[:width]
+        return torch.stack((a * c - b * s, a * s + b * c), dim=-1).reshape(B, H, width, dh)
 
     def tensors(self, seqs: list[T.Seq]) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, int]:
         """The tokens of a batch, padded, and the rows that predict a token: token t predicts token t + 1, and only the
@@ -72,16 +92,22 @@ class Net:
         toks, b, t, target, n = self.tensors(seqs)
         B, width = toks.shape
         dh = D // H
-        x = W['wte'][toks] + W['wpe'][:width]
+        x = W['wte'][toks] if self.rope else W['wte'][toks] + W['wpe'][:width]
         causal = torch.ones(width, width, dtype=torch.bool, device=self.device).tril()
         for layer in range(self.cfg['L']):
             p = 'l%d.' % layer
-            q, k, v = (z.view(B, width, H, dh).transpose(1, 2) for z in (layer_norm(x, W[p + 'ln1']) @ W[p + 'qkv'].T).split(D, -1))
+            q, k, v = (z.view(B, width, H, dh).transpose(1, 2) for z in (self.norm(x, W[p + 'ln1']) @ W[p + 'qkv'].T).split(D, -1))
+            if self.rope:
+                q, k = self.rotate(q), self.rotate(k)
             scores = (q @ k.transpose(-1, -2)) * (1.0 / sqrt(dh))
             y = torch.softmax(scores.masked_fill(~causal, float('-inf')), dim=-1) @ v
             x = x + y.transpose(1, 2).reshape(B, width, D) @ W[p + 'wo'].T
-            x = x + gelu(layer_norm(x, W[p + 'ln2']) @ W[p + 'w1'].T) @ W[p + 'w2'].T
-        s = layer_norm(x, W['lnf'])[b, t] @ W['wte'].T            # the scores of the rows that predict a token
+            a = self.norm(x, W[p + 'ln2'])
+            if self.swiglu:
+                x = x + (torch.nn.functional.silu(a @ W[p + 'w1'].T) * (a @ W[p + 'w3'].T)) @ W[p + 'w2'].T
+            else:
+                x = x + gelu(a @ W[p + 'w1'].T) @ W[p + 'w2'].T
+        s = self.norm(x, W['lnf'])[b, t] @ W['wte'].T            # the scores of the rows that predict a token
         right = s[torch.arange(n, device=self.device), target]
         return (torch.logsumexp(s, dim=1) - right).sum(), (right == s.max(dim=1).values).sum(), n
 
@@ -142,6 +168,8 @@ def train(a: argparse.Namespace, record: Callable[[str], None] | None = None, un
     val_seqs = read_bin(os.path.join(OUT, 'val.bin'))[0][:a.val]
     device, where = device_for(a.device)
     cfg = {'V': vocab, 'C': ctx, 'D': a.width, 'L': a.layers, 'H': a.heads, 'F': 2 * a.width}
+    cfg |= {k: 1 for k in ARCH if getattr(a, k, False)}
+    cfg['F'] = ffn_width(cfg)
     net = Net(init_params(cfg, a.seed), cfg, device, torch.float64 if a.double else torch.float32)
     dtype = str(net.dtype).replace('torch.', '')
     st: dict[str, Any] = {'rng': Rng(a.seed + 1000), 'perm': list(range(len(train_seqs))), 'pos': len(train_seqs)}
@@ -150,8 +178,9 @@ def train(a: argparse.Namespace, record: Callable[[str], None] | None = None, un
     if a.save:
         with open(log_path, 'w') as f:
             f.write('step,train_loss,val_loss,val_acc,lr,tokens_per_s,elapsed_s\n')
-    print('model %d parameters; data %d sequences; %d steps of about %d tokens; seed %d; %s, %s'
-          % (sum(w.numel() for w in net.W.values()), len(train_seqs), a.steps, a.tokens, a.seed, where, dtype), flush=True)
+    arch = '' if arch_name(cfg) == 'base' else ' (%s; feed-forward width %d)' % (arch_name(cfg), cfg['F'])
+    print('model %d parameters%s; data %d sequences; %d steps of about %d tokens; seed %d; %s, %s'
+          % (sum(w.numel() for w in net.W.values()), arch, len(train_seqs), a.steps, a.tokens, a.seed, where, dtype), flush=True)
     t0, seen, ema = time.time(), 0, 0.0
     for step in range(1, a.steps + 1):
         batch, n_tok = T.next_batch(st, train_seqs, a.tokens)
@@ -254,6 +283,9 @@ if __name__ == '__main__':
     ap.add_argument('--every', type=int, default=0, help='measure and save every N steps (default 200)')
     ap.add_argument('--device', default='auto', choices=['auto', 'cpu', 'cuda'])
     ap.add_argument('--double', action='store_true', help='float64 instead of float32')
+    ap.add_argument('--rope', action='store_true', help='rotary position embeddings instead of learned positions')
+    ap.add_argument('--rms', action='store_true', help='RMSNorm instead of layer norm')
+    ap.add_argument('--swiglu', action='store_true', help='SwiGLU instead of the GELU feed-forward block')
     args = ap.parse_args()
     args.save = True
     if args.check:
