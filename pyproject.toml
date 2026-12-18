@@ -37,7 +37,7 @@ ignore = [
 
 [tool.mypy]
 python_version = "3.12"
-mypy_path = "src,evaluation,tests,bench"
+mypy_path = "src,evaluation,tests,bench,tools"
 files = ["src", "evaluation", "tools", "tests", "bench"]
 explicit_package_bases = true
 warn_unused_ignores = true

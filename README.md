@@ -100,6 +100,8 @@ evaluation/
   ablate.py                 what each part contributes: every part turned off in turn (roadmap 1.3)
   natural*.py               questions written by hand, each with the reading it should get
 tools/make_reference.py     saves every measurement as a reference, and compares two references
+tools/seeds.py              several seeds of a recipe: train, measure, record in out/runs/, median and range
+out/runs/                   the run records (roadmap 2.2): commit, configuration, data checksums, losses, numbers
 reference/step18/           the measurements of the state after step 18, with the training log and data counts
 docs/adr/                   decision records (ADR-001 to ADR-010)
 tests/                      the tests (pytest) and the stored results they compare with (tests/data/)
@@ -137,6 +139,7 @@ python -m tormer datagen            tokenizer and data -> out/ (59,534 sequences
 python -m tormer train --check      gradient check on a tiny model
 python -m tormer train              about 90 minutes; python -m tormer train --resume continues an interrupted run
 python -m tormer train_torch        the same in PyTorch, on the graphics card; train_torch --check compares it with train.py
+python tools/seeds.py 1-10          ten seeds with train_torch, each measured and recorded in out/runs/ (roadmap 2.2)
 python -m tormer retriever          about 3 minutes
 python evaluation/evaluate.py --final
 ```
@@ -285,6 +288,7 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 1.2 | the symbolic reader and the switch `reader` (model, symbolic, both); hypothesis H1 measured on one run |
 | roadmap 1.3 | switches `check`, `graph` and `text`; the ablation table (`evaluation/ablate.py`), one run |
 | roadmap 2.1, part 1 | the PyTorch training backend, the same run as train.py in float64 up to step 1,180 |
+| roadmap 2.1 and 2.2, part 1 | seeds 1 to 3 on the graphics card; run records and `tools/seeds.py` |
 
 ## Licence
 

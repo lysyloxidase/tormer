@@ -1,0 +1,115 @@
+{
+ "id": "base-python-float64-s1",
+ "recipe": "base",
+ "seed": 1,
+ "recorded": "2026-12-18 08:00",
+ "commit": "64cc91c+changes",
+ "trained with this commit": false,
+ "backend": "python",
+ "dtype": "float64",
+ "device": "processor (train.py)",
+ "config": {
+  "V": 1841,
+  "C": 128,
+  "D": 64,
+  "L": 3,
+  "H": 4,
+  "F": 128,
+  "steps": 2000,
+  "tokens_per_step": 2048,
+  "lr": 0.004
+ },
+ "data": {
+  "train.bin": "91d397d0fafd8a13",
+  "val.bin": "005127308a036360",
+  "test.json": "e6e2b43eae0a23db",
+  "test_cf.json": "9452433be0f8383a",
+  "tokenizer.json": "4215bfe40f09d14a"
+ },
+ "retriever.json": "c1c32d75ef466dd0",
+ "environment": {
+  "python": "3.13.17",
+  "system": "Windows-11-10.0.26300-SP0",
+  "torch": null
+ },
+ "model": {
+  "file": "out/model.json",
+  "sha256": "1da5674b42aad2a1"
+ },
+ "training": {
+  "seconds": 5556.8,
+  "tokens_per_s": 745.0,
+  "loss": 0.11487,
+  "val_loss": 0.14413735319458817,
+  "val_acc": 0.9526968560715315
+ },
+ "evaluate": {
+  "parse": {
+   "n": 700,
+   "exact": 676,
+   "intent": 683
+  },
+  "kag": {
+   "n": 409,
+   "match": 393,
+   "rejected": 15,
+   "paraphrase": 1
+  },
+  "kagCF": {
+   "n": 366,
+   "match": 324,
+   "rejected": 30,
+   "paraphrase": 12
+  },
+  "rag": {
+   "n": 345,
+   "picked": 333,
+   "model": 173,
+   "r_n": 345,
+   "top1": 204,
+   "top3": 275
+  },
+  "natural_dev": {
+   "n": 40,
+   "parse": 40,
+   "route": 40,
+   "both": 0,
+   "checked": 25
+  },
+  "natural_test": {
+   "n": 40,
+   "parse": 38,
+   "route": 39,
+   "both": 0,
+   "checked": 24
+  },
+  "natural2": {
+   "n": 80,
+   "parse": 77,
+   "route": 76,
+   "both": 0,
+   "checked": 52
+  },
+  "natural4": {
+   "n": 60,
+   "parse": 54,
+   "route": 57,
+   "both": 0,
+   "checked": 45
+  },
+  "natural5": {
+   "n": 50,
+   "parse": 40,
+   "route": 46,
+   "both": 0,
+   "checked": 39
+  },
+  "natural6": {
+   "n": 34,
+   "parse": 28,
+   "route": 26,
+   "both": 0,
+   "checked": 29
+  }
+ }
+}

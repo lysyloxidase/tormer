@@ -1,0 +1,115 @@
+{
+ "id": "base-torch-cuda-float32-s10",
+ "recipe": "base",
+ "seed": 10,
+ "recorded": "2026-12-18 08:43",
+ "commit": "64cc91c+changes",
+ "trained with this commit": true,
+ "backend": "torch-cuda",
+ "dtype": "float32",
+ "device": "graphics card NVIDIA GeForce RTX 3060",
+ "config": {
+  "V": 1841,
+  "C": 128,
+  "D": 64,
+  "L": 3,
+  "H": 4,
+  "F": 128,
+  "steps": 2000,
+  "tokens_per_step": 2048,
+  "lr": 0.004
+ },
+ "data": {
+  "train.bin": "91d397d0fafd8a13",
+  "val.bin": "005127308a036360",
+  "test.json": "e6e2b43eae0a23db",
+  "test_cf.json": "9452433be0f8383a",
+  "tokenizer.json": "4215bfe40f09d14a"
+ },
+ "retriever.json": "c1c32d75ef466dd0",
+ "environment": {
+  "python": "3.13.17",
+  "system": "Windows-11-10.0.26300-SP0",
+  "torch": "2.14.1+cu130"
+ },
+ "model": {
+  "file": "out/base-torch-cuda-float32-s10.json",
+  "sha256": "73da8890bf73c17b"
+ },
+ "training": {
+  "seconds": 54.16327214241028,
+  "tokens_per_s": 76474.91177638041,
+  "loss": 0.1118642580959906,
+  "val_loss": 0.14016238130889092,
+  "val_acc": 0.9555811941159504
+ },
+ "evaluate": {
+  "parse": {
+   "n": 700,
+   "exact": 673,
+   "intent": 682
+  },
+  "kag": {
+   "n": 409,
+   "match": 391,
+   "rejected": 11,
+   "paraphrase": 7
+  },
+  "kagCF": {
+   "n": 366,
+   "match": 313,
+   "rejected": 40,
+   "paraphrase": 13
+  },
+  "rag": {
+   "n": 345,
+   "picked": 333,
+   "model": 178,
+   "r_n": 345,
+   "top1": 203,
+   "top3": 275
+  },
+  "natural_dev": {
+   "n": 40,
+   "parse": 39,
+   "route": 39,
+   "both": 0,
+   "checked": 22
+  },
+  "natural_test": {
+   "n": 40,
+   "parse": 37,
+   "route": 38,
+   "both": 0,
+   "checked": 28
+  },
+  "natural2": {
+   "n": 80,
+   "parse": 74,
+   "route": 72,
+   "both": 2,
+   "checked": 54
+  },
+  "natural4": {
+   "n": 60,
+   "parse": 56,
+   "route": 57,
+   "both": 0,
+   "checked": 52
+  },
+  "natural5": {
+   "n": 50,
+   "parse": 46,
+   "route": 47,
+   "both": 0,
+   "checked": 44
+  },
+  "natural6": {
+   "n": 34,
+   "parse": 30,
+   "route": 28,
+   "both": 0,
+   "checked": 26
+  }
+ }
+}

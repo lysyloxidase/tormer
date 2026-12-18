@@ -247,8 +247,13 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
     accuracy 0.953; seed 2, 0.1986 and 0.937; seed 3, 0.1394 and 0.953. Seeds 1 and 2 also differ in evaluate.py:
     wording plans with altered facts pass the check 336 against 118 times of 366, held-out readings are exact 676
     against 668 times, and hand-written questions take the right route 284 against 272 times.
-  - Still to do: validation 2, in float32 on the RTX 3060: the speed, and losses and evaluate numbers within the range
-    of the pure-Python runs.
+  - Validation 2, in float32 on the RTX 3060, seeds 1 to 3 (17 December 2026). Each run's evaluate numbers sit next to
+    those of the pure-Python run of its seed: plans with altered facts pass the check 337, 117 and 343 times (pure
+    Python: 336, 118 and 335), so the backend moves a number far less than the seed does. Some numbers lie just
+    outside the narrow range of three pure-Python runs, on both sides. Two point the same way on all three seeds:
+    held-out readings exact 7, 8 and 4 fewer, and right routes of hand-written questions 3, 9 and 2 fewer. Three pairs
+    cannot tell a float32 effect from chance; item 2.2 can (10 seeds, and float64 runs of the same seeds).
+  - Still to note: the time of a run on the RTX 3060 (out/torch1.log.csv and the others).
 
 ### 2.2 Several seeds and run records (S)
 - **Do:** write a run record `out/runs/<id>.json` for every run: the code commit, the configuration, the data
@@ -256,6 +261,11 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
   and reports the median and the range. This covers the versioning of data, tokenizer, model and configuration.
   MLflow is not needed at this size; reconsider it if there are hundreds of runs.
 - **Done when:** the current recipe has 10 seeds on record. Their range is the yardstick for every change to the model.
+- **Status:** started on 17 December 2026. `python tools/seeds.py 1-10` trains seeds with train_torch, measures each
+  with evaluate.py and writes `out/runs/<recipe>-<backend>-<dtype>-s<seed>.json`; `--record` adds a run trained
+  before, and `--summary` prints the median and the range for each group of runs. datagen.py prints the checksums of
+  its data. Every run is measured with the same tokenizer and trained search, so that only the transformer changes.
+  The records are kept in git (`out/runs/`; the models stay out).
 
 ### 2.3 Architecture experiments (M)
 - **Do:** try RoPE instead of learned positions, RMSNorm instead of LayerNorm, and SwiGLU instead of the GELU

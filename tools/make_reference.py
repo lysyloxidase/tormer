@@ -6,7 +6,6 @@ It takes a few minutes. Outputs are saved as UTF-8 whatever the console uses; wh
 durations ("45 s") are left out, everything else must match.
 """
 import difflib
-import hashlib
 import json
 import os
 import platform
@@ -15,6 +14,8 @@ import shutil
 import subprocess
 import sys
 import time
+
+from tormer.paths import digest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.path.join(ROOT, 'reference')
@@ -26,15 +27,6 @@ RUNS = [('evaluate', ['evaluation/evaluate.py', '--final', '--reveal']),
         ('check_search', ['evaluation/check_search.py', '--reveal'])]
 MODEL_FILES = ('model.json', 'retriever.json', 'tokenizer.json')
 DURATION = re.compile(r'\b\d+(?:\.\d+)?\s?(?:s|ms|min)\b')
-
-
-def digest(path):
-    """The first 16 hex digits of the file's SHA-256."""
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        for block in iter(lambda: f.read(1 << 20), b''):
-            h.update(block)
-    return h.hexdigest()[:16]
 
 
 def make(name):

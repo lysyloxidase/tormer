@@ -1,0 +1,115 @@
+{
+ "id": "base-torch-cpu-float64-s3",
+ "recipe": "base",
+ "seed": 3,
+ "recorded": "2026-12-18 09:04",
+ "commit": "64cc91c+changes",
+ "trained with this commit": true,
+ "backend": "torch-cpu",
+ "dtype": "float64",
+ "device": "processor, 6 threads",
+ "config": {
+  "V": 1841,
+  "C": 128,
+  "D": 64,
+  "L": 3,
+  "H": 4,
+  "F": 128,
+  "steps": 2000,
+  "tokens_per_step": 2048,
+  "lr": 0.004
+ },
+ "data": {
+  "train.bin": "91d397d0fafd8a13",
+  "val.bin": "005127308a036360",
+  "test.json": "e6e2b43eae0a23db",
+  "test_cf.json": "9452433be0f8383a",
+  "tokenizer.json": "4215bfe40f09d14a"
+ },
+ "retriever.json": "c1c32d75ef466dd0",
+ "environment": {
+  "python": "3.13.17",
+  "system": "Windows-11-10.0.26300-SP0",
+  "torch": "2.14.1+cu130"
+ },
+ "model": {
+  "file": "out/base-torch-cpu-float64-s3.json",
+  "sha256": "5ecdf020a7e7168b"
+ },
+ "training": {
+  "seconds": 340.7216033935547,
+  "tokens_per_s": 12162.327848704124,
+  "loss": 0.10983157465544227,
+  "val_loss": 0.13689398333972377,
+  "val_acc": 0.9564464955292761
+ },
+ "evaluate": {
+  "parse": {
+   "n": 700,
+   "exact": 678,
+   "intent": 685
+  },
+  "kag": {
+   "n": 409,
+   "match": 397,
+   "paraphrase": 6,
+   "rejected": 6
+  },
+  "kagCF": {
+   "n": 366,
+   "match": 330,
+   "paraphrase": 12,
+   "rejected": 24
+  },
+  "rag": {
+   "n": 345,
+   "picked": 333,
+   "model": 168,
+   "r_n": 345,
+   "top1": 203,
+   "top3": 276
+  },
+  "natural_dev": {
+   "n": 40,
+   "parse": 40,
+   "route": 40,
+   "both": 0,
+   "checked": 25
+  },
+  "natural_test": {
+   "n": 40,
+   "parse": 36,
+   "route": 38,
+   "both": 0,
+   "checked": 26
+  },
+  "natural2": {
+   "n": 80,
+   "parse": 74,
+   "route": 73,
+   "both": 0,
+   "checked": 50
+  },
+  "natural4": {
+   "n": 60,
+   "parse": 55,
+   "route": 58,
+   "both": 0,
+   "checked": 51
+  },
+  "natural5": {
+   "n": 50,
+   "parse": 44,
+   "route": 47,
+   "both": 0,
+   "checked": 43
+  },
+  "natural6": {
+   "n": 34,
+   "parse": 30,
+   "route": 28,
+   "both": 0,
+   "checked": 31
+  }
+ }
+}

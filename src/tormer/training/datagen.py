@@ -20,7 +20,7 @@ from tormer.knowledge.base import KB, Rng, write_bin
 from tormer.language import grammar as QG
 from tormer.language.realizer import Realizer
 from tormer.language.text import MARK, Lexicon, Tokenizer, is_capitalized, train_bpe
-from tormer.paths import OUT
+from tormer.paths import OUT, data_checksums
 from tormer.reasoning.solver import LogicalForm, Plan, Solver, is_empty
 
 T = TypeVar('T')
@@ -636,3 +636,4 @@ if __name__ == '__main__':
     print('vocabulary %d tokens (%d merges, %d sites), question frames %d' % (stats['vocab'], stats['merges'], stats['sites'], stats['frames']))
     print('held out for testing: parse %(parse)d, kag %(kag)d, rag %(rag)d' % stats['heldOut'] + ', altered facts %d' % n_cf)
     print('written to out/: tokenizer.json train.bin val.bin test.json test_cf.json datagen.json samples.txt')
+    print('checksums (roadmap 2.2): ' + ', '.join('%s %s' % kv for kv in data_checksums().items()))

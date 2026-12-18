@@ -134,9 +134,10 @@ def device_for(name: str) -> tuple[torch.device, str]:
     return torch.device('cpu'), 'processor, %d threads' % torch.get_num_threads()
 
 
-def train(a: argparse.Namespace, record: Callable[[str], None] | None = None, until: int | None = None) -> None:
-    """A training run as train.loop does it, with the same printed lines. record() gets the part of each line that does
-    not depend on the speed of the computer; until stops the run early (for the tests), with the schedule unchanged."""
+def train(a: argparse.Namespace, record: Callable[[str], None] | None = None, until: int | None = None) -> dict[str, Any]:
+    """A training run as train.loop does it, with the same printed lines (a.quiet: only those with a measurement).
+    record() gets the part of each line that does not depend on the speed of the computer; until stops the run early
+    (for the tests), with the schedule unchanged. Returns the run's last numbers and where it ran."""
     train_seqs, vocab, ctx = read_bin(os.path.join(OUT, 'train.bin'))
     val_seqs = read_bin(os.path.join(OUT, 'val.bin'))[0][:a.val]
     device, where = device_for(a.device)
@@ -161,8 +162,9 @@ def train(a: argparse.Namespace, record: Callable[[str], None] | None = None, un
         ema = loss / n if step == 1 else 0.97 * ema + 0.03 * loss / n
         speed = seen / (time.time() - t0)
         if step % 10 == 0 and step % every:
-            print('step %5d/%d  loss %.4f  %.0f tok/s  about %.0f min left'
-                  % (step, a.steps, ema, speed, (a.steps - step) * a.tokens / speed / 60), flush=True)
+            if not getattr(a, 'quiet', False):
+                print('step %5d/%d  loss %.4f  %.0f tok/s  about %.0f min left'
+                      % (step, a.steps, ema, speed, (a.steps - step) * a.tokens / speed / 60), flush=True)
             if record:
                 record('step %d loss %.4f' % (step, ema))
         if step % every == 0 or step == a.steps or step == 1:
@@ -181,6 +183,8 @@ def train(a: argparse.Namespace, record: Callable[[str], None] | None = None, un
             break
     if a.save:
         print('done: %s' % model_path)
+    return {'seconds': el, 'tokens_per_s': speed, 'loss': ema, 'val_loss': vl / vn, 'val_acc': vc / vn, 'device': where,
+            'dtype': dtype, 'torch': torch.__version__, 'model': model_path}
 
 
 def one_step(seed: int, procs: int) -> dict[str, float]:

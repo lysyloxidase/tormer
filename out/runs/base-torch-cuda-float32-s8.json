@@ -1,0 +1,115 @@
+{
+ "id": "base-torch-cuda-float32-s8",
+ "recipe": "base",
+ "seed": 8,
+ "recorded": "2026-12-18 08:40",
+ "commit": "64cc91c+changes",
+ "trained with this commit": true,
+ "backend": "torch-cuda",
+ "dtype": "float32",
+ "device": "graphics card NVIDIA GeForce RTX 3060",
+ "config": {
+  "V": 1841,
+  "C": 128,
+  "D": 64,
+  "L": 3,
+  "H": 4,
+  "F": 128,
+  "steps": 2000,
+  "tokens_per_step": 2048,
+  "lr": 0.004
+ },
+ "data": {
+  "train.bin": "91d397d0fafd8a13",
+  "val.bin": "005127308a036360",
+  "test.json": "e6e2b43eae0a23db",
+  "test_cf.json": "9452433be0f8383a",
+  "tokenizer.json": "4215bfe40f09d14a"
+ },
+ "retriever.json": "c1c32d75ef466dd0",
+ "environment": {
+  "python": "3.13.17",
+  "system": "Windows-11-10.0.26300-SP0",
+  "torch": "2.14.1+cu130"
+ },
+ "model": {
+  "file": "out/base-torch-cuda-float32-s8.json",
+  "sha256": "c426748f0996052c"
+ },
+ "training": {
+  "seconds": 55.55857753753662,
+  "tokens_per_s": 74595.17334249364,
+  "loss": 0.17527384753879718,
+  "val_loss": 0.22701697491210374,
+  "val_acc": 0.9345255263916931
+ },
+ "evaluate": {
+  "parse": {
+   "n": 700,
+   "exact": 652,
+   "intent": 678
+  },
+  "kag": {
+   "n": 409,
+   "match": 368,
+   "rejected": 38,
+   "paraphrase": 3
+  },
+  "kagCF": {
+   "n": 366,
+   "rejected": 235,
+   "match": 122,
+   "paraphrase": 9
+  },
+  "rag": {
+   "n": 345,
+   "picked": 333,
+   "model": 183,
+   "r_n": 345,
+   "top1": 202,
+   "top3": 276
+  },
+  "natural_dev": {
+   "n": 40,
+   "parse": 39,
+   "route": 38,
+   "both": 1,
+   "checked": 19
+  },
+  "natural_test": {
+   "n": 40,
+   "parse": 35,
+   "route": 35,
+   "both": 0,
+   "checked": 23
+  },
+  "natural2": {
+   "n": 80,
+   "parse": 70,
+   "route": 67,
+   "both": 1,
+   "checked": 45
+  },
+  "natural4": {
+   "n": 60,
+   "parse": 40,
+   "route": 41,
+   "both": 0,
+   "checked": 50
+  },
+  "natural5": {
+   "n": 50,
+   "parse": 36,
+   "route": 37,
+   "both": 1,
+   "checked": 40
+  },
+  "natural6": {
+   "n": 34,
+   "parse": 28,
+   "route": 25,
+   "both": 1,
+   "checked": 24
+  }
+ }
+}
