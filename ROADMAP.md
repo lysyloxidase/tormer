@@ -301,14 +301,50 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
 - **Accept if:** an arm has fewer failing seeds than the base recipe and no worse a median. Ten seeds tell 0 failures
   from 3 only weakly (Fisher's exact test, p = 0.21), so an arm that looks better gets 10 more seeds before it becomes
   the baseline of item 2.4. The acceptance rule of 2.4 is set from the spread that is left.
+- **Status:** measured on 18 December 2026: seeds 1 to 10 of both arms on the RTX 3060 in float32 (commit dc207fd),
+  against the 10 seeds of the base recipe.
+
+  ![Plans with altered facts per seed in three recipes, and validation loss through training with 4,000 steps](docs/figures/seeds-2.3.png)
+
+  Ten seeds per recipe, the same data and trained search in every run. a: plans with altered facts that pass the plan
+  check; each line is one seed. b: validation loss every 200 steps, step 1 left out.
+
+  - **4,000 steps:** no seed fails, and every seed does better than with the base recipe: all 10 seeds in validation
+    loss, held-out readings, answer plans, plans with altered facts, hand-written questions read right and passage
+    sentences by the model alone (sign test, p = 0.002), and 9 with 1 equal in right answer routes (p = 0.004).
+    Medians, the base recipe's in brackets: validation loss 0.0769 (0.1528), held-out readings exact
+    686 (672), answer plans passing the check 404 (392), plans with altered facts 344 (308), hand-written questions
+    read right 284 (276), right answer routes 284 (278), passage sentence by the model alone 206 (174). Only the
+    passage found first does not move (3 seeds up, 5 down, 2 equal). A run takes 1.6 minutes. 4,000 steps are 4.7
+    passes over the 1.76 million training tokens, 2,000 steps 2.3.
+  - **Learning rate 2e-3:** worse. 4 seeds of 10 fail (2, 5, 7 and 8), the validation loss is higher on all 10 seeds
+    (median 0.2205), and fewer answer plans pass on 9 seeds of 10.
+  - **H4 holds in part.** The failures come from too little training, not from steps that are too large: with half
+    the learning rate more seeds fail, with twice the steps none. But the weak seeds do not catch up. Seeds 2, 7 and 8
+    are the three lowest in every recipe (Spearman's rho 0.85 between the base recipe and 4,000 steps, for plans with
+    altered facts); with 4,000 steps they pass 224 to 254 of the 366 plans with altered facts, against 340 to 352.
+    Their validation loss parts from that of the others between steps 400 and 600, where seeds 2 and 3 parted with the
+    base recipe too. From step 600 on it stays at least 7 % above the median of the others, and the ratio grows from
+    1.14–1.19 at step 600 to 1.34–1.63 at step 4,000.
+  - **The seed decides much of the spread,** through its initial weights or the order of its batches; which of the two
+    is not known yet. Counted alone, 0 failing seeds against 3 would say little (Fisher's exact test, p = 0.21);
+    compared seed by seed, the result is clear. Item 2.4 therefore compares each variant with the baseline seed by
+    seed.
+  - **Next, by the rule above:** 4,000 steps gets seeds 11 to 20,
+    `python tools/seeds.py 11-20 --recipe steps4000 --steps 4000`. It becomes the baseline of item 2.4 unless 3 or more
+    of these seeds fail, as often as with the base recipe.
 
 ### 2.4 Architecture experiments (M)
 - **Do:** try RoPE instead of learned positions, RMSNorm instead of LayerNorm, and SwiGLU instead of the GELU
   feed-forward block, at the same parameter count. Test each one alone against the baseline, with 10 seeds each.
 - **Hypothesis H3**, one for each component: a lower validation loss and a better reading of rare phrasings
   (check_wording's "model alone" column, natural*.py) at equal parameters.
-- **Accept if:** the median improves by more than the baseline's range. An accepted component is then added to
-  model.py (pure Python), so that the engine can use it.
+- **Accept if:** compared seed by seed with the baseline (seeds 1 to 10 of both), the validation loss is lower on at
+  least 9 of the 10 seeds (sign test, p = 0.021 or less), more seeds read the hand-written questions better than worse,
+  and no number of `tools/seeds.py --summary` is worse on 9 or more of the 10 seeds. Item 2.3 showed why the median
+  against the baseline's range does not work: the same weak seeds set the range in every recipe, so a change that helps
+  every seed can leave the median inside the range. An accepted component is then added to model.py (pure Python), so
+  that the engine can use it.
 - **Not planned:** GQA. It saves key and value memory at long contexts; with 4 heads and 128 tokens there is nothing
   to measure.
 
