@@ -1,0 +1,183 @@
+{
+ "id": "lr2e-3-torch-cuda-float32-s9",
+ "recipe": "lr2e-3",
+ "seed": 9,
+ "recorded": "2026-12-18 10:55",
+ "commit": "dc207fd",
+ "trained with this commit": true,
+ "backend": "torch-cuda",
+ "dtype": "float32",
+ "device": "graphics card NVIDIA GeForce RTX 3060",
+ "config": {
+  "V": 1841,
+  "C": 128,
+  "D": 64,
+  "L": 3,
+  "H": 4,
+  "F": 128,
+  "steps": 2000,
+  "tokens_per_step": 2048,
+  "lr": 0.002
+ },
+ "data": {
+  "train.bin": "91d397d0fafd8a13",
+  "val.bin": "005127308a036360",
+  "test.json": "e6e2b43eae0a23db",
+  "test_cf.json": "9452433be0f8383a",
+  "tokenizer.json": "4215bfe40f09d14a"
+ },
+ "retriever.json": "c1c32d75ef466dd0",
+ "environment": {
+  "python": "3.13.17",
+  "system": "Windows-11-10.0.26300-SP0",
+  "torch": "2.14.1+cu130"
+ },
+ "model": {
+  "file": "out/lr2e-3-torch-cuda-float32-s9.json",
+  "sha256": "6af717af0f3ff22f"
+ },
+ "training": {
+  "seconds": 49.91699147224426,
+  "tokens_per_s": 83060.2915296903,
+  "loss": 0.18385300297424562,
+  "val_loss": 0.2176523552458053,
+  "val_acc": 0.9402942024805307
+ },
+ "curve": [
+  [
+   1,
+   7.49955,
+   7.50416,
+   0.0
+  ],
+  [
+   200,
+   2.32853,
+   1.94604,
+   0.5449
+  ],
+  [
+   400,
+   1.19949,
+   1.05587,
+   0.739
+  ],
+  [
+   600,
+   0.71291,
+   0.64395,
+   0.8365
+  ],
+  [
+   800,
+   0.49989,
+   0.50821,
+   0.8613
+  ],
+  [
+   1000,
+   0.38972,
+   0.43416,
+   0.8861
+  ],
+  [
+   1200,
+   0.33852,
+   0.3451,
+   0.9048
+  ],
+  [
+   1400,
+   0.28471,
+   0.28922,
+   0.9184
+  ],
+  [
+   1600,
+   0.24326,
+   0.25448,
+   0.9288
+  ],
+  [
+   1800,
+   0.19168,
+   0.23123,
+   0.9354
+  ],
+  [
+   2000,
+   0.18385,
+   0.21765,
+   0.9403
+  ]
+ ],
+ "evaluate": {
+  "parse": {
+   "n": 700,
+   "exact": 660,
+   "intent": 673
+  },
+  "kag": {
+   "n": 409,
+   "match": 385,
+   "rejected": 17,
+   "paraphrase": 7
+  },
+  "kagCF": {
+   "n": 366,
+   "match": 312,
+   "rejected": 39,
+   "paraphrase": 15
+  },
+  "rag": {
+   "n": 345,
+   "picked": 333,
+   "model": 167,
+   "r_n": 345,
+   "top1": 202,
+   "top3": 278
+  },
+  "natural_dev": {
+   "n": 40,
+   "parse": 40,
+   "route": 40,
+   "both": 0,
+   "checked": 20
+  },
+  "natural_test": {
+   "n": 40,
+   "parse": 39,
+   "route": 39,
+   "both": 0,
+   "checked": 23
+  },
+  "natural2": {
+   "n": 80,
+   "parse": 72,
+   "route": 71,
+   "both": 0,
+   "checked": 49
+  },
+  "natural4": {
+   "n": 60,
+   "parse": 58,
+   "route": 55,
+   "both": 1,
+   "checked": 53
+  },
+  "natural5": {
+   "n": 50,
+   "parse": 46,
+   "route": 45,
+   "both": 1,
+   "checked": 40
+  },
+  "natural6": {
+   "n": 34,
+   "parse": 30,
+   "route": 28,
+   "both": 0,
+   "checked": 24
+  }
+ }
+}
