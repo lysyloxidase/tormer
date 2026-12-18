@@ -1,13 +1,12 @@
 # ADR-010: a second training backend in PyTorch
 
-- **Status:** accepted; roadmap item 2.1, 17 December 2026. The first validation passed; the second, on the graphics
-  card, is still to come.
+- **Status:** accepted; roadmap item 2.1, 17 and 18 December 2026. Both validations passed.
 - **Roadmap item:** 2.1
 
 ## Context
 
 A training run in pure Python takes about 90 minutes on a 6-core processor. Rule 4 of the roadmap asks for at least 5
-seeds for every change to the model or the data, item 2.2 for 10 seeds of the current recipe, and item 2.3 for 10 seeds
+seeds for every change to the model or the data, item 2.2 for 10 seeds of the current recipe, and item 2.4 for 10 seeds
 of every architecture variant. That is days of training. ADR-001 allows outside code for one purpose among four: a
 second training backend.
 
@@ -37,12 +36,17 @@ second training backend.
 - **A whole run of seed 2, float64:** the printed lines are those of `train.py` up to step 1,180 of 2,000. Then the
   fourth decimal starts to drift, and the run ends at a validation loss of 0.1985 against 0.1986, with an accuracy of
   0.937 in both.
-- **Speed:** in float64 on two processor threads, 8,000 to 10,000 tokens per second. `train.py` reaches 820 with 12
-  processes. The graphics card is still to be measured.
+- **Speed:** a run of 2,000 steps takes 0.9 minutes in float32 on the RTX 3060, 5.7 minutes in float64 on six
+  processor threads, and 87 minutes with `train.py` and 12 processes.
+- **float32 on the graphics card against float64 on the processor, 10 seeds paired:** no number of evaluate.py differs
+  in one direction more often than chance allows (sign tests, p of 0.29 or more); the validation loss is higher in 7
+  pairs of 10 (median difference +0.004, p = 0.34). The seed decides far more than the precision: plans with altered
+  facts that pass the check range from 114 to 343 over the seeds, and differ by 19 at most between the two
+  precisions of one seed.
 
 ## Consequences
 
 - **Two trainers must stay in step.** A change to the training is made in both. The check and the tests show when they
   part.
-- **From item 2.3 on, new components are trained with this backend only.** `train.py` stays the reference for the
+- **From item 2.4 on, new components are trained with this backend only.** `train.py` stays the reference for the
   current recipe, and an accepted component still goes into `model.py`, so that the engine can use it.

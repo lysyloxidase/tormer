@@ -236,8 +236,8 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
     first few hundred steps must be identical, as they were with the compiled copy up to step 400.
   - Then float32 on CUDA: the loss curve and the evaluate numbers must stay within the range of the pure-Python runs.
 - **Done when:** a 2,000-step run takes minutes on the RTX 3060 and both validations pass.
-- **Status:** started on 17 December 2026, before items 1.4 and 1.5: items 1.2 and 1.3 wait for the range across seeds
-  of item 2.2, and items 1.4 and 1.5 need no training. `src/tormer/training/train_torch.py`
+- **Status:** done on 18 December 2026; started on 17 December, before items 1.4 and 1.5, because items 1.2 and 1.3
+  wait for the range across seeds of item 2.2 and items 1.4 and 1.5 need no training. `src/tormer/training/train_torch.py`
   (`docs/adr/010-torch-backend.md`); `python -m tormer train_torch --check`.
   - Validation 1 passed (float64 on the processor, PyTorch 2.16). One step agrees with train.py to rounding: the loss
     is the same, the gradients differ by 8e-16 and the weights after AdamW by 4e-15. A whole run of seed 2 prints the
@@ -253,7 +253,13 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
     outside the narrow range of three pure-Python runs, on both sides. Two point the same way on all three seeds:
     held-out readings exact 7, 8 and 4 fewer, and right routes of hand-written questions 3, 9 and 2 fewer. Three pairs
     cannot tell a float32 effect from chance; item 2.2 can (10 seeds, and float64 runs of the same seeds).
-  - Still to note: the time of a run on the RTX 3060 (out/torch1.log.csv and the others).
+  - Validation 2 passed with 10 seeds (18 December 2026; PyTorch 2.14.1, CUDA 13.0): float32 on the RTX 3060 against
+    float64 on the processor, paired by seed, no number differs in one direction more often than chance allows (sign
+    tests, p of 0.29 or more). The two hints of three seeds did not hold: held-out readings are lower in 6 pairs and
+    higher in 3, right routes higher in 5 and lower in 4. The float64 runs of seeds 1 to 3 end close to the
+    pure-Python runs (validation loss 0.1431, 0.1991 and 0.1369 against 0.1441, 0.1986 and 0.1394).
+  - A run takes 0.9 minutes on the RTX 3060, 5.7 minutes in float64 on six processor threads, and 87 minutes with
+    train.py.
 
 ### 2.2 Several seeds and run records (S)
 - **Do:** write a run record `out/runs/<id>.json` for every run: the code commit, the configuration, the data
@@ -267,7 +273,36 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
   its data. Every run is measured with the same tokenizer and trained search, so that only the transformer changes.
   The records are kept in git (`out/runs/`; the models stay out).
 
-### 2.3 Architecture experiments (M)
+  Done on 18 December 2026: 10 seeds of the base recipe on record in float32 on the RTX 3060, the same 10 seeds in
+  float64 on the processor, and the 3 pure-Python runs; the data checksums agree in all 23 records, and with those of
+  a second computer. The 10 seeds on the graphics card, median and range:
+  - validation loss 0.1528 (0.1332 to 0.2270);
+  - held-out readings exact 672 of 700 (649 to 681);
+  - plans with altered facts that pass the check 308 of 366 (114 to 343);
+  - hand-written questions with the right answer route 278 of 304 (241 to 284).
+
+  The range comes mostly from 3 seeds of 10, seeds 2, 7 and 8, which fail in both precisions. They pass 114 to 134 of
+  the 366 plans with altered facts, against 279 or more for the other seeds, and end at a validation loss of 0.19 to
+  0.23, against 0.13 to 0.16. So in 3 runs of 10 the model mostly writes what it remembers instead of what the plan
+  says. The logs of seeds 2 and 3 part between steps 400 and 600, and the gap grows to the end. With a range this
+  wide, the acceptance rule of item 2.4 (the median better by more than the baseline's range) cannot be met, so item
+  2.3 looks at the failing seeds first.
+
+### 2.3 The failing seeds (S)
+- **Do:** train the base recipe with 4,000 steps instead of 2,000, and with a peak learning rate of 2e-3 instead of
+  4e-3, 10 seeds each: `python tools/seeds.py 1-10 --recipe steps4000 --steps 4000` and
+  `python tools/seeds.py 1-10 --recipe lr2e-3 --lr 2e-3`. The cosine decay stretches over the longer run, so with
+  4,000 steps the learning rate also stays high for longer. The records now keep the validation loss every 200 steps.
+- **Hypothesis H4:** the failing seeds learn to take the facts from the plan later than the others, not never; with
+  4,000 steps fewer seeds fail. If the lower learning rate helps instead, the failure comes from steps that are too
+  large early in training.
+- **Measure:** the seeds that pass fewer than half of the 366 plans with altered facts (base recipe: 3 of 10), and the
+  medians and ranges of `tools/seeds.py --summary`.
+- **Accept if:** an arm has fewer failing seeds than the base recipe and no worse a median. Ten seeds tell 0 failures
+  from 3 only weakly (Fisher's exact test, p = 0.21), so an arm that looks better gets 10 more seeds before it becomes
+  the baseline of item 2.4. The acceptance rule of 2.4 is set from the spread that is left.
+
+### 2.4 Architecture experiments (M)
 - **Do:** try RoPE instead of learned positions, RMSNorm instead of LayerNorm, and SwiGLU instead of the GELU
   feed-forward block, at the same parameter count. Test each one alone against the baseline, with 10 seeds each.
 - **Hypothesis H3**, one for each component: a lower validation loss and a better reading of rare phrasings
@@ -396,7 +431,7 @@ Sizes are rough. S is an evening, M a few sessions, L a week or more.
 |---|---|---|
 | M0 Foundations | 0.1 to 0.6 | engineering practice; identical outputs after the move |
 | M1 Honest numbers | 1.1 to 1.5 | where TORmer stands against baselines; what each part contributes |
-| M2 Fast experiments | 2.1 to 2.3 | a model built from scratch and validated against a standard framework; architecture chosen on evidence |
+| M2 Fast experiments | 2.1 to 2.4 | a model built from scratch and validated against a standard framework; architecture chosen on evidence |
 | M3 Knowledge | 3.1 to 3.5; 3.6 as a decision | knowledge-graph engineering, evidence, context |
 | M4 Search | 4.1, 4.2 | retrieval engineering |
 | M5 Trust and product | 5.1 to 5.5 | a neurosymbolic system that knows when not to answer |

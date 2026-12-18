@@ -9,9 +9,11 @@ for every change to it (rule 4 of ROADMAP.md).
 Run:  python tools/seeds.py 1-10                       train seeds 1 to 10 with train_torch (graphics card), measure each
                                                        with evaluate.py, record it, then print the summary
       python tools/seeds.py 4 7 --double --device cpu  other seeds, in float64 on the processor
+      python tools/seeds.py 1-10 --recipe steps4000 --steps 4000     another recipe: it needs a name of its own
       python tools/seeds.py --record out/seed2.json --seed 2   measure and record a run trained before
       python tools/seeds.py --summary                  the median and the range of every number, per group of runs
---recipe NAME names the recipe of the runs (default base, the recipe of step 18); item 2.3 gives each variant its own.
+      python tools/seeds.py --summary --recipe base --backend torch-cuda      only some groups
+--recipe NAME names the recipe of the runs (default base, the recipe of step 18: 2,000 steps, learning rate 4e-3).
 """
 import argparse
 import csv
@@ -37,6 +39,7 @@ def passed(r: dict[str, Any], part: str) -> int:
     return e['match'] + e.get('paraphrase', 0)
 
 
+FAILED = 183          # a seed fails when it passes fewer than half of the 366 plans with altered facts (roadmap 2.2)
 NUMBERS: list[tuple[str, str, Callable[[dict[str, Any]], Any]]] = [
     ('validation loss', '%.4f', lambda r: r['training']['val_loss']),
     ('validation accuracy', '%.3f', lambda r: r['training']['val_acc']),
@@ -89,14 +92,18 @@ def evaluate(model_path: str) -> dict[str, Any]:
     return res
 
 
-def last_log_row(model_path: str) -> dict[str, str]:
-    """The last row of the training log next to a model (out/<name>.log.csv), if there is one."""
+def log_rows(model_path: str) -> list[dict[str, str]]:
+    """The rows of the training log next to a model (out/<name>.log.csv): one for every measurement."""
     path = model_path[:-len('.json')] + '.log.csv'
     if not os.path.exists(path):
-        return {}
+        return []
     with open(path, encoding='utf-8') as f:
-        rows = list(csv.DictReader(f))
-    return rows[-1] if rows else {}
+        return list(csv.DictReader(f))
+
+
+def curve(model_path: str) -> list[list[float]]:
+    """step, training loss, validation loss and validation accuracy at every measurement of the run."""
+    return [[int(r['step']), float(r['train_loss']), float(r['val_loss']), float(r['val_acc'])] for r in log_rows(model_path)]
 
 
 def record(model_path: str, seed: int, recipe: str, training: dict[str, Any], trained_here: bool) -> dict[str, Any]:
@@ -117,7 +124,7 @@ def record(model_path: str, seed: int, recipe: str, training: dict[str, Any], tr
            'environment': {'python': platform.python_version(), 'system': platform.platform(), 'torch': training.get('torch')},
            'model': {'file': os.path.relpath(model_path, ROOT).replace(os.sep, '/'), 'sha256': digest(model_path)},
            'training': {k: training.get(k) for k in ('seconds', 'tokens_per_s', 'loss', 'val_loss', 'val_acc')},
-           'evaluate': numbers}
+           'curve': curve(model_path), 'evaluate': numbers}
     os.makedirs(RUNS, exist_ok=True)
     with open(os.path.join(RUNS, rec['id'] + '.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(rec, f, indent=1)
@@ -136,7 +143,8 @@ def record_existing(model_path: str, seed: int | None, recipe: str) -> None:
     seed = seed if seed is not None else model.get('seed')
     if seed is None:
         raise SystemExit('%s does not say its seed: give it with --seed' % model_path)
-    log = last_log_row(model_path)
+    rows = log_rows(model_path)
+    log = rows[-1] if rows else {}
     training = {'seconds': float(log['elapsed_s']) if log else None, 'tokens_per_s': float(log['tokens_per_s']) if log else None,
                 'loss': float(log['train_loss']) if log else None, 'val_loss': model.get('val_loss'), 'val_acc': model.get('val_acc')}
     print('seed %d: %s, trained before' % (seed, model_path), flush=True)
@@ -147,7 +155,7 @@ def train_and_record(seed: int, a: argparse.Namespace) -> None:
     from tormer.training import train_torch as TT  # PyTorch only when a run is trained here
     dtype = 'float64' if a.double else 'float32'
     name = run_id(a.recipe, 'torch-' + TT.device_for(a.device)[0].type, dtype, seed)
-    t = argparse.Namespace(steps=2000, tokens=2048, lr=4e-3, width=64, layers=3, heads=4, seed=seed, val=300, every=0,
+    t = argparse.Namespace(steps=a.steps, tokens=2048, lr=a.lr, width=64, layers=3, heads=4, seed=seed, val=300, every=0,
                            device=a.device, double=a.double, save=True, name=name, quiet=True)
     print('\nseed %d' % seed, flush=True)
     info = TT.train(t)
@@ -156,8 +164,9 @@ def train_and_record(seed: int, a: argparse.Namespace) -> None:
     record(info['model'], seed, a.recipe, info, True)
 
 
-def summary(recipe: str | None = None) -> None:
-    """The median and the range of every number, for each group of runs (recipe, backend, precision)."""
+def summary(recipe: str | None = None, backend: str | None = None) -> None:
+    """The median and the range of every number, for each group of runs (recipe, backend, precision), and the seeds that
+    fail (fewer than half of the plans with altered facts pass the check)."""
     recs = []
     for f in sorted(os.listdir(RUNS)) if os.path.isdir(RUNS) else []:
         if f.endswith('.json'):
@@ -165,7 +174,7 @@ def summary(recipe: str | None = None) -> None:
                 recs.append(json.load(fh))
     groups: dict[str, list[dict[str, Any]]] = {}
     for r in sorted(recs, key=lambda r: r['seed']):
-        if recipe is None or r['recipe'] == recipe:
+        if (recipe is None or r['recipe'] == recipe) and (backend is None or r['backend'] == backend):
             groups.setdefault('%s, %s %s' % (r['recipe'], r['backend'], r['dtype']), []).append(r)
     if not groups:
         print('no run records in out/runs/')
@@ -180,23 +189,37 @@ def summary(recipe: str | None = None) -> None:
             xs = [x for x in (fn(r) for r in rs) if x is not None]
             cells.append(((fmt + '  [' + fmt + ', ' + fmt + ']') % (statistics.median(xs), min(xs), max(xs))) if xs else '-')
         print('%-44s' % name + ''.join('%-28s' % c for c in cells))
+    cells = []
+    for rs in groups.values():
+        bad = [r['seed'] for r in rs if passed(r, 'kagCF') < FAILED]
+        cells.append('%d of %d%s' % (len(bad), len(rs), ' (%s)' % ' '.join(map(str, bad)) if bad else ''))
+    print('%-44s' % 'failing seeds (altered plans < 183)' + ''.join('%-28s' % c for c in cells))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description='Train several seeds with train_torch, record and summarise them.')
     ap.add_argument('seeds', nargs='*', help='seeds to train, such as 1-10 or 4 7')
-    ap.add_argument('--recipe', default='base', help='the name of the recipe (default base: the recipe of step 18)')
+    ap.add_argument('--recipe', help='the name of the recipe (default base: the recipe of step 18); with --summary, only this recipe')
+    ap.add_argument('--steps', type=int, default=2000, help='training steps (base: 2000)')
+    ap.add_argument('--lr', type=float, default=4e-3, help='peak learning rate (base: 4e-3)')
+    ap.add_argument('--backend', help='with --summary, only this backend: python, torch-cpu or torch-cuda')
     ap.add_argument('--device', default='auto', choices=['auto', 'cpu', 'cuda'])
     ap.add_argument('--double', action='store_true', help='float64 instead of float32')
     ap.add_argument('--record', metavar='MODEL', help='measure and record a model trained before, such as out/seed2.json')
     ap.add_argument('--seed', type=int, help='the seed of the model given with --record, when its file does not say it')
     ap.add_argument('--summary', action='store_true', help='only print the median and the range of the records')
     a = ap.parse_args()
+    if a.summary and not a.seeds and not a.record:
+        summary(a.recipe, a.backend)
+        return
+    if (a.steps, a.lr) != (2000, 4e-3) and a.recipe in (None, 'base'):
+        raise SystemExit('Another number of steps or learning rate is another recipe: give it a name with --recipe.')
+    a.recipe = a.recipe or 'base'
     if a.record:
         record_existing(a.record, a.seed, a.recipe)
     for s in seeds_from(a.seeds):
         train_and_record(s, a)
-    if a.summary or a.seeds:
+    if a.seeds:
         summary(a.recipe)
 
 

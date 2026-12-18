@@ -213,6 +213,9 @@ The numbers above stay honest only under this discipline:
 - **The model's own sentence** fails the check for 15 of 409 answer plans. The planner's reference sentence is then
   shown instead.
 - **The knowledge** rests mostly on abstracts (98 of 102 papers), so a fact can be out of date or miss its conditions.
+- **3 training runs in 10 fail.** With seeds 2, 7 and 8 the model mostly writes what it remembers instead of what the
+  plan says: 114 to 134 of 366 plans with altered facts pass the check, against 279 or more. `out/model.json` is seed
+  1, a good one (roadmap 2.2; item 2.3 looks into it).
 - **TORmer never abstains.** A question outside its knowledge is answered from the nearest passage. With answers from
   the passages switched off, it abstains on 14 of the 24 such benchmark questions (roadmap 1.1 and 1.3).
 - **Two words of the grammar become names.** The approximate name matching turns "regulator" into Ragulator and
@@ -288,7 +291,7 @@ The longer plan, with a hypothesis, a measure and an acceptance rule for each it
 | roadmap 1.2 | the symbolic reader and the switch `reader` (model, symbolic, both); hypothesis H1 measured on one run |
 | roadmap 1.3 | switches `check`, `graph` and `text`; the ablation table (`evaluation/ablate.py`), one run |
 | roadmap 2.1, part 1 | the PyTorch training backend, the same run as train.py in float64 up to step 1,180 |
-| roadmap 2.1 and 2.2, part 1 | seeds 1 to 3 on the graphics card; run records and `tools/seeds.py` |
+| roadmap 2.1 and 2.2 | 10 seeds on record, each trained in under a minute on the graphics card; 3 of 10 fail |
 
 ## Licence
 

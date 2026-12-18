@@ -32,3 +32,14 @@ def test_the_summary_gives_the_median_and_the_range_of_each_group(tmp_path, monk
     row = next(line for line in out if line.startswith('held-out readings exact'))
     assert '670  [660, 676]' in row and '676  [676, 676]' in row
     assert '394  [394, 394]' in next(line for line in out if line.startswith('answer plans passing'))
+    assert '0 of 3' in next(line for line in out if line.startswith('failing seeds'))
+
+
+def test_a_seed_fails_when_fewer_than_half_of_the_altered_plans_pass(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(seeds, 'RUNS', str(tmp_path))
+    bad = fake(7, 'torch-cuda', 650, 0.21)
+    bad['evaluate']['kagCF'] = {'match': 110, 'paraphrase': 4}
+    for r in (fake(1, 'torch-cuda', 670, 0.15), bad):
+        (tmp_path / (r['id'] + '.json')).write_text(json.dumps(r))
+    seeds.summary(backend='torch-cuda')
+    assert '1 of 2 (7)' in next(line for line in capsys.readouterr().out.splitlines() if line.startswith('failing seeds'))
